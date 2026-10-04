@@ -1,0 +1,223 @@
+{
+  "official_pages": {
+    "aaai_fellows": {
+      "url": "https://aaai.org/about-aaai/aaai-awards/the-aaai-fellows-program/elected-aaai-fellows/",
+      "status": 200,
+      "bytes": 231697,
+      "server": "cloudflare",
+      "cloudflare_block": false,
+      "aws_waf_action": null,
+      "crawl_delay": null
+    },
+    "aaai_robots": {
+      "url": "https://aaai.org/robots.txt",
+      "status": 200,
+      "bytes": 229,
+      "server": "cloudflare",
+      "cloudflare_block": false,
+      "aws_waf_action": null,
+      "crawl_delay": "43200"
+    },
+    "acm_fellows": {
+      "url": "https://awards.acm.org/fellows/award-recipients",
+      "status": 403,
+      "bytes": 5479,
+      "server": "cloudflare",
+      "cloudflare_block": true,
+      "aws_waf_action": null,
+      "crawl_delay": null
+    },
+    "acm_turing": {
+      "url": "https://awards.acm.org/turing/award-recipients",
+      "status": 403,
+      "bytes": 5479,
+      "server": "cloudflare",
+      "cloudflare_block": true,
+      "aws_waf_action": null,
+      "crawl_delay": null
+    },
+    "acm_robots": {
+      "url": "https://awards.acm.org/robots.txt",
+      "status": 200,
+      "bytes": 187,
+      "server": "cloudflare",
+      "cloudflare_block": false,
+      "aws_waf_action": null,
+      "crawl_delay": null
+    },
+    "ieee_fellows_directory": {
+      "url": "https://www.ieee.org/membership/fellows/fellows-directory.html",
+      "status": 202,
+      "bytes": 0,
+      "server": "CloudFront",
+      "cloudflare_block": false,
+      "aws_waf_action": "challenge",
+      "crawl_delay": null
+    }
+  },
+  "aaai_official": {
+    "fellows_parsed": 378,
+    "years": "1990-2026",
+    "fill_rates": {
+      "name": 1.0,
+      "affiliation_at_election": 0.997,
+      "country": 0.196,
+      "year_elected": 1.0,
+      "citation": 0.799
+    },
+    "found_in_wikidata_as_aaai_fellow_by_name": 355,
+    "found_in_wikidata_with_any_of_the_4_awards_by_name": 356
+  },
+  "wikidata": {
+    "award_items": {
+      "Q18748039": "ACM Fellow",
+      "Q111734": "IEEE Fellow",
+      "Q18748042": "AAAI Fellow",
+      "Q185667": "Turing Award"
+    },
+    "ai_field_items": {
+      "Q11660": "artificial intelligence",
+      "Q2539": "machine learning",
+      "Q844240": "computer vision",
+      "Q30642": "natural language processing",
+      "Q170978": "robotics",
+      "Q197536": "deep learning",
+      "Q192776": "artificial neural network",
+      "Q1149751": "computational linguistics",
+      "Q11663": "knowledge representation",
+      "Q2374463": "data mining",
+      "Q1128340": "pattern recognition",
+      "Q3510521": "computational learning theory",
+      "Q830687": "reinforcement learning",
+      "Q189436": "speech recognition",
+      "Q1062839": "multi-agent system",
+      "Q2306092": "automated planning"
+    },
+    "distinct_holders_any_of_4_awards": 3699,
+    "ai_holders": 500,
+    "ai_holders_by_rule": {
+      "aaai_fellow": 389,
+      "ai_field_of_work": 214,
+      "name_matches_aaai_official": 357
+    },
+    "per_award": {
+      "ACM Fellow": {
+        "wikidata_holders": 1515,
+        "ai_holders": 195,
+        "with_ai_field_of_work": 105,
+        "award_year_qualifier_filled": 0.999
+      },
+      "IEEE Fellow": {
+        "wikidata_holders": 2235,
+        "ai_holders": 108,
+        "with_ai_field_of_work": 77,
+        "award_year_qualifier_filled": 0.13
+      },
+      "AAAI Fellow": {
+        "wikidata_holders": 389,
+        "ai_holders": 389,
+        "with_ai_field_of_work": 105,
+        "award_year_qualifier_filled": 1.0
+      },
+      "Turing Award": {
+        "wikidata_holders": 79,
+        "ai_holders": 14,
+        "with_ai_field_of_work": 9,
+        "award_year_qualifier_filled": 1.0
+      }
+    },
+    "holders_with_2plus_of_4_awards": 474,
+    "fill_rates_all_holders": {
+      "name": 1.0,
+      "name_variants": 0.488,
+      "given_name": 0.742,
+      "family_name": 0.571,
+      "birth_date": 0.636,
+      "death_date": 0.141,
+      "gender": 0.98,
+      "nationality": 0.538,
+      "affiliation_history": 0.729,
+      "education": 0.784,
+      "phd_advisor": 0.477,
+      "research_interests": 0.279,
+      "position": 0.858,
+      "dblp_id": 0.601,
+      "orcid": 0.344,
+      "s2_id": 0.036,
+      "google_scholar_id": 0.437,
+      "openalex_id": 0.008,
+      "homepage": 0.238,
+      "twitter": 0.042,
+      "github": 0.007,
+      "awards_listed": 1.0,
+      "awards_count_all": 1.0
+    },
+    "fill_rates_ai_holders": {
+      "name": 1.0,
+      "name_variants": 0.636,
+      "given_name": 0.824,
+      "family_name": 0.668,
+      "birth_date": 0.716,
+      "death_date": 0.12,
+      "gender": 0.992,
+      "nationality": 0.608,
+      "affiliation_history": 0.856,
+      "education": 0.93,
+      "phd_advisor": 0.758,
+      "research_interests": 0.542,
+      "position": 0.958,
+      "dblp_id": 0.862,
+      "orcid": 0.494,
+      "s2_id": 0.068,
+      "google_scholar_id": 0.606,
+      "openalex_id": 0.016,
+      "homepage": 0.422,
+      "twitter": 0.112,
+      "github": 0.008,
+      "awards_listed": 1.0,
+      "awards_count_all": 1.0
+    },
+    "sparql_status": {
+      "200": 22
+    },
+    "prop_rows": {
+      "P735": 2746,
+      "P734": 2112,
+      "P569": 2354,
+      "P21": 3624,
+      "P27": 1989,
+      "P108": 2695,
+      "P69": 2899,
+      "P184": 1764,
+      "P101": 1031,
+      "P106": 3174,
+      "P2456": 2223,
+      "P496": 1273,
+      "P4012": 132,
+      "P1960": 1618,
+      "P10283": 31,
+      "P856": 879,
+      "P2002": 156,
+      "P2037": 26,
+      "P570": 523
+    }
+  },
+  "overlap_with_s2_venue_sample": {
+    "s2_sample_size": 1000,
+    "s2_with_orcid": 47,
+    "ai_holders_orcid_match": 0,
+    "ai_holders_normalised_name_match": 5,
+    "ai_holders_first_last_name_match": 6,
+    "all_holders_normalised_name_match": 15,
+    "aaai_official_normalised_name_match": 2,
+    "examples": [
+      "Dragomir R. Radev",
+      "Pierre Baldi",
+      "Andreas Krause",
+      "Shuicheng Yan",
+      "Jun Zhu"
+    ]
+  },
+  "sample_size": 300,
+  "runtime_seconds": 36
+}

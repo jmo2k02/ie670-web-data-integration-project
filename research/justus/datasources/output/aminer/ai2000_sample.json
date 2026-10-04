@@ -1,0 +1,2102 @@
+[
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 1,
+  "name": {
+   "en": "Christian Szegedy",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 5,
+  "name": {
+   "en": "Hado Philip Van Hasselt",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 1,
+  "name": {
+   "en": "Sergey Ioffe",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 1,
+  "name": {
+   "en": "Vincent Vanhoucke",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 9,
+  "name": {
+   "en": "Feiping Nie",
+   "zh": "聂飞平"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Northwest Polytechnic University",
+   "zh": "西北工业大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 8,
+  "name": {
+   "en": "Arthur Guez",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 7,
+  "name": {
+   "en": "Zhiyuan Liu",
+   "zh": "刘知远"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 20,
+  "name": {
+   "en": "Yankai Lin",
+   "zh": "林衍凯"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Renmin University of China",
+   "zh": "中国人民大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 48,
+  "name": {
+   "en": "Sijie Yan",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "The Chinese University of Hong Kong",
+   "zh": "香港中文大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 34,
+  "name": {
+   "en": "Qi Liu",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "The University of Hong Kong",
+   "zh": "香港大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 33,
+  "name": {
+   "en": "Iulian Vlad Serban",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Korbit AI",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "South Korea",
+   "zh": "韩国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 52,
+  "name": {
+   "en": "Siwei Lai",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "AhaaaMath",
+   "zh": "数感星球"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 6,
+  "name": {
+   "en": "David Silver",
+   "zh": "大卫·席尔瓦"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University College London",
+   "zh": "伦敦大学学院"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 62,
+  "name": {
+   "en": "Esteban A. Real",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 4,
+  "name": {
+   "en": "Maosong Sun",
+   "zh": "孙茂松"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 21,
+  "name": {
+   "en": "Zhi-Hua Zhou",
+   "zh": "周志华"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanjing University",
+   "zh": "南京大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 86,
+  "name": {
+   "en": "Marco Túlio Ribeiro",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft;University of Washington",
+   "zh": ""
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 75,
+  "name": {
+   "en": "Lantao Yu",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Stanford University",
+   "zh": "斯坦福大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 67,
+  "name": {
+   "en": "Zhun Zhong",
+   "zh": "钟准"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Trento",
+   "zh": ""
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Italy",
+   "zh": "意大利"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 73,
+  "name": {
+   "en": "Junbo Zhang",
+   "zh": "张钧波"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Jingdong",
+   "zh": "京东"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 25,
+  "name": {
+   "en": "Erik Cambria",
+   "zh": "康文涵"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanyang Technological University;SenticNet",
+   "zh": "南洋理工大学; SenticNet"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 12,
+  "name": {
+   "en": "Weinan Zhang",
+   "zh": "张伟楠"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Shanghai Jiao Tong University",
+   "zh": "上海交通大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 78,
+  "name": {
+   "en": "Wujun Li",
+   "zh": "李武军"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanjing University",
+   "zh": "南京大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 23,
+  "name": {
+   "en": "Shirui Pan",
+   "zh": "潘世瑞"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Griffith University",
+   "zh": "格里菲斯大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 17,
+  "name": {
+   "en": "Kang Liu",
+   "zh": "刘康"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Chinese Academy of Sciences",
+   "zh": "中国科学院大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 44,
+  "name": {
+   "en": "Xipeng Qiu",
+   "zh": "邱锡鹏"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Fudan University",
+   "zh": "复旦大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 32,
+  "name": {
+   "en": "Jianwen Zhang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft",
+   "zh": "微软"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 48,
+  "name": {
+   "en": "Yuanjun Xiong",
+   "zh": "熊元骏"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Amazon",
+   "zh": "亚马逊"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 84,
+  "name": {
+   "en": "Matteo Hessel",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 46,
+  "name": {
+   "en": "Liheng Xu",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Chinese Academy of Sciences",
+   "zh": "中国科学院"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 54,
+  "name": {
+   "en": "Yue Zhang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Westlake University",
+   "zh": "西湖大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 35,
+  "name": {
+   "en": "Alessandro Sordoni",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft",
+   "zh": "微软"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 88,
+  "name": {
+   "en": "Xiao Wang",
+   "zh": "王啸"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Beijing University of Posts and Telecommunications",
+   "zh": "北京邮电大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 19,
+  "name": {
+   "en": "Heng Huang",
+   "zh": "黄恒"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Pittsburgh",
+   "zh": ""
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 39,
+  "name": {
+   "en": "Xuelong Li",
+   "zh": "李学龙"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Northwestern Polytechnical University",
+   "zh": "西北工业大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 14,
+  "name": {
+   "en": "Yang Liu",
+   "zh": "刘洋"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 62,
+  "name": {
+   "en": "Alok Aggarwal",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Analytics",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 42,
+  "name": {
+   "en": "Liang Zheng",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Australian National University",
+   "zh": ""
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 43,
+  "name": {
+   "en": "Jiashi Feng",
+   "zh": "冯佳时"
+  },
+  "gener": "male",
+  "org": {
+   "en": "TikTok;ByteDance",
+   "zh": "字节跳动"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 11,
+  "name": {
+   "en": "Yi Yang",
+   "zh": "杨易"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Zhejiang University",
+   "zh": "浙江大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 27,
+  "name": {
+   "en": "Guoliang Kang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Texas at Austin;Beihang University",
+   "zh": "得克萨斯大学奥斯汀分校；北京航空航天大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States; China",
+   "zh": "中国; 美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 51,
+  "name": {
+   "en": "Yu Zheng",
+   "zh": "郑宇"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanjing University",
+   "zh": "南京大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 10,
+  "name": {
+   "en": "Joëlle Pineau",
+   "zh": ""
+  },
+  "gener": "female",
+  "org": {
+   "en": "McGill University",
+   "zh": "麦吉尔大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Canada",
+   "zh": "加拿大"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 53,
+  "name": {
+   "en": "Minlie Huang",
+   "zh": "黄民烈"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 28,
+  "name": {
+   "en": "Xuanjing Huang",
+   "zh": "黄萱菁"
+  },
+  "gener": "female",
+  "org": {
+   "en": "Fudan University",
+   "zh": "复旦大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 16,
+  "name": {
+   "en": "Jun Zhao",
+   "zh": "赵军"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Chinese Academy of Sciences",
+   "zh": "中国科学院"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 22,
+  "name": {
+   "en": "Jun Wang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University College London;MediaGamma Limited",
+   "zh": ""
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United Kingdom; United States",
+   "zh": "美国; 英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 41,
+  "name": {
+   "en": "Dahua Lin",
+   "zh": "林達華"
+  },
+  "gener": "male",
+  "org": {
+   "en": "The Chinese University of Hong Kong",
+   "zh": "香港中文大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 82,
+  "name": {
+   "en": "Sameer Singh",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of California, Irvine",
+   "zh": "加利福尼亚大学尔湾分校"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 13,
+  "name": {
+   "en": "Yong Yu",
+   "zh": "俞勇"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Shanghai Jiao Tong University",
+   "zh": "上海交通大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 37,
+  "name": {
+   "en": "Jianlin Feng",
+   "zh": "冯剑琳"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Sun Yat-sen University",
+   "zh": "中山大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 65,
+  "name": {
+   "en": "Peter Herald Stone",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Texas at Austin",
+   "zh": "得克萨斯大学奥斯汀分校"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 69,
+  "name": {
+   "en": "Zhanxing Zhu",
+   "zh": "朱占星"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Peking University",
+   "zh": "北京大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 18,
+  "name": {
+   "en": "Yoshua Bengio",
+   "zh": "约书亚·本希奥"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Montreal",
+   "zh": "蒙特利尔大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Canada",
+   "zh": "加拿大"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 15,
+  "name": {
+   "en": "Aaron C. Courville",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Montreal",
+   "zh": "蒙特利尔大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Canada",
+   "zh": "加拿大"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 47,
+  "name": {
+   "en": "Xiangnan He",
+   "zh": "何向南"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Science and Technology of China",
+   "zh": "中国科学技术大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 74,
+  "name": {
+   "en": "Rui Yan",
+   "zh": "严睿"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Renmin University of China",
+   "zh": "中国人民大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 38,
+  "name": {
+   "en": "Guodong Long",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "The University of Sydney",
+   "zh": "悉尼大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 85,
+  "name": {
+   "en": "Sinno Jialin Pan",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanyang Technological University",
+   "zh": "南洋理工大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 80,
+  "name": {
+   "en": "Yun Raymond Fu",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Northeastern University",
+   "zh": "东北大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 62,
+  "name": {
+   "en": "Yanping Huang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 72,
+  "name": {
+   "en": "David A. Sontag",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Massachusetts Institute of Technology",
+   "zh": "麻省理工学院"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 29,
+  "name": {
+   "en": "Zheng Chen",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft",
+   "zh": "微软"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 88,
+  "name": {
+   "en": "Bo An",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Nanyang Technological University",
+   "zh": "南洋理工大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 30,
+  "name": {
+   "en": "Doina Precup",
+   "zh": ""
+  },
+  "gener": "female",
+  "org": {
+   "en": "McGill University",
+   "zh": "麦吉尔大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Canada",
+   "zh": "加拿大"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 94,
+  "name": {
+   "en": "Frank Hutter",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Fribourg",
+   "zh": "弗莱堡大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Germany",
+   "zh": "德国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 55,
+  "name": {
+   "en": "Ting Liu",
+   "zh": "刘挺"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Harbin Institute of Technology",
+   "zh": "哈尔滨工业大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 86,
+  "name": {
+   "en": "Carlos Guestrin",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Stanford University; OctoML",
+   "zh": "斯坦福大学; OctoML"
+  },
+  "employer_type": "",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 91,
+  "name": {
+   "en": "Soujanya Poria",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Singapore University of Technology and Design",
+   "zh": "新加坡科技设计大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 97,
+  "name": {
+   "en": "Jiebo Luo",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Rochester",
+   "zh": "罗彻斯特大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 70,
+  "name": {
+   "en": "Will Dabney",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "DeepMind",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 50,
+  "name": {
+   "en": "Fei Wu",
+   "zh": "吴飞"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Zhejiang University",
+   "zh": "浙江大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 100,
+  "name": {
+   "en": "Stefano Ermon",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Stanford University",
+   "zh": "斯坦福大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 71,
+  "name": {
+   "en": "Rongrong Ji",
+   "zh": "纪荣嵘"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Xiamen University",
+   "zh": "厦门大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 45,
+  "name": {
+   "en": "Huan Liu",
+   "zh": "刘欢"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Arizona State University",
+   "zh": "亚利桑那州立大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 95,
+  "name": {
+   "en": "Kate Saenko",
+   "zh": ""
+  },
+  "gener": "female",
+  "org": {
+   "en": "Massachusetts Institute of Technology",
+   "zh": "麻省理工学院"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 24,
+  "name": {
+   "en": "Tat Seng Chua",
+   "zh": "蔡达成"
+  },
+  "gener": "male",
+  "org": {
+   "en": "National University of Singapore",
+   "zh": "新加坡国立大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 76,
+  "name": {
+   "en": "Dacheng Tao",
+   "zh": "陶大程"
+  },
+  "gener": "male",
+  "org": {
+   "en": "The University of Sydney",
+   "zh": "悉尼大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 66,
+  "name": {
+   "en": "Bowen Zhou",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Jingdong",
+   "zh": "京东"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 61,
+  "name": {
+   "en": "Quoc Viet Le",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 31,
+  "name": {
+   "en": "Xuan Zhu",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Monash University",
+   "zh": "蒙纳士大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 90,
+  "name": {
+   "en": "Jianmin Wang",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 59,
+  "name": {
+   "en": "Shaozi Li",
+   "zh": "李绍滋"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Xiamen Universtiy",
+   "zh": "厦门大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 26,
+  "name": {
+   "en": "Chengqi Zhang",
+   "zh": "张成奇"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Technology Sydney",
+   "zh": "悉尼科技大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Australia",
+   "zh": "澳大利亚"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 68,
+  "name": {
+   "en": "Milind Tambe",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Google",
+   "zh": "谷歌"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 92,
+  "name": {
+   "en": "Junliang Xing",
+   "zh": "兴军亮"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Chinese Academy of Sciences",
+   "zh": "中国科学院大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 58,
+  "name": {
+   "en": "Jing Jiang",
+   "zh": ""
+  },
+  "gener": "female",
+  "org": {
+   "en": "Singapore Management University",
+   "zh": "新加坡管理大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "Singapore",
+   "zh": "新加坡"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 36,
+  "name": {
+   "en": "Tom Schaul",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "DeepMind",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 78,
+  "name": {
+   "en": "Deng Cai",
+   "zh": "蔡登"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Zhejiang University",
+   "zh": "浙江大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 57,
+  "name": {
+   "en": "Enhong Chen",
+   "zh": "陈恩红"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Science and Technology of China",
+   "zh": "中国科学技术大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 83,
+  "name": {
+   "en": "Wenjun Zeng",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft",
+   "zh": "微软"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 96,
+  "name": {
+   "en": "Zhenguo Li",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "Huawei",
+   "zh": "华为"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 93,
+  "name": {
+   "en": "Wenwu Zhu",
+   "zh": "朱文武"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Tsinghua University",
+   "zh": "清华大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 56,
+  "name": {
+   "en": "Ming Zhou",
+   "zh": "周明"
+  },
+  "gener": "male",
+  "org": {
+   "en": "Microsoft",
+   "zh": "微软"
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United States",
+   "zh": "美国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 81,
+  "name": {
+   "en": "Qiang Yang",
+   "zh": "杨强"
+  },
+  "gener": "male",
+  "org": {
+   "en": "The Hong Kong University of Science and Technology",
+   "zh": "香港科技大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 60,
+  "name": {
+   "en": "Xueqi Cheng",
+   "zh": "程学旗"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Chinese Academy of Sciences",
+   "zh": "中国科学院大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 77,
+  "name": {
+   "en": "Tieyan Liu",
+   "zh": "刘铁岩"
+  },
+  "gener": "male",
+  "org": {
+   "en": "University of Nottingham",
+   "zh": "诺丁汉大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 98,
+  "name": {
+   "en": "Pheng Ann Heng",
+   "zh": "王平安"
+  },
+  "gener": "male",
+  "org": {
+   "en": "The Chinese University of Hong Kong",
+   "zh": "香港中文大学"
+  },
+  "employer_type": "Academia",
+  "region": {
+   "en": "China",
+   "zh": "中国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 99,
+  "name": {
+   "en": "Georg Ostrovski",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "DeepMind",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ },
+ {
+  "domain": {
+   "en": "AAAI/IJCAI",
+   "zh": "AAAI/IJCAI"
+  },
+  "rank": 40,
+  "name": {
+   "en": "Bilal Piot",
+   "zh": ""
+  },
+  "gener": "male",
+  "org": {
+   "en": "DeepMind",
+   "zh": ""
+  },
+  "employer_type": "Industry",
+  "region": {
+   "en": "United Kingdom",
+   "zh": "英国"
+  }
+ }
+]

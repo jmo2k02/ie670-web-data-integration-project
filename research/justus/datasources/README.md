@@ -1,5 +1,7 @@
 # Data source check: OpenReview profiles and Semantic Scholar
 
+Full evaluation of all of Justus' sources (incl. DBLP, CSRankings, ACL Anthology, …): see [REPORT.md](REPORT.md).
+
 Checked 2026-10-04 against the project requirements (slide 12 of
 `docs/WDI-IntroStudentProjects-HWS2026.pdf`). Use case: **AI researchers**.
 

@@ -1,0 +1,82 @@
+{
+  "token_used": false,
+  "bio_search_total_count": {
+    "\"machine learning\" in:bio type:user": 182575,
+    "\"deep learning\" in:bio type:user": 41869,
+    "\"artificial intelligence\" in:bio type:user": 50816,
+    "\"NLP\" in:bio type:user": 30883,
+    "\"computer vision\" in:bio type:user": 35156,
+    "\"reinforcement learning\" in:bio type:user": 3528,
+    "\"research scientist\" in:bio type:user": 6381,
+    "\"PhD student\" \"machine learning\" in:bio type:user": 1694,
+    "\"professor\" \"machine learning\" in:bio type:user": 859
+  },
+  "profile_sample_source": "random logins from the first 100 hits of ['\"research scientist\" in:bio type:user', '\"PhD student\" \"machine learning\" in:bio type:user', '\"professor\" \"machine learning\" in:bio type:user']",
+  "profile_sample_size": 42,
+  "profile_fill_rates": {
+    "login": 1.0,
+    "id": 1.0,
+    "name": 1.0,
+    "company": 0.714,
+    "blog": 0.833,
+    "location": 0.738,
+    "email": 0.0,
+    "bio": 1.0,
+    "twitter_username": 0.476,
+    "hireable": 0.214,
+    "public_repos": 1.0,
+    "public_gists": 0.357,
+    "followers": 1.0,
+    "following": 0.905,
+    "created_at": 1.0,
+    "updated_at": 1.0
+  },
+  "profile_sample_ai_words_in_bio_or_company": 1.0,
+  "profile_sample_blog_kinds": {
+    "github.io": 16,
+    "other": 19,
+    "none": 7
+  },
+  "overlap_s2": {
+    "s2_sample_size": 1000,
+    "s2_homepage_on_github": 35,
+    "s2_homepage_on_github_examples": [
+      "https://luping-liu.github.io/",
+      "https://yutingwei.github.io/",
+      "https://shayekhbinislam.github.io/",
+      "https://geoalgo.github.io/",
+      "https://elinorp-d.github.io",
+      "https://whitammer.github.io",
+      "https://victorywys.github.io",
+      "tyuxie.github.io",
+      "https://jiacheng-ye.github.io/",
+      "https://hist0613.github.io/"
+    ],
+    "name_lookup_size": 40,
+    "name_lookup_hits_distribution": {
+      "0": 16,
+      "1": 7,
+      "2-5": 7,
+      ">5": 10,
+      "error": 0
+    },
+    "unique_hits_verified": 7,
+    "unique_hits_with_ai_or_research_words": 6
+  },
+  "http_status_counts": {
+    "200": 98
+  },
+  "rate_limit_headers_last_seen": {
+    "search": {
+      "limit": "10",
+      "remaining": "1",
+      "reset": "1791135522"
+    },
+    "core": {
+      "limit": "60",
+      "remaining": "3",
+      "reset": "1791136884"
+    }
+  },
+  "runtime_seconds": 347.3
+}

@@ -1,0 +1,190 @@
+{
+  "date": "2026-10-04",
+  "api": {
+    "total_records": 138289,
+    "meta_types": [
+      {
+        "id": "company",
+        "title": "company",
+        "count": 35673
+      },
+      {
+        "id": "education",
+        "title": "education",
+        "count": 29769
+      },
+      {
+        "id": "funder",
+        "title": "funder",
+        "count": 24049
+      },
+      {
+        "id": "nonprofit",
+        "title": "nonprofit",
+        "count": 20291
+      },
+      {
+        "id": "healthcare",
+        "title": "healthcare",
+        "count": 15014
+      },
+      {
+        "id": "facility",
+        "title": "facility",
+        "count": 14711
+      },
+      {
+        "id": "other",
+        "title": "other",
+        "count": 10024
+      },
+      {
+        "id": "government",
+        "title": "government",
+        "count": 9204
+      },
+      {
+        "id": "archive",
+        "title": "archive",
+        "count": 3242
+      }
+    ],
+    "meta_statuses": [
+      {
+        "id": "active",
+        "title": "active",
+        "count": 138289
+      }
+    ],
+    "top_countries": [
+      {
+        "id": "us",
+        "title": "United States",
+        "count": 34808
+      },
+      {
+        "id": "jp",
+        "title": "Japan",
+        "count": 9799
+      },
+      {
+        "id": "gb",
+        "title": "United Kingdom",
+        "count": 8126
+      },
+      {
+        "id": "cn",
+        "title": "China",
+        "count": 7796
+      },
+      {
+        "id": "fr",
+        "title": "France",
+        "count": 6051
+      },
+      {
+        "id": "de",
+        "title": "Germany",
+        "count": 5843
+      },
+      {
+        "id": "in",
+        "title": "India",
+        "count": 4390
+      },
+      {
+        "id": "ca",
+        "title": "Canada",
+        "count": 4298
+      },
+      {
+        "id": "cz",
+        "title": "Czech Republic",
+        "count": 2855
+      },
+      {
+        "id": "id",
+        "title": "Indonesia",
+        "count": 2470
+      }
+    ],
+    "rate_limit_headers": "none returned",
+    "client_id_used": false
+  },
+  "dump": {
+    "zenodo_record": "ROR Data",
+    "published": "2026-09-22",
+    "license": {
+      "id": "cc-zero"
+    },
+    "file": "v2.13-2026-09-22-ror-data.zip",
+    "file_bytes": 37540961,
+    "json_member": "v2.13-2026-09-22-ror-data.json",
+    "records": 141528,
+    "status_counts": {
+      "active": 138289,
+      "inactive": 1809,
+      "withdrawn": 1430
+    },
+    "fill_rate_all": {
+      "id": 1.0,
+      "name (ror_display)": 1.0,
+      "aliases": 0.327,
+      "acronyms": 0.414,
+      "labels (other languages)": 0.322,
+      "types": 1.0,
+      "status": 1.0,
+      "established": 0.806,
+      "country_code": 1.0,
+      "city": 1.0,
+      "lat/lng": 1.0,
+      "website": 0.965,
+      "wikipedia": 0.296,
+      "domains": 0.281,
+      "external_ids.wikidata": 0.441,
+      "external_ids.grid": 0.733,
+      "external_ids.isni": 0.426,
+      "external_ids.fundref": 0.176,
+      "relationships": 0.24
+    },
+    "active_education_records": 29769,
+    "fill_rate_active_education": {
+      "id": 1.0,
+      "name (ror_display)": 1.0,
+      "aliases": 0.425,
+      "acronyms": 0.545,
+      "labels (other languages)": 0.5,
+      "types": 1.0,
+      "status": 1.0,
+      "established": 0.894,
+      "country_code": 1.0,
+      "city": 1.0,
+      "lat/lng": 1.0,
+      "website": 0.97,
+      "wikipedia": 0.515,
+      "domains": 0.526,
+      "external_ids.wikidata": 0.738,
+      "external_ids.grid": 0.658,
+      "external_ids.isni": 0.612,
+      "external_ids.fundref": 0.156,
+      "relationships": 0.212
+    }
+  },
+  "affiliation_matching_s2_sample": {
+    "inputs": 83,
+    "chosen_match": 57,
+    "chosen_rate": 0.687,
+    "any_candidate": 76,
+    "s2_authors_with_affiliation": 83
+  },
+  "affiliation_matching_ai2000_orgs": {
+    "inputs": 59,
+    "chosen_match": 43,
+    "chosen_rate": 0.729,
+    "any_candidate": 51
+  },
+  "http_status_counts": {
+    "200": 145
+  },
+  "runtime_seconds": 64.5
+}

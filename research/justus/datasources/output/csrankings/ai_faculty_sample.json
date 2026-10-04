@@ -1,0 +1,8083 @@
+[
+  {
+    "name": "Wonyeol Lee 0001",
+    "name_variants": [],
+    "affiliation": "POSTECH",
+    "other_affiliations": [],
+    "homepage": "https://wonyeol.github.io",
+    "google_scholar_id": "g3TYhjcAAAAJ",
+    "orcid": "0000-0003-0301-0872",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0,
+      "icml": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.75,
+    "paper_count_csr_venues": 15.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Constantin A. Rothkopf",
+    "name_variants": [],
+    "affiliation": "TU Darmstadt",
+    "other_affiliations": [],
+    "homepage": "https://www.pip.tu-darmstadt.de/members_pip/publications.en.jsp",
+    "google_scholar_id": "dCcMzGsAAAAJ",
+    "orcid": "0000-0002-5636-0801",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 2.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 5.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 2.708,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 2016,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ambuj Tewari",
+    "name_variants": [],
+    "affiliation": "University of Michigan",
+    "other_affiliations": [],
+    "homepage": "https://ambujtewari.github.io",
+    "google_scholar_id": "ttbl4FsAAAAJ",
+    "orcid": "0000-0001-6969-7844",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "iclr": 2.0,
+      "icml": 16.0,
+      "ijcai": 2.0,
+      "nips": 41.0
+    },
+    "ai_paper_count": 61.0,
+    "ai_adjusted_count": 21.826,
+    "paper_count_csr_venues": 61.0,
+    "first_year": 2006,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Jiaoyan Chen 0001",
+    "name_variants": [],
+    "affiliation": "University of Manchester",
+    "other_affiliations": [],
+    "homepage": "https://chenjiaoyan.github.io",
+    "google_scholar_id": "5Cy4z8wAAAAJ",
+    "orcid": "0000-0003-4643-6750",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "acl": 3.0,
+      "emnlp": 2.0,
+      "iclr": 1.0,
+      "ijcai": 5.0,
+      "kdd": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 22.0,
+    "ai_adjusted_count": 3.749,
+    "paper_count_csr_venues": 36.0,
+    "first_year": 2017,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Ioana Boureanu",
+    "name_variants": [],
+    "affiliation": "University of Surrey",
+    "other_affiliations": [],
+    "homepage": "http://people.itcarlson.com/ioana",
+    "google_scholar_id": "yQu36nIAAAAJ",
+    "orcid": "0000-0001-5864-777X",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.583,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2017,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hengcan Shi",
+    "name_variants": [],
+    "affiliation": "Hunan University",
+    "other_affiliations": [],
+    "homepage": "https://shihengcan.github.io",
+    "google_scholar_id": "KcPnbLoAAAAJ",
+    "orcid": "0000-0002-1340-0009",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 6.0,
+      "eccv": 2.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 1.869,
+    "paper_count_csr_venues": 8.0,
+    "first_year": 2018,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Dimitrios Letsios",
+    "name_variants": [],
+    "affiliation": "King's College London",
+    "other_affiliations": [],
+    "homepage": "https://www.kcl.ac.uk/people/dimitrios-letsios",
+    "google_scholar_id": "2vpL9fUAAAAJ",
+    "orcid": "0000-0002-3258-7585",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2019,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Ziad Al-Halah",
+    "name_variants": [],
+    "affiliation": "University of Utah",
+    "other_affiliations": [],
+    "homepage": "https://users.cs.utah.edu/~ziad",
+    "google_scholar_id": "pEL6l3cAAAAJ",
+    "orcid": "0000-0001-6887-0385",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 10.0,
+      "eccv": 3.0,
+      "iccv": 4.0,
+      "iclr": 2.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 21.0,
+    "ai_adjusted_count": 6.285,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2016,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Christopher J. MacLellan",
+    "name_variants": [
+      "Christopher MacLellan",
+      "Christopher James MacLellan"
+    ],
+    "affiliation": "Georgia Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "https://chrismaclellan.com",
+    "google_scholar_id": "q_K8iFQAAAAJ",
+    "orcid": "0000-0003-3084-5189",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.527,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yann Chevaleyre",
+    "name_variants": [],
+    "affiliation": "Université Paris Dauphine",
+    "other_affiliations": [],
+    "homepage": "https://www.lamsade.dauphine.fr/~ychevaleyre",
+    "google_scholar_id": "SF6g8p4AAAAJ",
+    "orcid": null,
+    "country": "fr",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "acl": 1.0,
+      "icml": 5.0,
+      "ijcai": 5.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 18.0,
+    "ai_adjusted_count": 4.233,
+    "paper_count_csr_venues": 20.0,
+    "first_year": 2005,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Éva Tardos",
+    "name_variants": [],
+    "affiliation": "Cornell University",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.cornell.edu/~eva",
+    "google_scholar_id": "h6jljQQAAAAJ",
+    "orcid": "0000-0002-2978-1475",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "ijcai": 1.0,
+      "kdd": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.317,
+    "paper_count_csr_venues": 71.0,
+    "first_year": 1986,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 1998"
+    ]
+  },
+  {
+    "name": "Shizhu He",
+    "name_variants": [],
+    "affiliation": "Chinese Academy of Sciences",
+    "other_affiliations": [],
+    "homepage": "https://nlpr.ia.ac.cn/cip/shizhuhe",
+    "google_scholar_id": "zBPIt3QAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "nlp",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 11.0,
+      "acl": 16.0,
+      "emnlp": 9.0,
+      "iclr": 1.0,
+      "ijcai": 1.0,
+      "naacl": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 41.0,
+    "ai_adjusted_count": 7.345,
+    "paper_count_csr_venues": 41.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Chaokun Wang",
+    "name_variants": [],
+    "affiliation": "Tsinghua University",
+    "other_affiliations": [],
+    "homepage": "http://ise.thss.tsinghua.edu.cn/~wangchaokun",
+    "google_scholar_id": null,
+    "orcid": "0000-0002-2986-2574",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "acl": 3.0,
+      "icml": 1.0,
+      "ijcai": 2.0,
+      "kdd": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 17.0,
+    "ai_adjusted_count": 4.412,
+    "paper_count_csr_venues": 39.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Thomas L. Griffiths 0001",
+    "name_variants": [
+      "Thomas Griffiths 0001",
+      "Tom Griffiths 0001"
+    ],
+    "affiliation": "Princeton University",
+    "other_affiliations": [],
+    "homepage": "https://cocosci.princeton.edu/tom/index.php",
+    "google_scholar_id": "UAwKvEsAAAAJ",
+    "orcid": "0000-0002-5138-7255",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 5.0,
+      "acl": 3.0,
+      "emnlp": 3.0,
+      "iccv": 1.0,
+      "iclr": 9.0,
+      "icml": 10.0,
+      "kdd": 1.0,
+      "naacl": 3.0,
+      "nips": 50.0
+    },
+    "ai_paper_count": 85.0,
+    "ai_adjusted_count": 25.143,
+    "paper_count_csr_venues": 85.0,
+    "first_year": 2000,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Monique Meuschke",
+    "name_variants": [],
+    "affiliation": "University of Magdeburg",
+    "other_affiliations": [],
+    "homepage": "https://wasd.urz.uni-magdeburg.de/meuschke",
+    "google_scholar_id": "iMiFnq4AAAAJ",
+    "orcid": "0000-0003-2183-6619",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "naacl": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2014,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Andreas G. Veneris",
+    "name_variants": [],
+    "affiliation": "University of Toronto",
+    "other_affiliations": [],
+    "homepage": "http://www.eecg.utoronto.ca/~veneris/AndreasVeneris.htm",
+    "google_scholar_id": null,
+    "orcid": "0000-0002-6309-8821",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2004,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Anand Paul 0001",
+    "name_variants": [],
+    "affiliation": "Kyungpook National University",
+    "other_affiliations": [],
+    "homepage": "https://connectedcomputing.weebly.com",
+    "google_scholar_id": "QrOVUgwAAAAJ",
+    "orcid": "0000-0003-3115-2325",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2017,
+    "last_year": 2017,
+    "awards": []
+  },
+  {
+    "name": "Chenye Wu",
+    "name_variants": [],
+    "affiliation": "CUHK (SZ)",
+    "other_affiliations": [],
+    "homepage": "http://www.wuchenye.cn",
+    "google_scholar_id": "Eivoa5IAAAAJ",
+    "orcid": "0000-0002-5730-916X",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.4,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2022,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Harry Shomer",
+    "name_variants": [],
+    "affiliation": "University of Texas at Arlington",
+    "other_affiliations": [],
+    "homepage": "https://www.uta.edu/academics/faculty/profile?user=harry.shomer",
+    "google_scholar_id": "_6eE2vsAAAAJ",
+    "orcid": "0000-0001-5081-1870",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "emnlp": 2.0,
+      "iclr": 1.0,
+      "kdd": 4.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 1.814,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2023,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hongzhi Wu",
+    "name_variants": [],
+    "affiliation": "Zhejiang University",
+    "other_affiliations": [],
+    "homepage": "http://www.cad.zju.edu.cn/home/hwu",
+    "google_scholar_id": null,
+    "orcid": "0000-0002-4404-2275",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 4.0,
+      "iccv": 2.0,
+      "ijcai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 1.171,
+    "paper_count_csr_venues": 33.0,
+    "first_year": 2009,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Rohini K. Srihari",
+    "name_variants": [],
+    "affiliation": "University at Buffalo",
+    "other_affiliations": [],
+    "homepage": "https://cse.buffalo.edu/~rohini",
+    "google_scholar_id": "Uttu9kkAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "ai",
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 6.0,
+      "cvpr": 2.0,
+      "emnlp": 2.0,
+      "icml": 1.0,
+      "ijcai": 2.0,
+      "kdd": 3.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 19.0,
+    "ai_adjusted_count": 7.95,
+    "paper_count_csr_venues": 20.0,
+    "first_year": 1989,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Tommaso Cucinotta",
+    "name_variants": [],
+    "affiliation": "Scuola Superiore Sant'Anna",
+    "other_affiliations": [],
+    "homepage": "http://retis.sssup.it/~tommaso",
+    "google_scholar_id": "5KhC3CEAAAAJ",
+    "orcid": "0000-0002-0362-0657",
+    "country": "it",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2004,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Amir Zamir",
+    "name_variants": [
+      "Amir R. Zamir",
+      "Amir Roshan Zamir"
+    ],
+    "affiliation": "EPFL",
+    "other_affiliations": [],
+    "homepage": "https://cs.stanford.edu/~amirz",
+    "google_scholar_id": "RKjEFukAAAAJ",
+    "orcid": "0000-0002-5559-1843",
+    "country": "ch",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 11.0,
+      "eccv": 10.0,
+      "iccv": 6.0,
+      "iclr": 2.0,
+      "icml": 2.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 35.0,
+    "ai_adjusted_count": 7.929,
+    "paper_count_csr_venues": 36.0,
+    "first_year": 2010,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Srihari Nelakuditi",
+    "name_variants": [],
+    "affiliation": "University of South Carolina",
+    "other_affiliations": [],
+    "homepage": "http://www.cse.sc.edu/~srihari",
+    "google_scholar_id": "wEaHHWIAAAAJ",
+    "orcid": "0000-0001-5990-394X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 2004,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Guanfeng Liu 0001",
+    "name_variants": [],
+    "affiliation": "Macquarie University",
+    "other_affiliations": [],
+    "homepage": "http://web.science.mq.edu.au/~gliu",
+    "google_scholar_id": "6P6EnQkAAAAJ",
+    "orcid": "0000-0001-8980-4950",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "acl": 1.0,
+      "ijcai": 10.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 20.0,
+    "ai_adjusted_count": 3.969,
+    "paper_count_csr_venues": 43.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yunxin Zhao",
+    "name_variants": [],
+    "affiliation": "University of Missouri",
+    "other_affiliations": [],
+    "homepage": "https://engineering.missouri.edu/faculty/yunxin-zhao",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "icml": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.45,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2003,
+    "last_year": 2018,
+    "awards": []
+  },
+  {
+    "name": "Xiaohua Jia",
+    "name_variants": [],
+    "affiliation": "City University of Hong Kong",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.cityu.edu.hk/~jia",
+    "google_scholar_id": "L5iEhq0AAAAJ",
+    "orcid": "0000-0001-8702-8302",
+    "country": "hk",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 1.0,
+      "icml": 2.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 0.933,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2009,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 2025"
+    ]
+  },
+  {
+    "name": "Youtao Zhang",
+    "name_variants": [],
+    "affiliation": "University of Pittsburgh",
+    "other_affiliations": [],
+    "homepage": "https://cs.pitt.edu/~zhangyt",
+    "google_scholar_id": "zvbUOD8AAAAJ",
+    "orcid": "0000-0001-8425-8743",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.617,
+    "paper_count_csr_venues": 75.0,
+    "first_year": 2000,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Shixuan Sun",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://shixuansun.github.io",
+    "google_scholar_id": "jCAwFlgAAAAJ",
+    "orcid": "0000-0003-4060-9438",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.202,
+    "paper_count_csr_venues": 33.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Mohammad Ghodsi",
+    "name_variants": [],
+    "affiliation": "Sharif University of Technology",
+    "other_affiliations": [],
+    "homepage": "http://sharif.ir/~ghodsi",
+    "google_scholar_id": "70Rmp1oAAAAJ",
+    "orcid": null,
+    "country": "ir",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.533,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2008,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Heather S. Packer",
+    "name_variants": [],
+    "affiliation": "University of Southampton",
+    "other_affiliations": [],
+    "homepage": "https://www.ecs.soton.ac.uk/people/hsp2m10",
+    "google_scholar_id": "GxnvRXkAAAAJ",
+    "orcid": null,
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2011,
+    "last_year": 2013,
+    "awards": []
+  },
+  {
+    "name": "Padraig Cunningham",
+    "name_variants": [
+      "Pádraig Cunningham"
+    ],
+    "affiliation": "University College Dublin",
+    "other_affiliations": [],
+    "homepage": "https://people.ucd.ie/padraig.cunningham",
+    "google_scholar_id": "HqGgUVAAAAAJ",
+    "orcid": "0000-0002-3499-0810",
+    "country": "ie",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "icml": 2.0,
+      "ijcai": 2.0,
+      "kdd": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 2.0,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 1991,
+    "last_year": 2021,
+    "awards": []
+  },
+  {
+    "name": "Thomas A. Lasko",
+    "name_variants": [],
+    "affiliation": "Vanderbilt University",
+    "other_affiliations": [],
+    "homepage": "https://www.vumc.org/dbmi/person/thomas-lasko-md-phd",
+    "google_scholar_id": "Ibzfs-kAAAAJ",
+    "orcid": "0000-0003-2300-9529",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 1.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2015,
+    "last_year": 2017,
+    "awards": []
+  },
+  {
+    "name": "Jie Gui",
+    "name_variants": [],
+    "affiliation": "Southeast University",
+    "other_affiliations": [],
+    "homepage": "https://cyber.seu.edu.cn/gj/list.htm",
+    "google_scholar_id": "f8oE8NgAAAAJ",
+    "orcid": "0000-0002-9450-1759",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 9.0,
+      "cvpr": 2.0,
+      "iccv": 2.0,
+      "ijcai": 2.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 17.0,
+    "ai_adjusted_count": 4.054,
+    "paper_count_csr_venues": 20.0,
+    "first_year": 2018,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Aditya Desai",
+    "name_variants": [],
+    "affiliation": "IIT Bombay",
+    "other_affiliations": [],
+    "homepage": "https://apd10.github.io",
+    "google_scholar_id": "ymdbDZwAAAAJ",
+    "orcid": "0009-0002-9111-9391",
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 3.0,
+      "kdd": 1.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 2.375,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2016,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Eric Atwell",
+    "name_variants": [],
+    "affiliation": "University of Leeds",
+    "other_affiliations": [],
+    "homepage": "https://eps.leeds.ac.uk/computing/staff/33/professor-eric-atwell",
+    "google_scholar_id": "Iu5WFskAAAAJ",
+    "orcid": "0000-0001-9395-3764",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 1988,
+    "last_year": 1988,
+    "awards": []
+  },
+  {
+    "name": "Yongxin Tong",
+    "name_variants": [],
+    "affiliation": "Beihang University",
+    "other_affiliations": [],
+    "homepage": "http://sites.nlsde.buaa.edu.cn/~yxtong",
+    "google_scholar_id": "aeCHfDIAAAAJ",
+    "orcid": "0000-0002-5598-0312",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 5.0,
+      "iclr": 1.0,
+      "kdd": 18.0
+    },
+    "ai_paper_count": 24.0,
+    "ai_adjusted_count": 4.483,
+    "paper_count_csr_venues": 68.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Moses Charikar",
+    "name_variants": [
+      "Moses Samson Charikar"
+    ],
+    "affiliation": "Stanford University",
+    "other_affiliations": [],
+    "homepage": "https://profiles.stanford.edu/moses-charikar",
+    "google_scholar_id": "zX3ba1kAAAAJ",
+    "orcid": "0000-0003-0807-3389",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 4.0,
+      "nips": 6.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 2.767,
+    "paper_count_csr_venues": 94.0,
+    "first_year": 1997,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 2021"
+    ]
+  },
+  {
+    "name": "Lanshun Nie",
+    "name_variants": [],
+    "affiliation": "Harbin Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "http://homepage.hit.edu.cn/lanshun",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-2079-1252",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.325,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2019,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Jie Chen 0026",
+    "name_variants": [],
+    "affiliation": "Hong Kong Baptist University",
+    "other_affiliations": [],
+    "homepage": "http://www.comp.hkbu.edu.hk/~chenjie",
+    "google_scholar_id": "qrWi1RYAAAAJ",
+    "orcid": "0000-0001-8419-4620",
+    "country": "hk",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "cvpr": 2.0,
+      "eccv": 4.0,
+      "ijcai": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 13.0,
+    "ai_adjusted_count": 3.826,
+    "paper_count_csr_venues": 14.0,
+    "first_year": 2018,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Elmar Eisemann",
+    "name_variants": [],
+    "affiliation": "TU Delft",
+    "other_affiliations": [],
+    "homepage": "https://graphics.tudelft.nl/~eisemann",
+    "google_scholar_id": "SFj3QkQAAAAJ",
+    "orcid": "0000-0003-4153-065X",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.95,
+    "paper_count_csr_venues": 85.0,
+    "first_year": 2004,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hao Chen 0062",
+    "name_variants": [],
+    "affiliation": "City University of Macau",
+    "other_affiliations": [],
+    "homepage": "https://fds.cityu.edu.mo/en/members/413",
+    "google_scholar_id": "7oeLWT0AAAAJ",
+    "orcid": "0000-0001-6816-5344",
+    "country": "mo",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "eccv": 1.0,
+      "iccv": 1.0,
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "kdd": 7.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 18.0,
+    "ai_adjusted_count": 2.556,
+    "paper_count_csr_venues": 26.0,
+    "first_year": 2022,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Kunle Olukotun",
+    "name_variants": [
+      "Oyekunle A. Olukotun"
+    ],
+    "affiliation": "Stanford University",
+    "other_affiliations": [],
+    "homepage": "http://arsenalfc.stanford.edu/kunle",
+    "google_scholar_id": "IzXDyR8AAAAJ",
+    "orcid": "0000-0002-8779-0636",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 6.0,
+      "nips": 5.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 3.004,
+    "paper_count_csr_venues": 76.0,
+    "first_year": 1987,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 2006"
+    ]
+  },
+  {
+    "name": "Christopher Ferrie",
+    "name_variants": [],
+    "affiliation": "University of Technology Sydney",
+    "other_affiliations": [],
+    "homepage": "https://www.uts.edu.au/staff/christopher.ferrie",
+    "google_scholar_id": "zSuF_oUAAAAJ",
+    "orcid": "0000-0003-2736-9943",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.7,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2023,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Chenhao Ma 0001",
+    "name_variants": [],
+    "affiliation": "CUHK (SZ)",
+    "other_affiliations": [],
+    "homepage": "https://chenhao-ma.github.io",
+    "google_scholar_id": "EFyELCcAAAAJ",
+    "orcid": "0000-0002-3243-8512",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 2.0,
+      "icml": 1.0,
+      "kdd": 5.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 12.0,
+    "ai_adjusted_count": 1.968,
+    "paper_count_csr_venues": 43.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Mario Marchand",
+    "name_variants": [],
+    "affiliation": "Université Laval",
+    "other_affiliations": [],
+    "homepage": "http://www2.ift.ulaval.ca/~mmarchand",
+    "google_scholar_id": "M792u2sAAAAJ",
+    "orcid": "0000-0002-7078-7393",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 9.0,
+      "nips": 13.0
+    },
+    "ai_paper_count": 23.0,
+    "ai_adjusted_count": 7.167,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 1992,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Chongxuan Li",
+    "name_variants": [],
+    "affiliation": "Renmin University of China",
+    "other_affiliations": [],
+    "homepage": "https://gsai.ruc.edu.cn/addons/teacher/index/info.html?user_id=0&ruccode=20210826004&ln=en",
+    "google_scholar_id": "UKMcQn4AAAAJ",
+    "orcid": "0000-0002-0912-9076",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 1.0,
+      "cvpr": 4.0,
+      "eccv": 3.0,
+      "iclr": 12.0,
+      "icml": 15.0,
+      "ijcai": 1.0,
+      "nips": 24.0
+    },
+    "ai_paper_count": 61.0,
+    "ai_adjusted_count": 11.221,
+    "paper_count_csr_venues": 63.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Liu Liu 0017",
+    "name_variants": [],
+    "affiliation": "Rensselaer Polytechnic Institute",
+    "other_affiliations": [],
+    "homepage": "https://liuliu-cs.github.io",
+    "google_scholar_id": "_lxwnx4AAAAJ",
+    "orcid": "0000-0003-0792-8146",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.243,
+    "paper_count_csr_venues": 14.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Lei Duan",
+    "name_variants": [],
+    "affiliation": "Sichuan University",
+    "other_affiliations": [],
+    "homepage": "https://cs.scu.edu.cn/info/1282/13558.htm",
+    "google_scholar_id": "rctiZjcAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "emnlp": 2.0,
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.325,
+    "paper_count_csr_venues": 8.0,
+    "first_year": 2009,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Tony Givargis",
+    "name_variants": [
+      "T. D. Givargis"
+    ],
+    "affiliation": "Univ. of California - Irvine",
+    "other_affiliations": [],
+    "homepage": "https://www.ics.uci.edu/~givargis",
+    "google_scholar_id": "bt2wk9EAAAAJ",
+    "orcid": "0000-0002-1608-9324",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.143,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2001,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Jesper Tegnér",
+    "name_variants": [
+      "Jesper N. Tegnér"
+    ],
+    "affiliation": "KAUST",
+    "other_affiliations": [],
+    "homepage": "https://www.kaust.edu.sa/en/study/faculty/jesper-tegner",
+    "google_scholar_id": "_DUppAgAAAAJ",
+    "orcid": "0000-0002-9568-5588",
+    "country": "sa",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0,
+      "iclr": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.734,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2001,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Antonis A. Argyros",
+    "name_variants": [],
+    "affiliation": "University of Crete",
+    "other_affiliations": [],
+    "homepage": "http://csd.uoc.gr/~argyros",
+    "google_scholar_id": "9OieklkAAAAJ",
+    "orcid": "0000-0001-8230-3192",
+    "country": "gr",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 10.0,
+      "eccv": 2.0,
+      "iccv": 4.0
+    },
+    "ai_paper_count": 16.0,
+    "ai_adjusted_count": 6.125,
+    "paper_count_csr_venues": 26.0,
+    "first_year": 1996,
+    "last_year": 2020,
+    "awards": []
+  },
+  {
+    "name": "Zhiguo Zhang 0001",
+    "name_variants": [
+      "Zhi Guo Zhang 0001",
+      "Z. G. Zhang 0001"
+    ],
+    "affiliation": "Harbin Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "http://faculty.hitsz.edu.cn/zgzhang",
+    "google_scholar_id": "DAtNH6EAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.378,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2024,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Peng Cui 0001",
+    "name_variants": [],
+    "affiliation": "Tsinghua University",
+    "other_affiliations": [],
+    "homepage": "http://pengcui.thumedialab.com",
+    "google_scholar_id": "G8x97ZgAAAAJ",
+    "orcid": "0000-0003-2957-8511",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 20.0,
+      "cvpr": 11.0,
+      "iccv": 2.0,
+      "iclr": 4.0,
+      "icml": 12.0,
+      "ijcai": 3.0,
+      "kdd": 47.0,
+      "nips": 9.0
+    },
+    "ai_paper_count": 108.0,
+    "ai_adjusted_count": 20.6,
+    "paper_count_csr_venues": 117.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Shaohui Liu",
+    "name_variants": [],
+    "affiliation": "Harbin Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "http://homepage.hit.edu.cn/liushaohui",
+    "google_scholar_id": "mpwos7UAAAAJ",
+    "orcid": "0000-0002-1810-5412",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 10.0,
+      "eccv": 2.0,
+      "iccv": 7.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 21.0,
+    "ai_adjusted_count": 3.793,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2010,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "David B. Leake",
+    "name_variants": [
+      "David Leake"
+    ],
+    "affiliation": "Indiana University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.indiana.edu/~leake",
+    "google_scholar_id": "CidT-JAAAAAJ",
+    "orcid": "0000-0002-8666-3416",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "ijcai": 6.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 4.783,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 1991,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Maria Kyropoulou",
+    "name_variants": [],
+    "affiliation": "University of Essex",
+    "other_affiliations": [],
+    "homepage": "https://www.essex.ac.uk/people/kyrop21400/maria-kyropoulou",
+    "google_scholar_id": "IX6PZBEAAAAJ",
+    "orcid": "0000-0001-6913-8006",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.667,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2009,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "Byung-Gon Chun",
+    "name_variants": [],
+    "affiliation": "Seoul National University",
+    "other_affiliations": [],
+    "homepage": "https://bgchun.wordpress.com",
+    "google_scholar_id": "hwnskpoAAAAJ",
+    "orcid": "0000-0002-9863-7186",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.06,
+    "paper_count_csr_venues": 40.0,
+    "first_year": 2006,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Sidharth Kumar",
+    "name_variants": [],
+    "affiliation": "University of Illinois at Chicago",
+    "other_affiliations": [],
+    "homepage": "https://sidharthkumar.io",
+    "google_scholar_id": "TDHtzHcAAAAJ",
+    "orcid": "0009-0007-0418-9962",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.517,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 2012,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "John Hewitt",
+    "name_variants": [],
+    "affiliation": "Columbia University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.columbia.edu/~johnhew",
+    "google_scholar_id": "7C27kVMAAAAJ",
+    "orcid": "0000-0003-1320-6633",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 4.0,
+      "emnlp": 4.0,
+      "iclr": 1.0,
+      "naacl": 2.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 3.126,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2017,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Weiran Wang",
+    "name_variants": [],
+    "affiliation": "University of Iowa",
+    "other_affiliations": [],
+    "homepage": "https://cs.uiowa.edu/people/weiran-wang",
+    "google_scholar_id": "O9djN1AAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "acl": 1.0,
+      "cvpr": 2.0,
+      "iclr": 4.0,
+      "icml": 2.0,
+      "naacl": 2.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 18.0,
+    "ai_adjusted_count": 5.493,
+    "paper_count_csr_venues": 18.0,
+    "first_year": 2010,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Vladimir Kolmogorov",
+    "name_variants": [],
+    "affiliation": "IST Austria",
+    "other_affiliations": [],
+    "homepage": "http://pub.ist.ac.at/~vnk",
+    "google_scholar_id": "BBGlIGQAAAAJ",
+    "orcid": "0000-0002-7625-8986",
+    "country": "at",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 13.0,
+      "eccv": 7.0,
+      "iccv": 9.0,
+      "icml": 4.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 36.0,
+    "ai_adjusted_count": 13.892,
+    "paper_count_csr_venues": 44.0,
+    "first_year": 2001,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Louis-Philippe Morency",
+    "name_variants": [],
+    "affiliation": "Carnegie Mellon University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.cmu.edu/~morency",
+    "google_scholar_id": "APgaFK0AAAAJ",
+    "orcid": "0000-0001-6376-7696",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "acl": 18.0,
+      "cvpr": 11.0,
+      "eccv": 7.0,
+      "emnlp": 12.0,
+      "iccv": 5.0,
+      "iclr": 9.0,
+      "icml": 2.0,
+      "naacl": 4.0,
+      "nips": 7.0
+    },
+    "ai_paper_count": 82.0,
+    "ai_adjusted_count": 17.858,
+    "paper_count_csr_venues": 85.0,
+    "first_year": 2001,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Sven Koenig",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Irvine",
+    "other_affiliations": [],
+    "homepage": "http://idm-lab.org",
+    "google_scholar_id": "tpoh43QAAAAJ",
+    "orcid": "0000-0002-5458-094X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 41.0,
+      "icml": 2.0,
+      "ijcai": 24.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 70.0,
+    "ai_adjusted_count": 22.755,
+    "paper_count_csr_venues": 105.0,
+    "first_year": 1993,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 2021"
+    ]
+  },
+  {
+    "name": "Gi-Soo Kim",
+    "name_variants": [],
+    "affiliation": "UNIST",
+    "other_affiliations": [],
+    "homepage": "https://sdm.unist.ac.kr",
+    "google_scholar_id": "uW2qIcYAAAAJ",
+    "orcid": null,
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "icml": 3.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 7.0,
+    "ai_adjusted_count": 2.417,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2019,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Yu-Shen Liu",
+    "name_variants": [],
+    "affiliation": "Tsinghua University",
+    "other_affiliations": [],
+    "homepage": "https://yushen-liu.github.io",
+    "google_scholar_id": "Vo4ZHu0AAAAJ",
+    "orcid": "0000-0001-7305-1915",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 12.0,
+      "cvpr": 17.0,
+      "eccv": 5.0,
+      "iccv": 9.0,
+      "iclr": 1.0,
+      "icml": 3.0,
+      "ijcai": 2.0,
+      "nips": 14.0
+    },
+    "ai_paper_count": 63.0,
+    "ai_adjusted_count": 13.952,
+    "paper_count_csr_venues": 69.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Blair D. Sullivan",
+    "name_variants": [],
+    "affiliation": "University of Utah",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.utah.edu/~sullivan/#!/about",
+    "google_scholar_id": "oZBtvZMAAAAJ",
+    "orcid": "0000-0001-7720-6208",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "kdd": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.583,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2022,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Ari Rappoport",
+    "name_variants": [],
+    "affiliation": "Hebrew University of Jerusalem",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.huji.ac.il/~arir",
+    "google_scholar_id": "dNDnP3QAAAAJ",
+    "orcid": "0000-0002-6874-1660",
+    "country": "il",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 20.0,
+      "emnlp": 7.0,
+      "naacl": 3.0
+    },
+    "ai_paper_count": 30.0,
+    "ai_adjusted_count": 12.117,
+    "paper_count_csr_venues": 35.0,
+    "first_year": 1992,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Xinxiao Wu",
+    "name_variants": [],
+    "affiliation": "Beijing Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "https://wuxinxiao.github.io/indexEn.html",
+    "google_scholar_id": "iZHC_EQAAAAJ",
+    "orcid": "0000-0002-2056-6947",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 11.0,
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "iccv": 4.0,
+      "ijcai": 4.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 24.0,
+    "ai_adjusted_count": 6.843,
+    "paper_count_csr_venues": 25.0,
+    "first_year": 2009,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Homa Alemzadeh",
+    "name_variants": [],
+    "affiliation": "University of Virginia",
+    "other_affiliations": [],
+    "homepage": "https://homa-alem.github.io",
+    "google_scholar_id": "sXpmLxUAAAAJ",
+    "orcid": "0000-0001-5279-842X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.025,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Jitender S. Deogun",
+    "name_variants": [],
+    "affiliation": "University of Nebraska",
+    "other_affiliations": [],
+    "homepage": "http://cse.unl.edu/~deogun",
+    "google_scholar_id": "QpLZdfoAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 1986,
+    "last_year": 2010,
+    "awards": []
+  },
+  {
+    "name": "Cameron Musco",
+    "name_variants": [],
+    "affiliation": "Univ. of Massachusetts Amherst",
+    "other_affiliations": [],
+    "homepage": "http://people.cs.umass.edu/~cmusco",
+    "google_scholar_id": "EeYGZCwAAAAJ",
+    "orcid": "0000-0003-2197-6806",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 2.0,
+      "icml": 8.0,
+      "kdd": 1.0,
+      "nips": 21.0
+    },
+    "ai_paper_count": 33.0,
+    "ai_adjusted_count": 8.944,
+    "paper_count_csr_venues": 52.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hongzi Zhu",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://lion.sjtu.edu.cn/member/memberDetail?id=12",
+    "google_scholar_id": "HkaEi3MAAAAJ",
+    "orcid": "0000-0001-8657-5064",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "cvpr": 4.0,
+      "eccv": 1.0,
+      "iccv": 4.0,
+      "ijcai": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 12.0,
+    "ai_adjusted_count": 1.865,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Christoph Riedl",
+    "name_variants": [],
+    "affiliation": "Northeastern University",
+    "other_affiliations": [],
+    "homepage": "https://christophriedl.net",
+    "google_scholar_id": "9yFBqIgAAAAJ",
+    "orcid": "0000-0002-3807-6364",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2021,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Marios Kountouris",
+    "name_variants": [],
+    "affiliation": "EURECOM",
+    "other_affiliations": [],
+    "homepage": "http://www.eurecom.fr/en/people/kountouris-marios",
+    "google_scholar_id": "QG9iXtUAAAAJ",
+    "orcid": "0000-0003-1143-080X",
+    "country": "fr",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2022,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "Jie Ding 0002",
+    "name_variants": [],
+    "affiliation": "University of Minnesota",
+    "other_affiliations": [],
+    "homepage": "https://jding.org",
+    "google_scholar_id": "ZyqvoqcAAAAJ",
+    "orcid": "0000-0002-3584-6140",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "nlp"
+    ],
+    "ai_venues": {
+      "eccv": 1.0,
+      "iclr": 7.0,
+      "icml": 2.0,
+      "naacl": 1.0,
+      "nips": 9.0
+    },
+    "ai_paper_count": 20.0,
+    "ai_adjusted_count": 3.961,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Patricia Everaere",
+    "name_variants": [],
+    "affiliation": "CRIStAL",
+    "other_affiliations": [],
+    "homepage": "https://www.cristal.univ-lille.fr/profil/everaerp",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "fr",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.917,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Wenyun Zhao",
+    "name_variants": [],
+    "affiliation": "Fudan University",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.fudan.edu.cn/en/?page_id=2103",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2013,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Luis Rademacher",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Davis",
+    "other_affiliations": [],
+    "homepage": "https://www.math.ucdavis.edu/~lrademac",
+    "google_scholar_id": "wNqCOAEAAAAJ",
+    "orcid": "0000-0001-8708-2755",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.75,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2006,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Eryk Kopczynski",
+    "name_variants": [],
+    "affiliation": "University of Warsaw",
+    "other_affiliations": [],
+    "homepage": "https://www.mimuw.edu.pl/~erykk",
+    "google_scholar_id": "KyoDvw4AAAAJ",
+    "orcid": "0000-0001-5588-1181",
+    "country": "pl",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.833,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2010,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "Malek Mouhoub",
+    "name_variants": [],
+    "affiliation": "University of Regina",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.uregina.ca/People/Profiles/MalekMouhoub.html",
+    "google_scholar_id": null,
+    "orcid": "0000-0001-7381-1064",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2016,
+    "last_year": 2016,
+    "awards": []
+  },
+  {
+    "name": "Linda G. Shapiro",
+    "name_variants": [
+      "Linda Shapiro 0001"
+    ],
+    "affiliation": "University of Washington",
+    "other_affiliations": [],
+    "homepage": "http://cs.washington.edu/homes/shapiro",
+    "google_scholar_id": "6pGeV2wAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 12.0,
+      "eccv": 4.0,
+      "iccv": 5.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 25.0,
+    "ai_adjusted_count": 6.346,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 1975,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hairong Qi 0001",
+    "name_variants": [],
+    "affiliation": "University of Tennessee",
+    "other_affiliations": [],
+    "homepage": "https://eecs.utk.edu/people/hairong-qi",
+    "google_scholar_id": "GqnNG-kAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 6.0,
+      "eccv": 1.0,
+      "iccv": 2.0,
+      "iclr": 1.0,
+      "ijcai": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 14.0,
+    "ai_adjusted_count": 4.26,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2000,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Yan Cai 0001",
+    "name_variants": [],
+    "affiliation": "Chinese Academy of Sciences",
+    "other_affiliations": [],
+    "homepage": "http://lcs.ios.ac.cn/~yancai",
+    "google_scholar_id": "QotyxBEAAAAJ",
+    "orcid": "0000-0002-4768-0272",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "icml": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.417,
+    "paper_count_csr_venues": 27.0,
+    "first_year": 2012,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Jiadi Yu",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.sjtu.edu.cn/~jdyu",
+    "google_scholar_id": "2e7_jEoAAAAJ",
+    "orcid": "0000-0002-0207-9643",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 27.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Yu Feng 0007",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://yufenguofr.github.io",
+    "google_scholar_id": "APlmoG8AAAAJ",
+    "orcid": "0000-0002-2192-5737",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.327,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yi Guan",
+    "name_variants": [],
+    "affiliation": "Harbin Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "http://homepage.hit.edu.cn/guanyi",
+    "google_scholar_id": "eApBCQYAAAAJ",
+    "orcid": "0000-0001-6057-9243",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "acl": 3.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 0.912,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Xiaofang Zhang",
+    "name_variants": [],
+    "affiliation": "Soochow University",
+    "other_affiliations": [],
+    "homepage": "http://jxjylx.suda.edu.cn/c1/5f/c12588a377183/page.htm",
+    "google_scholar_id": null,
+    "orcid": "0000-0002-8667-0456",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.31,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2004,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Bo Wang 0019",
+    "name_variants": [],
+    "affiliation": "University of Mississippi",
+    "other_affiliations": [],
+    "homepage": "https://olemiss.edu/profiles/hbw.php",
+    "google_scholar_id": "iX7qUlYAAAAJ",
+    "orcid": "0000-0002-0127-2281",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "iccv": 2.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 2.66,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Uriel Feige",
+    "name_variants": [],
+    "affiliation": "Weizmann Institute of Science",
+    "other_affiliations": [],
+    "homepage": "https://www.weizmann.ac.il/pages/search/people?language=english&single=1&person_id=2304",
+    "google_scholar_id": null,
+    "orcid": "0009-0006-3749-4392",
+    "country": "il",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.833,
+    "paper_count_csr_venues": 68.0,
+    "first_year": 1987,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Wenwu Wang 0001",
+    "name_variants": [],
+    "affiliation": "University of Surrey",
+    "other_affiliations": [],
+    "homepage": "https://www.surrey.ac.uk/people/wenwu-wang",
+    "google_scholar_id": "JQFnV5IAAAAJ",
+    "orcid": null,
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "emnlp": 2.0,
+      "icml": 2.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 7.0,
+    "ai_adjusted_count": 1.177,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Fei Hou 0001",
+    "name_variants": [],
+    "affiliation": "Chinese Academy of Sciences",
+    "other_affiliations": [],
+    "homepage": "https://lcs.ios.ac.cn/~houf",
+    "google_scholar_id": "NWoYRf8AAAAJ",
+    "orcid": "0000-0001-8226-6635",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "iccv": 1.0,
+      "icml": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 1.785,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Shan Wang 0001",
+    "name_variants": [],
+    "affiliation": "Renmin University of China",
+    "other_affiliations": [],
+    "homepage": "http://info.ruc.edu.cn/academic_professor.php?teacher_id=150",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2004,
+    "last_year": 2012,
+    "awards": []
+  },
+  {
+    "name": "Zhigang Lu 0001",
+    "name_variants": [],
+    "affiliation": "Western Sydney University",
+    "other_affiliations": [],
+    "homepage": "https://zhigang.lu",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.676,
+    "paper_count_csr_venues": 8.0,
+    "first_year": 2021,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Inês Lynce",
+    "name_variants": [],
+    "affiliation": "Universidade de Lisboa",
+    "other_affiliations": [],
+    "homepage": "https://fenix.tecnico.ulisboa.pt/homepage/ist14029",
+    "google_scholar_id": "uvgyhBMAAAAJ",
+    "orcid": "0000-0003-4868-415X",
+    "country": "pt",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "ijcai": 3.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 2.083,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2006,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Eugene Agichtein",
+    "name_variants": [],
+    "affiliation": "Emory University",
+    "other_affiliations": [],
+    "homepage": "https://cs.emory.edu/~eugene",
+    "google_scholar_id": "3BX3vWcAAAAJ",
+    "orcid": "0000-0002-3148-5448",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "emnlp": 2.0,
+      "kdd": 3.0,
+      "naacl": 5.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 3.867,
+    "paper_count_csr_venues": 40.0,
+    "first_year": 2001,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Peter Andreae",
+    "name_variants": [
+      "Peter M. Andreae"
+    ],
+    "affiliation": "Victoria University of Wellington",
+    "other_affiliations": [],
+    "homepage": "http://ecs.victoria.ac.nz/Main/PeterAndreae",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "nz",
+    "region": "australasia",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "eccv": 1.0,
+      "kdd": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.667,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 1996,
+    "last_year": 2013,
+    "awards": []
+  },
+  {
+    "name": "Marilyn A. Walker",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Santa Cruz",
+    "other_affiliations": [],
+    "homepage": "https://www.soe.ucsc.edu/people/maw",
+    "google_scholar_id": "TMw2-csAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 22.0,
+      "emnlp": 2.0,
+      "icml": 2.0,
+      "naacl": 5.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 34.0,
+    "ai_adjusted_count": 12.342,
+    "paper_count_csr_venues": 35.0,
+    "first_year": 1989,
+    "last_year": 2020,
+    "awards": []
+  },
+  {
+    "name": "Jian-Huang Lai",
+    "name_variants": [
+      "Jianhuang Lai"
+    ],
+    "affiliation": "Sun Yat-sen University",
+    "other_affiliations": [],
+    "homepage": "https://ieeexplore.ieee.org/author/37274695700",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-3883-2024",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "acl": 1.0,
+      "cvpr": 23.0,
+      "eccv": 5.0,
+      "emnlp": 4.0,
+      "iccv": 10.0,
+      "icml": 1.0,
+      "ijcai": 8.0,
+      "kdd": 4.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 65.0,
+    "ai_adjusted_count": 14.113,
+    "paper_count_csr_venues": 65.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Wouter Duivesteijn",
+    "name_variants": [],
+    "affiliation": "TU Eindhoven",
+    "other_affiliations": [],
+    "homepage": "http://wwwis.win.tue.nl/~wouter",
+    "google_scholar_id": "LmsQAtAAAAAJ",
+    "orcid": null,
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.033,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2012,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Yinfang Chen",
+    "name_variants": [],
+    "affiliation": "Arizona State University",
+    "other_affiliations": [],
+    "homepage": "https://yinfangchen.github.io",
+    "google_scholar_id": "RlxlnHsAAAAJ",
+    "orcid": "0009-0003-5408-2347",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2021,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Solange Oliveira Rezende",
+    "name_variants": [
+      "Solange O. Rezende"
+    ],
+    "affiliation": "USP-ICMC",
+    "other_affiliations": [],
+    "homepage": "http://icmc.usp.br/pessoas?id=130627",
+    "google_scholar_id": "e2GNtdIAAAAJ",
+    "orcid": null,
+    "country": "br",
+    "region": "southamerica",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "naacl": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2013,
+    "last_year": 2013,
+    "awards": []
+  },
+  {
+    "name": "Hayato Yamana",
+    "name_variants": [],
+    "affiliation": "Waseda University",
+    "other_affiliations": [],
+    "homepage": "https://www.yama.info.waseda.ac.jp/~yamana/yamana_eng2015.htm",
+    "google_scholar_id": "5MXcXrMAAAAJ",
+    "orcid": "0000-0001-7542-4826",
+    "country": "jp",
+    "region": "asia",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.077,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 1988,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Yi Wu 0013",
+    "name_variants": [],
+    "affiliation": "Tsinghua University",
+    "other_affiliations": [],
+    "homepage": "https://iiis.tsinghua.edu.cn/en/People/Faculty/WuYi.htm",
+    "google_scholar_id": "dusV5HMAAAAJ",
+    "orcid": "0000-0001-9057-5817",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 6.0,
+      "eccv": 1.0,
+      "emnlp": 1.0,
+      "iccv": 1.0,
+      "iclr": 10.0,
+      "icml": 7.0,
+      "ijcai": 3.0,
+      "nips": 14.0
+    },
+    "ai_paper_count": 43.0,
+    "ai_adjusted_count": 8.192,
+    "paper_count_csr_venues": 55.0,
+    "first_year": 2012,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Keisuke Sakaguchi",
+    "name_variants": [],
+    "affiliation": "Tohoku University",
+    "other_affiliations": [],
+    "homepage": "https://keisuke-sakaguchi.github.io",
+    "google_scholar_id": "6CRBF-MAAAAJ",
+    "orcid": "0000-0002-3809-1732",
+    "country": "jp",
+    "region": "asia",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "acl": 8.0,
+      "emnlp": 6.0,
+      "iclr": 3.0,
+      "naacl": 5.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 26.0,
+    "ai_adjusted_count": 5.731,
+    "paper_count_csr_venues": 26.0,
+    "first_year": 2015,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Baihua Zheng",
+    "name_variants": [],
+    "affiliation": "Singapore Management University",
+    "other_affiliations": [],
+    "homepage": "https://sis.smu.edu.sg/faculty/profile/9643/ZHENG-Baihua",
+    "google_scholar_id": "o5k9wxUAAAAJ",
+    "orcid": "0000-0001-9792-9171",
+    "country": "sg",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 5.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 1.477,
+    "paper_count_csr_venues": 43.0,
+    "first_year": 2003,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hongbin Cai",
+    "name_variants": [],
+    "affiliation": "UESTC",
+    "other_affiliations": [],
+    "homepage": "https://www.scse.uestc.edu.cn/info/1081/11644.htm",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2016,
+    "last_year": 2016,
+    "awards": []
+  },
+  {
+    "name": "Andreas Kolb 0001",
+    "name_variants": [],
+    "affiliation": "University of Siegen",
+    "other_affiliations": [],
+    "homepage": "https://www.cg.informatik.uni-siegen.de/de/kolb-andreas",
+    "google_scholar_id": "T_Fwt_oAAAAJ",
+    "orcid": "0000-0003-4753-7801",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "iccv": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.81,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 1995,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Kai-Wei Chang 0001",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Los Angeles",
+    "other_affiliations": [],
+    "homepage": "https://web.cs.ucla.edu/~kwchang",
+    "google_scholar_id": "fqDBtzYAAAAJ",
+    "orcid": "0000-0001-5365-0072",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 5.0,
+      "acl": 50.0,
+      "cvpr": 6.0,
+      "eccv": 2.0,
+      "emnlp": 41.0,
+      "iccv": 4.0,
+      "iclr": 14.0,
+      "icml": 11.0,
+      "ijcai": 3.0,
+      "kdd": 4.0,
+      "naacl": 18.0,
+      "nips": 21.0
+    },
+    "ai_paper_count": 179.0,
+    "ai_adjusted_count": 35.052,
+    "paper_count_csr_venues": 184.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Michael Färber 0001",
+    "name_variants": [
+      "Michael Faerber 0001",
+      "Michael Farber 0001"
+    ],
+    "affiliation": "TU Dresden",
+    "other_affiliations": [],
+    "homepage": "https://scads.ai/scads-ai-team/scads-ai-professorships/michael-faerber",
+    "google_scholar_id": "Jb7JUOsAAAAJ",
+    "orcid": "0000-0001-5458-8645",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 3.0,
+      "emnlp": 4.0,
+      "icml": 1.0,
+      "kdd": 2.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 12.0,
+    "ai_adjusted_count": 4.309,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2022,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Jiajun Wu 0001",
+    "name_variants": [],
+    "affiliation": "Stanford University",
+    "other_affiliations": [],
+    "homepage": "https://jiajunwu.com",
+    "google_scholar_id": "2efgcS0AAAAJ",
+    "orcid": "0000-0002-4176-343X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 5.0,
+      "cvpr": 51.0,
+      "eccv": 13.0,
+      "iccv": 14.0,
+      "iclr": 27.0,
+      "icml": 7.0,
+      "ijcai": 2.0,
+      "nips": 45.0
+    },
+    "ai_paper_count": 164.0,
+    "ai_adjusted_count": 29.803,
+    "paper_count_csr_venues": 196.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Bin Gu 0001",
+    "name_variants": [],
+    "affiliation": "Jilin University",
+    "other_affiliations": [],
+    "homepage": "https://scholar.google.com/citations?user=Vo8OgCgAAAAJ",
+    "google_scholar_id": "Vo8OgCgAAAAJ",
+    "orcid": "0000-0002-7165-3143",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 25.0,
+      "cvpr": 1.0,
+      "eccv": 2.0,
+      "emnlp": 2.0,
+      "iclr": 11.0,
+      "icml": 12.0,
+      "ijcai": 9.0,
+      "kdd": 12.0,
+      "naacl": 1.0,
+      "nips": 10.0
+    },
+    "ai_paper_count": 85.0,
+    "ai_adjusted_count": 21.553,
+    "paper_count_csr_venues": 85.0,
+    "first_year": 2015,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hamid Karimi",
+    "name_variants": [],
+    "affiliation": "Utah State University",
+    "other_affiliations": [],
+    "homepage": "https://www.usu.edu/cs/directory/faculty/karimi-hamid",
+    "google_scholar_id": "Qz9CCdwAAAAJ",
+    "orcid": "0000-0002-6964-4926",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "kdd": 1.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.667,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Stephen G. Kobourov",
+    "name_variants": [],
+    "affiliation": "TU Munich",
+    "other_affiliations": [],
+    "homepage": "https://www.professoren.tum.de/en/kobourov-stephen",
+    "google_scholar_id": "P21gHIkAAAAJ",
+    "orcid": "0000-0002-0477-2724",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 22.0,
+    "first_year": 1999,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yuvraj Agarwal",
+    "name_variants": [],
+    "affiliation": "Carnegie Mellon University",
+    "other_affiliations": [],
+    "homepage": "http://www.synergylabs.org/yuvraj",
+    "google_scholar_id": "H4UeZ2MAAAAJ",
+    "orcid": "0000-0001-9304-6080",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 42.0,
+    "first_year": 2006,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Kai Wang 0001",
+    "name_variants": [],
+    "affiliation": "Nankai University",
+    "other_affiliations": [],
+    "homepage": "https://cc.nankai.edu.cn/2021/0323/c13619a548870/page.htm",
+    "google_scholar_id": "ZCch44EAAAAJ",
+    "orcid": "0000-0001-5589-7060",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0,
+      "eccv": 2.0,
+      "iccv": 2.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.052,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2016,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hanghang Tong",
+    "name_variants": [],
+    "affiliation": "Univ. of Illinois at Urbana-Champaign",
+    "other_affiliations": [],
+    "homepage": "http://tonghanghang.org",
+    "google_scholar_id": "RaINcuUAAAAJ",
+    "orcid": "0000-0003-4405-3887",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "acl": 4.0,
+      "cvpr": 1.0,
+      "eccv": 1.0,
+      "emnlp": 3.0,
+      "iccv": 1.0,
+      "iclr": 8.0,
+      "icml": 7.0,
+      "ijcai": 5.0,
+      "kdd": 52.0,
+      "naacl": 1.0,
+      "nips": 16.0
+    },
+    "ai_paper_count": 106.0,
+    "ai_adjusted_count": 22.508,
+    "paper_count_csr_venues": 138.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": [
+      "ACM Fellow 2025"
+    ]
+  },
+  {
+    "name": "Xiaoyan Sun 0001",
+    "name_variants": [],
+    "affiliation": "USTC",
+    "other_affiliations": [],
+    "homepage": "https://ustc-ivclab.github.io/people/2019/12/01/sun%2Cxiaoyan.html",
+    "google_scholar_id": "VRG3dw4AAAAJ",
+    "orcid": "0000-0003-3638-5566",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 10.0,
+      "cvpr": 15.0,
+      "eccv": 4.0,
+      "iccv": 3.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 37.0,
+    "ai_adjusted_count": 6.694,
+    "paper_count_csr_venues": 38.0,
+    "first_year": 2009,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Rishab Nithyanand",
+    "name_variants": [],
+    "affiliation": "University of Iowa",
+    "other_affiliations": [],
+    "homepage": "https://cs.uiowa.edu/people/rishab-nithyanand",
+    "google_scholar_id": "iFjAUN8AAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.1,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 2010,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Meghana Nasre",
+    "name_variants": [],
+    "affiliation": "IIT Madras",
+    "other_affiliations": [],
+    "homepage": "http://www.cse.iitm.ac.in/~meghana",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 3.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.917,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2021,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Xiang Li 0041",
+    "name_variants": [],
+    "affiliation": "Nankai University",
+    "other_affiliations": [],
+    "homepage": "https://cc.nankai.edu.cn/2021/0323/c13620a549981/page.htm",
+    "google_scholar_id": "oamjJdYAAAAJ",
+    "orcid": "0000-0002-4996-7365",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 14.0,
+      "cvpr": 10.0,
+      "eccv": 6.0,
+      "iccv": 6.0,
+      "iclr": 1.0,
+      "icml": 2.0,
+      "ijcai": 2.0,
+      "nips": 11.0
+    },
+    "ai_paper_count": 52.0,
+    "ai_adjusted_count": 8.752,
+    "paper_count_csr_venues": 53.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Peiran Yu",
+    "name_variants": [],
+    "affiliation": "University of Texas at Arlington",
+    "other_affiliations": [],
+    "homepage": "https://www.uta.edu/academics/faculty/profile?user=peiran.yu",
+    "google_scholar_id": "SXJ4R24AAAAJ",
+    "orcid": "0000-0001-7245-5600",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.25,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2024,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Djordje Jevdjic",
+    "name_variants": [],
+    "affiliation": "National University of Singapore",
+    "other_affiliations": [],
+    "homepage": "https://www.comp.nus.edu.sg/~jevdjic",
+    "google_scholar_id": "CPdp6OoAAAAJ",
+    "orcid": "0000-0002-3341-9364",
+    "country": "sg",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 10.0,
+    "first_year": 2012,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Jessica A. Enright",
+    "name_variants": [],
+    "affiliation": "University of Glasgow",
+    "other_affiliations": [],
+    "homepage": "https://www.gla.ac.uk/schools/computing/staff/jessicaenright",
+    "google_scholar_id": "7Ew_m5cAAAAJ",
+    "orcid": null,
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2020,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Dimitrios S. Nikolopoulos",
+    "name_variants": [],
+    "affiliation": "Virginia Tech",
+    "other_affiliations": [],
+    "homepage": "https://www.dsniko.net",
+    "google_scholar_id": "-nzj5UYAAAAJ",
+    "orcid": "0000-0003-0217-8307",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2000,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Irina Shklovski",
+    "name_variants": [],
+    "affiliation": "University of Copenhagen",
+    "other_affiliations": [],
+    "homepage": "http://miswritings.org",
+    "google_scholar_id": "ufIlFCIAAAAJ",
+    "orcid": "0000-0003-1874-0958",
+    "country": "dk",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 17.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Srijan Kumar",
+    "name_variants": [],
+    "affiliation": "Georgia Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "https://www.cse.gatech.edu/people/srijan-kumar",
+    "google_scholar_id": "kqfLNK8AAAAJ",
+    "orcid": "0000-0002-5796-3532",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "acl": 5.0,
+      "emnlp": 1.0,
+      "icml": 1.0,
+      "ijcai": 3.0,
+      "kdd": 5.0
+    },
+    "ai_paper_count": 15.0,
+    "ai_adjusted_count": 3.555,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Sheng Zhong 0002",
+    "name_variants": [],
+    "affiliation": "Nanjing University",
+    "other_affiliations": [],
+    "homepage": "http://cosec.nju.edu.cn/index.php/%E4%BB%B2%E7%9B%9B_Sheng_Zhong",
+    "google_scholar_id": "EztoKEIAAAAJ",
+    "orcid": "0000-0002-6581-8730",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "emnlp": 1.0,
+      "ijcai": 2.0,
+      "kdd": 1.0
+    },
+    "ai_paper_count": 7.0,
+    "ai_adjusted_count": 1.348,
+    "paper_count_csr_venues": 29.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Jenna Wiens",
+    "name_variants": [],
+    "affiliation": "University of Michigan",
+    "other_affiliations": [],
+    "homepage": "http://www-personal.umich.edu/~wiensj",
+    "google_scholar_id": null,
+    "orcid": "0000-0002-1057-7722",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 6.0,
+      "eccv": 1.0,
+      "icml": 2.0,
+      "ijcai": 1.0,
+      "kdd": 4.0,
+      "nips": 8.0
+    },
+    "ai_paper_count": 22.0,
+    "ai_adjusted_count": 6.842,
+    "paper_count_csr_venues": 22.0,
+    "first_year": 2010,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Taolue Chen 0001",
+    "name_variants": [],
+    "affiliation": "Birkbeck University of London",
+    "other_affiliations": [],
+    "homepage": "https://www.dcs.bbk.ac.uk/about/people/academic-staff/taolue-chen",
+    "google_scholar_id": "Qv_-WU4AAAAJ",
+    "orcid": "0000-0002-5993-1665",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "iclr": 2.0,
+      "ijcai": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 1.644,
+    "paper_count_csr_venues": 30.0,
+    "first_year": 2008,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Nalini Venkatasubramanian",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Irvine",
+    "other_affiliations": [],
+    "homepage": "https://www.ics.uci.edu/~nalini",
+    "google_scholar_id": "qfCah3sAAAAJ",
+    "orcid": "0000-0001-7011-2268",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2003,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Tao Huang 0020",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://taohuang.info",
+    "google_scholar_id": "jkcRdBgAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 6.0,
+      "eccv": 2.0,
+      "iclr": 4.0,
+      "icml": 1.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 18.0,
+    "ai_adjusted_count": 3.133,
+    "paper_count_csr_venues": 18.0,
+    "first_year": 2020,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Michael Bain 0001",
+    "name_variants": [
+      "Michael E. Bain"
+    ],
+    "affiliation": "UNSW",
+    "other_affiliations": [],
+    "homepage": "https://research.unsw.edu.au/people/dr-michael-bain",
+    "google_scholar_id": "5fHeakAAAAAJ",
+    "orcid": null,
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.143,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2007,
+    "last_year": 2014,
+    "awards": []
+  },
+  {
+    "name": "Lu Bai 0001",
+    "name_variants": [],
+    "affiliation": "Beijing Normal University",
+    "other_affiliations": [],
+    "homepage": "https://ai.bnu.edu.cn/xygk/szdw/zgj/915900432d1c400a84fb60fd99621b20.htm",
+    "google_scholar_id": "211yHB0AAAAJ",
+    "orcid": "0000-0002-1033-8908",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 10.0,
+      "acl": 1.0,
+      "icml": 6.0,
+      "ijcai": 8.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 27.0,
+    "ai_adjusted_count": 4.431,
+    "paper_count_csr_venues": 29.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hasso Plattner",
+    "name_variants": [],
+    "affiliation": "Hasso Plattner Institute",
+    "other_affiliations": [],
+    "homepage": "https://hpi.de/forschung/fachgebiete/enterprise-platform-and-integration-concepts.html",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2009,
+    "last_year": 2021,
+    "awards": []
+  },
+  {
+    "name": "Diego Gutierrez",
+    "name_variants": [],
+    "affiliation": "Universidad de Zaragoza",
+    "other_affiliations": [],
+    "homepage": "http://giga.cps.unizar.es/~diegog",
+    "google_scholar_id": "7ja8HqUAAAAJ",
+    "orcid": "0000-0002-7503-7022",
+    "country": "es",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "iccv": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.286,
+    "paper_count_csr_venues": 67.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Roy Fox",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Irvine",
+    "other_affiliations": [],
+    "homepage": "https://roydfox.com",
+    "google_scholar_id": "FH9nKOAAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 2.0,
+      "icml": 6.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 12.0,
+    "ai_adjusted_count": 2.722,
+    "paper_count_csr_venues": 15.0,
+    "first_year": 2007,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Rebecca Reiffenhäuser",
+    "name_variants": [],
+    "affiliation": "University of Amsterdam",
+    "other_affiliations": [],
+    "homepage": "https://reiffenhaeuser.de",
+    "google_scholar_id": "WFQLVEkAAAAJ",
+    "orcid": "0000-0002-0959-2589",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.367,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 2015,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Cheng Li 0001",
+    "name_variants": [],
+    "affiliation": "USTC",
+    "other_affiliations": [],
+    "homepage": "http://staff.ustc.edu.cn/~chengli7",
+    "google_scholar_id": "3Fdv_mIAAAAJ",
+    "orcid": "0000-0001-7064-6120",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "emnlp": 1.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 7.0,
+    "ai_adjusted_count": 1.057,
+    "paper_count_csr_venues": 38.0,
+    "first_year": 2011,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Arjun Guha",
+    "name_variants": [],
+    "affiliation": "Northeastern University",
+    "other_affiliations": [],
+    "homepage": "http://ccs.neu.edu/~arjunguha/main/home",
+    "google_scholar_id": "yMU0f9EAAAAJ",
+    "orcid": "0000-0002-7493-3271",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0,
+      "ijcai": 1.0,
+      "naacl": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.017,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 2009,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Cleber Zanchettin",
+    "name_variants": [],
+    "affiliation": "UFPE",
+    "other_affiliations": [],
+    "homepage": "http://www.cin.ufpe.br/~cz",
+    "google_scholar_id": "Xs-elnEAAAAJ",
+    "orcid": null,
+    "country": "br",
+    "region": "southamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2025,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ekaterina Vylomova",
+    "name_variants": [
+      "Katerina Vylomova"
+    ],
+    "affiliation": "University of Melbourne",
+    "other_affiliations": [],
+    "homepage": "https://findanexpert.unimelb.edu.au/profile/738094-ekaterina-vylomova",
+    "google_scholar_id": "JlVHhVUAAAAJ",
+    "orcid": "0000-0002-4058-5459",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 3.0,
+      "emnlp": 2.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.483,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Weijie J. Su",
+    "name_variants": [
+      "Weijie Su 0001"
+    ],
+    "affiliation": "University of Pennsylvania",
+    "other_affiliations": [],
+    "homepage": "http://www-stat.wharton.upenn.edu/~suw",
+    "google_scholar_id": "Uhf4nBkAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "emnlp": 1.0,
+      "iclr": 6.0,
+      "icml": 9.0,
+      "naacl": 1.0,
+      "nips": 12.0
+    },
+    "ai_paper_count": 30.0,
+    "ai_adjusted_count": 8.405,
+    "paper_count_csr_venues": 30.0,
+    "first_year": 2014,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Eric Gilbert",
+    "name_variants": [
+      "Eric E. Gilbert"
+    ],
+    "affiliation": "University of Michigan",
+    "other_affiliations": [],
+    "homepage": "http://eegilbert.org",
+    "google_scholar_id": "71OktocAAAAJ",
+    "orcid": "0000-0002-3047-7059",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.45,
+    "paper_count_csr_venues": 25.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yashaswi Verma",
+    "name_variants": [],
+    "affiliation": "IIT Jodhpur",
+    "other_affiliations": [],
+    "homepage": "https://sites.google.com/view/yashaswiverma",
+    "google_scholar_id": "xVdj0xUAAAAJ",
+    "orcid": "0000-0003-2317-2641",
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0,
+      "eccv": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.5,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2012,
+    "last_year": 2020,
+    "awards": []
+  },
+  {
+    "name": "Mor Nitzan",
+    "name_variants": [],
+    "affiliation": "Hebrew University of Jerusalem",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.huji.ac.il/~mornitzan",
+    "google_scholar_id": "D7WH8ksAAAAJ",
+    "orcid": "0000-0003-0074-9196",
+    "country": "il",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 3.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.783,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2023,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Tim Kraska",
+    "name_variants": [],
+    "affiliation": "Massachusetts Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "https://people.csail.mit.edu/kraska",
+    "google_scholar_id": "biuxbRsAAAAJ",
+    "orcid": "0009-0003-2414-2759",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "kdd": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 0.767,
+    "paper_count_csr_venues": 85.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Bernhard Beckert",
+    "name_variants": [],
+    "affiliation": "Karlsruhe Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "http://formal.iti.kit.edu/~beckert",
+    "google_scholar_id": "5BPKfQIAAAAJ",
+    "orcid": "0000-0002-9672-3291",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2024,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Martin Atzmüller",
+    "name_variants": [
+      "Martin Atzmueller"
+    ],
+    "affiliation": "Tilburg University",
+    "other_affiliations": [],
+    "homepage": "https://www.tilburguniversity.edu/webwijs/show/m.atzmuller.htm",
+    "google_scholar_id": "PSxBcWwAAAAJ",
+    "orcid": null,
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2005,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Mark Horowitz",
+    "name_variants": [
+      "Mark A. Horowitz"
+    ],
+    "affiliation": "Stanford University",
+    "other_affiliations": [],
+    "homepage": "http://stanford.edu/~horowitz",
+    "google_scholar_id": "e7V7-gEAAAAJ",
+    "orcid": "0000-0003-1318-2029",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 71.0,
+    "first_year": 1986,
+    "last_year": 2025,
+    "awards": [
+      "ACM Fellow 2003"
+    ]
+  },
+  {
+    "name": "Tillmann Miltzow",
+    "name_variants": [
+      "Till Miltzow"
+    ],
+    "affiliation": "Utrecht University",
+    "other_affiliations": [],
+    "homepage": "https://sites.google.com/view/miltzow/home",
+    "google_scholar_id": "y8ae9ZYAAAAJ",
+    "orcid": null,
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.533,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2018,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Pierre Le Bodic",
+    "name_variants": [],
+    "affiliation": "Monash University",
+    "other_affiliations": [],
+    "homepage": "https://research.monash.edu/en/persons/pierre-le-bodic",
+    "google_scholar_id": "wQcDC-YAAAAJ",
+    "orcid": "0000-0003-0842-9533",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.267,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2016,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Sebastijan Dumancic",
+    "name_variants": [],
+    "affiliation": "TU Delft",
+    "other_affiliations": [],
+    "homepage": "https://sebdumancic.github.io",
+    "google_scholar_id": "besOUicAAAAJ",
+    "orcid": "0000-0003-0915-8034",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "emnlp": 1.0,
+      "ijcai": 8.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 14.0,
+    "ai_adjusted_count": 4.45,
+    "paper_count_csr_venues": 14.0,
+    "first_year": 2017,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Jaehyung Kim 0001",
+    "name_variants": [],
+    "affiliation": "Yonsei University",
+    "other_affiliations": [],
+    "homepage": "https://sites.google.com/view/jaehyungkim",
+    "google_scholar_id": "6OYOsGsAAAAJ",
+    "orcid": "0000-0003-2568-9951",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "nlp",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "cvpr": 2.0,
+      "emnlp": 1.0,
+      "iclr": 6.0,
+      "icml": 3.0,
+      "naacl": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 19.0,
+    "ai_adjusted_count": 4.751,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2020,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Simon J. Godsill",
+    "name_variants": [],
+    "affiliation": "University of Cambridge",
+    "other_affiliations": [],
+    "homepage": "https://www.eng.cam.ac.uk/profiles/sjg30",
+    "google_scholar_id": "vmcOEc0AAAAJ",
+    "orcid": null,
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "eccv": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.333,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 1996,
+    "last_year": 2003,
+    "awards": []
+  },
+  {
+    "name": "Akshay Rangamani",
+    "name_variants": [],
+    "affiliation": "NJIT",
+    "other_affiliations": [],
+    "homepage": "https://akshay-r.github.io",
+    "google_scholar_id": "xaldisgAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2023,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Yash Sinha",
+    "name_variants": [],
+    "affiliation": "BITS Pilani",
+    "other_affiliations": [],
+    "homepage": "https://www.bits-pilani.ac.in/pilani/yash-sinha",
+    "google_scholar_id": "Ey5HIeQAAAAJ",
+    "orcid": "0000-0003-0477-5236",
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2025,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Zeyu Sun 0004",
+    "name_variants": [],
+    "affiliation": "Chinese Academy of Sciences",
+    "other_affiliations": [],
+    "homepage": "https://zys-szy.github.io",
+    "google_scholar_id": "GM8fn5YAAAAJ",
+    "orcid": "0000-0002-9990-9120",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "acl": 1.0,
+      "ijcai": 3.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 1.319,
+    "paper_count_csr_venues": 28.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Daehyeok Kim",
+    "name_variants": [],
+    "affiliation": "University of Texas at Austin",
+    "other_affiliations": [],
+    "homepage": "https://daehyeok.kim",
+    "google_scholar_id": "n017nRYAAAAJ",
+    "orcid": "0000-0002-7439-1783",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.167,
+    "paper_count_csr_venues": 24.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Ye Pan",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://jhc.sjtu.edu.cn/people/members/faculty/ye-pan.html",
+    "google_scholar_id": "dhf9mQAAAAJ",
+    "orcid": "0000-0002-1447-6806",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "iccv": 2.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 2.417,
+    "paper_count_csr_venues": 18.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Sharib Ali",
+    "name_variants": [],
+    "affiliation": "University of Leeds",
+    "other_affiliations": [],
+    "homepage": "https://eps.leeds.ac.uk/computing/staff/11465/dr-sharib-ali",
+    "google_scholar_id": "NX8ifFkAAAAJ",
+    "orcid": "0000-0003-1313-3542",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.008,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2023,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Jiachen Li 0001",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Riverside",
+    "other_affiliations": [],
+    "homepage": "https://jiachenli94.github.io",
+    "google_scholar_id": "1_f79vUAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 2.0,
+      "iccv": 3.0,
+      "iclr": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 1.771,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Xenofon Koutsoukos",
+    "name_variants": [
+      "Xenofon D. Koutsoukos"
+    ],
+    "affiliation": "Vanderbilt University",
+    "other_affiliations": [],
+    "homepage": "https://computing.vanderbilt.edu/person/xenofon-koutsoukos",
+    "google_scholar_id": "NHZdlVkAAAAJ",
+    "orcid": "0000-0002-0923-6293",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "ijcai": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.643,
+    "paper_count_csr_venues": 25.0,
+    "first_year": 2001,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Lannan Luo",
+    "name_variants": [],
+    "affiliation": "George Mason University",
+    "other_affiliations": [],
+    "homepage": "https://lannan.github.io",
+    "google_scholar_id": "JPXjw04AAAAJ",
+    "orcid": "0000-0003-2476-7831",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "iccv": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 15.0,
+    "first_year": 2014,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Constantine Caramanis",
+    "name_variants": [],
+    "affiliation": "University of Texas at Austin",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.utexas.edu/people/faculty-researchers/constantine-caramanis",
+    "google_scholar_id": "47YTUrEAAAAJ",
+    "orcid": "0000-0001-9939-8378",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 1.0,
+      "iclr": 3.0,
+      "icml": 15.0,
+      "nips": 24.0
+    },
+    "ai_paper_count": 45.0,
+    "ai_adjusted_count": 12.169,
+    "paper_count_csr_venues": 56.0,
+    "first_year": 2008,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "John Licato",
+    "name_variants": [],
+    "affiliation": "University of South Florida",
+    "other_affiliations": [],
+    "homepage": "https://cse.usf.edu/~licato",
+    "google_scholar_id": "pewRWtIAAAAJ",
+    "orcid": "0000-0003-4700-9750",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "ai"
+    ],
+    "ai_venues": {
+      "acl": 2.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.2,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2013,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "Nicholas Ruozzi",
+    "name_variants": [],
+    "affiliation": "University of Texas at Dallas",
+    "other_affiliations": [],
+    "homepage": "http://cs.utdallas.edu/people/faculty/nicholas-ruozzi",
+    "google_scholar_id": "kzmSnEQAAAAJ",
+    "orcid": "0000-0002-4262-2698",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "iccv": 1.0,
+      "icml": 1.0,
+      "ijcai": 4.0,
+      "nips": 6.0
+    },
+    "ai_paper_count": 16.0,
+    "ai_adjusted_count": 6.044,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Enrico Blanzieri",
+    "name_variants": [],
+    "affiliation": "University of Trento",
+    "other_affiliations": [],
+    "homepage": "http://www.dit.unitn.it/~blanzier",
+    "google_scholar_id": "KLVRe58AAAAJ",
+    "orcid": "0000-0001-6524-0601",
+    "country": "it",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 1.0,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 1996,
+    "last_year": 2018,
+    "awards": []
+  },
+  {
+    "name": "Patrick D. McDaniel",
+    "name_variants": [
+      "Patrick Drew McDaniel"
+    ],
+    "affiliation": "University of Wisconsin - Madison",
+    "other_affiliations": [],
+    "homepage": "http://www.patrickmcdaniel.org",
+    "google_scholar_id": "AMGqrI0AAAAJ",
+    "orcid": "0000-0003-2091-7484",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iccv": 1.0,
+      "iclr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.31,
+    "paper_count_csr_venues": 55.0,
+    "first_year": 1999,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Abhir Bhalerao",
+    "name_variants": [
+      "Abhir H. Bhalerao"
+    ],
+    "affiliation": "University of Warwick",
+    "other_affiliations": [],
+    "homepage": "https://warwick.ac.uk/fac/sci/dcs/people/abhir_bhalerao",
+    "google_scholar_id": "XfBoSP4AAAAJ",
+    "orcid": "0000-0001-8830-329X",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "eccv": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.583,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 1997,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "Zhaolei Zhang",
+    "name_variants": [],
+    "affiliation": "University of Toronto",
+    "other_affiliations": [],
+    "homepage": "http://sites.utoronto.ca/zhanglab",
+    "google_scholar_id": "WvJIvxQAAAAJ",
+    "orcid": null,
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2010,
+    "last_year": 2010,
+    "awards": []
+  },
+  {
+    "name": "Zaiqiao Meng",
+    "name_variants": [],
+    "affiliation": "University of Glasgow",
+    "other_affiliations": [],
+    "homepage": "https://www.gla.ac.uk/schools/computing/staff/zaiqiaomeng",
+    "google_scholar_id": "5jJKFVcAAAAJ",
+    "orcid": "0000-0001-5374-0318",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "nlp",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "acl": 7.0,
+      "emnlp": 3.0,
+      "iclr": 1.0,
+      "ijcai": 1.0,
+      "kdd": 1.0,
+      "naacl": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 21.0,
+    "ai_adjusted_count": 4.95,
+    "paper_count_csr_venues": 25.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Jens Kober",
+    "name_variants": [],
+    "affiliation": "University of Stuttgart",
+    "other_affiliations": [],
+    "homepage": "https://www.f05.uni-stuttgart.de/en/faculty/contactpersons/Kober",
+    "google_scholar_id": "XOWZzUcAAAAJ",
+    "orcid": "0000-0001-7257-5434",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "ijcai": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.617,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 2008,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Robert Bredereck",
+    "name_variants": [],
+    "affiliation": "TU Clausthal",
+    "other_affiliations": [],
+    "homepage": "https://robert.bredereck.info",
+    "google_scholar_id": "DdtpTRwAAAAJ",
+    "orcid": "0000-0002-6303-6276",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 13.0,
+      "ijcai": 15.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 29.0,
+    "ai_adjusted_count": 7.567,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Frank Broz",
+    "name_variants": [],
+    "affiliation": "TU Delft",
+    "other_affiliations": [],
+    "homepage": "https://www.tudelft.nl/ewi/over-de-faculteit/afdelingen/intelligent-systems/interactive-intelligence/people/current-group-members/frank-broz",
+    "google_scholar_id": "XkU-Jo8AAAAJ",
+    "orcid": null,
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2008,
+    "last_year": 2008,
+    "awards": []
+  },
+  {
+    "name": "Ronald L. Rivest",
+    "name_variants": [
+      "Ron Rivest"
+    ],
+    "affiliation": "Massachusetts Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "http://people.csail.mit.edu/rivest",
+    "google_scholar_id": "6qE0tdAAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.667,
+    "paper_count_csr_venues": 41.0,
+    "first_year": 1972,
+    "last_year": 2018,
+    "awards": [
+      "ACM Fellow 1994",
+      "Turing Award 2002"
+    ]
+  },
+  {
+    "name": "Chung-Wei Lin",
+    "name_variants": [],
+    "affiliation": "National Taiwan University",
+    "other_affiliations": [],
+    "homepage": "https://www.csie.ntu.edu.tw/~cwlin",
+    "google_scholar_id": "fh0S7TAAAAAJ",
+    "orcid": "0000-0001-8309-7028",
+    "country": "tw",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.347,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2006,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Wei Yu 0002",
+    "name_variants": [],
+    "affiliation": "Towson University",
+    "other_affiliations": [],
+    "homepage": "https://www.towson.edu/fcsm/departments/computerinfosci/facultystaff/wyu.html",
+    "google_scholar_id": "jLWO9-0AAAAJ",
+    "orcid": "0000-0003-4522-7340",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2007,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Jordan L. Boyd-Graber",
+    "name_variants": [
+      "Jordan Lee Boyd-Graber"
+    ],
+    "affiliation": "Nanyang Technological University",
+    "other_affiliations": [],
+    "homepage": "http://boydgraber.org",
+    "google_scholar_id": "BT4XTP4AAAAJ",
+    "orcid": "0000-0002-7770-4431",
+    "country": "sg",
+    "region": "asia",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 32.0,
+      "cvpr": 1.0,
+      "emnlp": 34.0,
+      "iclr": 1.0,
+      "icml": 4.0,
+      "kdd": 1.0,
+      "naacl": 14.0,
+      "nips": 7.0
+    },
+    "ai_paper_count": 95.0,
+    "ai_adjusted_count": 25.519,
+    "paper_count_csr_venues": 99.0,
+    "first_year": 2006,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Wolfgang Nejdl",
+    "name_variants": [],
+    "affiliation": "University of Hannover",
+    "other_affiliations": [],
+    "homepage": "http://www.kbs.uni-hannover.de/~nejdl",
+    "google_scholar_id": "LC62bdYAAAAJ",
+    "orcid": "0000-0003-3374-2193",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "ijcai": 4.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 3.283,
+    "paper_count_csr_venues": 34.0,
+    "first_year": 1987,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Uri C. Weiser",
+    "name_variants": [],
+    "affiliation": "Technion",
+    "other_affiliations": [],
+    "homepage": "http://webee.technion.ac.il/people/weiser",
+    "google_scholar_id": "ctN8BtoAAAAJ",
+    "orcid": null,
+    "country": "il",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "eccv": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.643,
+    "paper_count_csr_venues": 8.0,
+    "first_year": 1999,
+    "last_year": 2021,
+    "awards": [
+      "ACM Fellow 2005"
+    ]
+  },
+  {
+    "name": "Guang Chen 0001",
+    "name_variants": [],
+    "affiliation": "Tongji University",
+    "other_affiliations": [],
+    "homepage": "https://www.embodiment.ai",
+    "google_scholar_id": "kBhIyv4AAAAJ",
+    "orcid": "0000-0002-7416-592X",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 9.0,
+      "eccv": 3.0,
+      "iccv": 4.0,
+      "icml": 1.0,
+      "ijcai": 2.0,
+      "nips": 8.0
+    },
+    "ai_paper_count": 28.0,
+    "ai_adjusted_count": 4.238,
+    "paper_count_csr_venues": 41.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Marc Peter Deisenroth",
+    "name_variants": [],
+    "affiliation": "University College London",
+    "other_affiliations": [],
+    "homepage": "https://deisenroth.cc",
+    "google_scholar_id": "GDabimYAAAAJ",
+    "orcid": "0000-0003-1503-680X",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0,
+      "iclr": 1.0,
+      "icml": 10.0,
+      "kdd": 1.0,
+      "nips": 14.0
+    },
+    "ai_paper_count": 28.0,
+    "ai_adjusted_count": 7.753,
+    "paper_count_csr_venues": 42.0,
+    "first_year": 2009,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Erik D. Demaine",
+    "name_variants": [],
+    "affiliation": "Massachusetts Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "http://erikdemaine.org",
+    "google_scholar_id": "6Ff2c8wAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "icml": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.311,
+    "paper_count_csr_venues": 43.0,
+    "first_year": 1999,
+    "last_year": 2025,
+    "awards": [
+      "ACM Fellow 2016"
+    ]
+  },
+  {
+    "name": "Shengfeng He",
+    "name_variants": [],
+    "affiliation": "Singapore Management University",
+    "other_affiliations": [],
+    "homepage": "https://shengfenghe.github.io",
+    "google_scholar_id": "rBWnK8wAAAAJ",
+    "orcid": "0000-0002-3802-4644",
+    "country": "sg",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "cvpr": 32.0,
+      "eccv": 7.0,
+      "iccv": 15.0,
+      "iclr": 1.0,
+      "icml": 2.0,
+      "ijcai": 2.0,
+      "nips": 6.0
+    },
+    "ai_paper_count": 73.0,
+    "ai_adjusted_count": 13.986,
+    "paper_count_csr_venues": 79.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Seongku Kang",
+    "name_variants": [
+      "SeongKu Kang"
+    ],
+    "affiliation": "Korea University",
+    "other_affiliations": [],
+    "homepage": "https://seongku-kang.github.io",
+    "google_scholar_id": "fB0K-fMAAAAJ",
+    "orcid": "0000-0001-5528-1426",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 1.0,
+      "emnlp": 2.0,
+      "kdd": 4.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 2.043,
+    "paper_count_csr_venues": 30.0,
+    "first_year": 2020,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Aaditeshwar Seth",
+    "name_variants": [],
+    "affiliation": "IIT Delhi",
+    "other_affiliations": [],
+    "homepage": "http://www.cse.iitd.ernet.in/~aseth",
+    "google_scholar_id": "XpOIYBoAAAAJ",
+    "orcid": null,
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2006,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Tobias Fischer 0001",
+    "name_variants": [],
+    "affiliation": "Queensland Univ. of Technology",
+    "other_affiliations": [],
+    "homepage": "https://research.qut.edu.au/qcr/people/tobias-fischer",
+    "google_scholar_id": "eq46ylAAAAAJ",
+    "orcid": "0000-0003-2183-017X",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 4.0,
+      "eccv": 1.0,
+      "iccv": 2.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 2.308,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Kehua Guo",
+    "name_variants": [],
+    "affiliation": "Central South University",
+    "other_affiliations": [],
+    "homepage": "https://faculty.csu.edu.cn/guokehua/zh_CN/index.htm",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-4143-6399",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.635,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2022,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Ralph Ewerth",
+    "name_variants": [],
+    "affiliation": "University of Hannover",
+    "other_affiliations": [],
+    "homepage": "https://www2.kbs.uni-hannover.de/ewerth.html",
+    "google_scholar_id": "rDiYRfwAAAAJ",
+    "orcid": "0000-0003-0918-6297",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "eccv": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.583,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2018,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Alexandre Megretski",
+    "name_variants": [],
+    "affiliation": "Massachusetts Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "https://lids.mit.edu/people/facultypi/alexandre-megretski",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.51,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2005,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Cornelia Caragea",
+    "name_variants": [],
+    "affiliation": "University of Illinois at Chicago",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.uic.edu/~cornelia",
+    "google_scholar_id": "vkX6VV4AAAAJ",
+    "orcid": "0000-0002-5664-2163",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "ai",
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 11.0,
+      "acl": 15.0,
+      "cvpr": 1.0,
+      "emnlp": 19.0,
+      "icml": 3.0,
+      "ijcai": 3.0,
+      "naacl": 5.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 59.0,
+    "ai_adjusted_count": 21.719,
+    "paper_count_csr_venues": 66.0,
+    "first_year": 2011,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Luana Ruiz",
+    "name_variants": [],
+    "affiliation": "Johns Hopkins University",
+    "other_affiliations": [],
+    "homepage": "https://luanaruiz9.github.io",
+    "google_scholar_id": "SWVeT4AAAAAJ",
+    "orcid": "0000-0002-9666-1211",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.167,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2020,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Jun-Kun Wang",
+    "name_variants": [],
+    "affiliation": "Univ. of California - San Diego",
+    "other_affiliations": [],
+    "homepage": "https://jimwang123.github.io",
+    "google_scholar_id": "FUjQpmgAAAAJ",
+    "orcid": "0000-0002-6725-9231",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 4.0,
+      "icml": 4.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 4.75,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2014,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hye Won Chung",
+    "name_variants": [],
+    "affiliation": "KAIST",
+    "other_affiliations": [],
+    "homepage": "https://iids.kaist.ac.kr",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "iclr": 3.0,
+      "icml": 6.0,
+      "nips": 5.0
+    },
+    "ai_paper_count": 14.0,
+    "ai_adjusted_count": 5.617,
+    "paper_count_csr_venues": 14.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Barbara Webb",
+    "name_variants": [],
+    "affiliation": "University of Edinburgh",
+    "other_affiliations": [],
+    "homepage": "http://homepages.inf.ed.ac.uk/bwebb",
+    "google_scholar_id": "UwCeZUMAAAAJ",
+    "orcid": "0000-0002-8336-6926",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2000,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "I. V. Ramakrishnan",
+    "name_variants": [],
+    "affiliation": "Stony Brook University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.stonybrook.edu/people/faculty/IVRamakrishnan",
+    "google_scholar_id": "FgfwY_UAAAAJ",
+    "orcid": "0000-0002-1768-7043",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 49.0,
+    "first_year": 1984,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Stephen H. Muggleton",
+    "name_variants": [],
+    "affiliation": "Imperial College London",
+    "other_affiliations": [],
+    "homepage": "http://wp.doc.ic.ac.uk/shm",
+    "google_scholar_id": "WxJXT2MAAAAJ",
+    "orcid": null,
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 2.0,
+      "ijcai": 8.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 5.533,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 1987,
+    "last_year": 2021,
+    "awards": []
+  },
+  {
+    "name": "Byung-Cheol Min",
+    "name_variants": [],
+    "affiliation": "Indiana University",
+    "other_affiliations": [],
+    "homepage": "https://luddy.indiana.edu/contact/profile/index.html?byung-cheol_min",
+    "google_scholar_id": "eiAeSiAAAAAJ",
+    "orcid": "0000-0001-6458-4365",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 24.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Changzhe Jiao",
+    "name_variants": [],
+    "affiliation": "Xidian University",
+    "other_affiliations": [],
+    "homepage": "https://web.xidian.edu.cn/cjiao",
+    "google_scholar_id": "eul8WdwAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2024,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Zhisong Zhang",
+    "name_variants": [],
+    "affiliation": "City University of Hong Kong",
+    "other_affiliations": [],
+    "homepage": "https://scholars.cityu.edu.hk/en/persons/zzhan36",
+    "google_scholar_id": "373vlUEAAAAJ",
+    "orcid": "0009-0005-2108-1246",
+    "country": "hk",
+    "region": "asia",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 12.0,
+      "emnlp": 10.0,
+      "naacl": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 27.0,
+    "ai_adjusted_count": 5.511,
+    "paper_count_csr_venues": 27.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Rahul G. Krishnan",
+    "name_variants": [],
+    "affiliation": "University of Toronto",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.toronto.edu/~rahulgk/index.html",
+    "google_scholar_id": "ilJgXHkAAAAJ",
+    "orcid": null,
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 1.0,
+      "iccv": 1.0,
+      "iclr": 3.0,
+      "icml": 5.0,
+      "nips": 8.0
+    },
+    "ai_paper_count": 20.0,
+    "ai_adjusted_count": 4.99,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2015,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Björn M. Eskofier",
+    "name_variants": [
+      "Bjoern M. Eskofier"
+    ],
+    "affiliation": "University of Erlangen–Nuremberg",
+    "other_affiliations": [],
+    "homepage": "https://www.mad.tf.fau.de/person/bjoern-eskofier",
+    "google_scholar_id": "7ems5nYAAAAJ",
+    "orcid": "0000-0002-0417-0336",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "icml": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 0.935,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2017,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Seyoung Kim",
+    "name_variants": [],
+    "affiliation": "Carnegie Mellon University",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.cmu.edu/~sssykim",
+    "google_scholar_id": "G99KBM8AAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 2.333,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2006,
+    "last_year": 2014,
+    "awards": []
+  },
+  {
+    "name": "David C. Wilson",
+    "name_variants": [],
+    "affiliation": "UNC - Charlotte",
+    "other_affiliations": [],
+    "homepage": "https://cci.charlotte.edu/people/david-wilson",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.458,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 1974,
+    "last_year": 2022,
+    "awards": []
+  },
+  {
+    "name": "David M. J. Tax",
+    "name_variants": [
+      "David Martinus Johannes Tax"
+    ],
+    "affiliation": "TU Delft",
+    "other_affiliations": [],
+    "homepage": "https://www.tudelft.nl/ewi/over-de-faculteit/afdelingen/intelligent-systems/pattern-recognition-bioinformatics/pattern-recognition-laboratory/people/david-tax",
+    "google_scholar_id": "Q9U33SsAAAAJ",
+    "orcid": "0000-0002-5153-9087",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 2.0,
+      "emnlp": 1.0,
+      "kdd": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 2.117,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2002,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Xingda Wei",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://ipads.se.sjtu.edu.cn/pub/members/xingda_wei",
+    "google_scholar_id": "gd-SO4oAAAAJ",
+    "orcid": "0000-0003-4983-6047",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Qi Dou 0001",
+    "name_variants": [],
+    "affiliation": "Chinese University of Hong Kong",
+    "other_affiliations": [],
+    "homepage": "https://www.cse.cuhk.edu.hk/~qdou",
+    "google_scholar_id": "iHh7IJQAAAAJ",
+    "orcid": "0000-0002-3416-9950",
+    "country": "hk",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "acl": 1.0,
+      "cvpr": 9.0,
+      "eccv": 4.0,
+      "emnlp": 2.0,
+      "iccv": 3.0,
+      "iclr": 4.0,
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "nips": 6.0
+    },
+    "ai_paper_count": 38.0,
+    "ai_adjusted_count": 7.551,
+    "paper_count_csr_venues": 68.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Shuo Li 0001",
+    "name_variants": [],
+    "affiliation": "Case Western Reserve University",
+    "other_affiliations": [],
+    "homepage": "https://case.edu/medicine/ccir/faculty/shuo-li",
+    "google_scholar_id": "6WNtJa0AAAAJ",
+    "orcid": "0000-0002-5184-3230",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "cvpr": 7.0,
+      "eccv": 4.0,
+      "iccv": 2.0,
+      "ijcai": 3.0
+    },
+    "ai_paper_count": 23.0,
+    "ai_adjusted_count": 5.022,
+    "paper_count_csr_venues": 24.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Evangelos Markakis 0001",
+    "name_variants": [
+      "Vangelis Markakis 0001"
+    ],
+    "affiliation": "AUEB",
+    "other_affiliations": [],
+    "homepage": "http://pages.cs.aueb.gr/~markakis",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-1855-141X",
+    "country": "gr",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "ijcai": 6.0
+    },
+    "ai_paper_count": 14.0,
+    "ai_adjusted_count": 4.71,
+    "paper_count_csr_venues": 37.0,
+    "first_year": 2003,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Jessica Hullman",
+    "name_variants": [
+      "Jessica R. Hullman"
+    ],
+    "affiliation": "Northwestern University",
+    "other_affiliations": [],
+    "homepage": "http://users.eecs.northwestern.edu/~jhullman",
+    "google_scholar_id": "OLa9EKsAAAAJ",
+    "orcid": "0000-0001-6826-3550",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 53.0,
+    "first_year": 2011,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Sean Murphy",
+    "name_variants": [],
+    "affiliation": "Royal Holloway Univ. of London",
+    "other_affiliations": [],
+    "homepage": "https://pure.royalholloway.ac.uk/en/persons/sean-murphy",
+    "google_scholar_id": null,
+    "orcid": "0009-0001-4539-8433",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 1991,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Tuan M. V. Le",
+    "name_variants": [],
+    "affiliation": "New Mexico State University",
+    "other_affiliations": [],
+    "homepage": "https://sites.google.com/site/vmtuanle",
+    "google_scholar_id": "dkt80HIAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 2.0,
+      "kdd": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 2.0,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2014,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Mostafa Mehdipour-Ghazi",
+    "name_variants": [],
+    "affiliation": "University of Copenhagen",
+    "other_affiliations": [],
+    "homepage": "https://di.ku.dk/english/staff/vip/researchers_p1ai/?pure=en/persons/595060",
+    "google_scholar_id": "8LoF2mEAAAAJ",
+    "orcid": null,
+    "country": "dk",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "iccv": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2025,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hanan Aldarmaki",
+    "name_variants": [],
+    "affiliation": "MBZUAI",
+    "other_affiliations": [],
+    "homepage": "https://mbzuai.ac.ae/study/faculty/hanan-al-darmaki",
+    "google_scholar_id": "U8JSlxcAAAAJ",
+    "orcid": "0000-0003-1706-1777",
+    "country": "ae",
+    "region": "asia",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "emnlp": 4.0,
+      "naacl": 2.0
+    },
+    "ai_paper_count": 7.0,
+    "ai_adjusted_count": 1.983,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Shengcai Liu",
+    "name_variants": [],
+    "affiliation": "SUSTech",
+    "other_affiliations": [],
+    "homepage": "https://senshinel.github.io",
+    "google_scholar_id": "tV0nV3oAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.153,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Zhihao Jiang 0001",
+    "name_variants": [],
+    "affiliation": "ShanghaiTech University",
+    "other_affiliations": [],
+    "homepage": "http://faculty.sist.shanghaitech.edu.cn/faculty/jiangzhh",
+    "google_scholar_id": "76Pm674AAAAJ",
+    "orcid": "0000-0002-6730-6915",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2012,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Yinglun Zhu",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Riverside",
+    "other_affiliations": [],
+    "homepage": "https://yinglunz.com",
+    "google_scholar_id": "9cboKEYAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0,
+      "iclr": 2.0,
+      "icml": 4.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 3.95,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2020,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Guido Schäfer",
+    "name_variants": [],
+    "affiliation": "University of Amsterdam",
+    "other_affiliations": [],
+    "homepage": "https://homepages.cwi.nl/~schaefer",
+    "google_scholar_id": "E1jZijwAAAAJ",
+    "orcid": "0000-0002-1923-4902",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 17.0,
+    "first_year": 2003,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yun Fu 0001",
+    "name_variants": [],
+    "affiliation": "Northeastern University",
+    "other_affiliations": [],
+    "homepage": "http://www1.ece.neu.edu/~yunfu",
+    "google_scholar_id": "h-JEcQ8AAAAJ",
+    "orcid": "0000-0002-5098-2853",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 29.0,
+      "acl": 4.0,
+      "cvpr": 31.0,
+      "eccv": 12.0,
+      "emnlp": 2.0,
+      "iccv": 19.0,
+      "iclr": 15.0,
+      "ijcai": 21.0,
+      "kdd": 4.0,
+      "nips": 17.0
+    },
+    "ai_paper_count": 154.0,
+    "ai_adjusted_count": 38.819,
+    "paper_count_csr_venues": 156.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Justus H. Piater",
+    "name_variants": [],
+    "affiliation": "University of Innsbruck",
+    "other_affiliations": [],
+    "homepage": "https://iis.uibk.ac.at/people/justus",
+    "google_scholar_id": "meJCYXAAAAAJ",
+    "orcid": "0000-0002-1898-3362",
+    "country": "at",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 4.0,
+      "eccv": 2.0,
+      "icml": 3.0,
+      "ijcai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 13.0,
+    "ai_adjusted_count": 4.833,
+    "paper_count_csr_venues": 31.0,
+    "first_year": 1998,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Miaomiao Zhang 0002",
+    "name_variants": [],
+    "affiliation": "University of Virginia",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.virginia.edu/~mz8rr",
+    "google_scholar_id": "EGBMBTwAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "kdd": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.6,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Yanan Sun 0001",
+    "name_variants": [],
+    "affiliation": "Sichuan University",
+    "other_affiliations": [],
+    "homepage": "https://yn-sun.github.io",
+    "google_scholar_id": "kqErKX4AAAAJ",
+    "orcid": "0000-0001-8991-7592",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 1.0,
+      "eccv": 1.0,
+      "iccv": 4.0,
+      "iclr": 1.0,
+      "icml": 3.0,
+      "ijcai": 3.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 17.0,
+    "ai_adjusted_count": 4.467,
+    "paper_count_csr_venues": 18.0,
+    "first_year": 2021,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Marc Dacier",
+    "name_variants": [],
+    "affiliation": "KAUST",
+    "other_affiliations": [],
+    "homepage": "https://cemse.kaust.edu.sa/people/person/marc-dacier",
+    "google_scholar_id": "V62JMEYAAAAJ",
+    "orcid": "0000-0003-3206-2030",
+    "country": "sa",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2000,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Nikolaos Aletras",
+    "name_variants": [],
+    "affiliation": "University of Sheffield",
+    "other_affiliations": [],
+    "homepage": "https://www.sheffield.ac.uk/dcs/people/academic/nikos-aletras",
+    "google_scholar_id": "uxRWFhoAAAAJ",
+    "orcid": "0000-0003-4285-1965",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "nlp",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 18.0,
+      "emnlp": 13.0,
+      "icml": 1.0,
+      "naacl": 6.0
+    },
+    "ai_paper_count": 39.0,
+    "ai_adjusted_count": 13.376,
+    "paper_count_csr_venues": 42.0,
+    "first_year": 2013,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Saketha Nath Jagarlapudi",
+    "name_variants": [
+      "J. Saketha Nath",
+      "Jagarlapudi Saketha Nath"
+    ],
+    "affiliation": "IIT Hyderabad",
+    "other_affiliations": [],
+    "homepage": "http://www.iith.ac.in/~saketha",
+    "google_scholar_id": "k70LrvsAAAAJ",
+    "orcid": null,
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "icml": 6.0,
+      "kdd": 2.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 3.45,
+    "paper_count_csr_venues": 11.0,
+    "first_year": 2006,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Parag Chaudhuri",
+    "name_variants": [],
+    "affiliation": "IIT Bombay",
+    "other_affiliations": [],
+    "homepage": "https://www.cse.iitb.ac.in/~paragc",
+    "google_scholar_id": "kOkSgaMAAAAJ",
+    "orcid": "0000-0002-1706-5703",
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2004,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Daniel P. Miranker",
+    "name_variants": [
+      "Dan Miranker"
+    ],
+    "affiliation": "University of Texas at Austin",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.utexas.edu/~miranker",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.75,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 1987,
+    "last_year": 2012,
+    "awards": []
+  },
+  {
+    "name": "Ivan Beschastnikh",
+    "name_variants": [],
+    "affiliation": "University of British Columbia",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.ubc.ca/~bestchai",
+    "google_scholar_id": "iKnYSo8AAAAJ",
+    "orcid": "0000-0003-1676-8834",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 30.0,
+    "first_year": 2006,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Heri Ramampiaro",
+    "name_variants": [],
+    "affiliation": "NTNU",
+    "other_affiliations": [],
+    "homepage": "http://www.idi.ntnu.no/~heri",
+    "google_scholar_id": "3H_HYnIAAAAJ",
+    "orcid": "0000-0003-0534-5924",
+    "country": "no",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.417,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2019,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Bernhard Seeger",
+    "name_variants": [],
+    "affiliation": "University of Marburg",
+    "other_affiliations": [],
+    "homepage": "https://www.uni-marburg.de/de/fb12/arbeitsgruppen/dbs/team/personenseiten/bernhard-seeger",
+    "google_scholar_id": "Nc_AL5UAAAAJ",
+    "orcid": null,
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 27.0,
+    "first_year": 1987,
+    "last_year": 2021,
+    "awards": []
+  },
+  {
+    "name": "Kyoung Mu Lee",
+    "name_variants": [],
+    "affiliation": "Seoul National University",
+    "other_affiliations": [],
+    "homepage": "https://cv.snu.ac.kr/~kmlee",
+    "google_scholar_id": "Hofj9kAAAAAJ",
+    "orcid": "0000-0001-7210-1036",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 60.0,
+      "eccv": 25.0,
+      "iccv": 25.0,
+      "iclr": 4.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 120.0,
+    "ai_adjusted_count": 40.218,
+    "paper_count_csr_venues": 124.0,
+    "first_year": 1992,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ali Dehghantanha",
+    "name_variants": [
+      "Ali Dehghan Tanha"
+    ],
+    "affiliation": "University of Guelph",
+    "other_affiliations": [],
+    "homepage": "https://www.uoguelph.ca/computing/people/ali-dehghantanha",
+    "google_scholar_id": "r6Lj9FcAAAAJ",
+    "orcid": "0000-0002-9294-7554",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2026,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "ThanhVu Nguyen",
+    "name_variants": [
+      "ThanhVu H. Nguyen"
+    ],
+    "affiliation": "George Mason University",
+    "other_affiliations": [],
+    "homepage": "https://roars.dev",
+    "google_scholar_id": "TLcVQ-MAAAAJ",
+    "orcid": "0000-0002-4255-4592",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.583,
+    "paper_count_csr_venues": 23.0,
+    "first_year": 2009,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Simon Rogers",
+    "name_variants": [],
+    "affiliation": "University of Glasgow",
+    "other_affiliations": [],
+    "homepage": "http://www.dcs.gla.ac.uk/~srogers",
+    "google_scholar_id": "5EiC_wEAAAAJ",
+    "orcid": "0000-0003-3578-4477",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "icml": 2.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.75,
+    "paper_count_csr_venues": 10.0,
+    "first_year": 2005,
+    "last_year": 2017,
+    "awards": []
+  },
+  {
+    "name": "Hongkai Wen 0001",
+    "name_variants": [],
+    "affiliation": "University of Warwick",
+    "other_affiliations": [],
+    "homepage": "https://warwick.ac.uk/fac/sci/dcs/people/Hongkai_Wen",
+    "google_scholar_id": "SSbjWKAAAAAJ",
+    "orcid": "0000-0003-1159-090X",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "cvpr": 3.0,
+      "eccv": 1.0,
+      "iclr": 1.0,
+      "icml": 2.0,
+      "ijcai": 3.0,
+      "nips": 6.0
+    },
+    "ai_paper_count": 18.0,
+    "ai_adjusted_count": 3.19,
+    "paper_count_csr_venues": 32.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Theo Gevers",
+    "name_variants": [],
+    "affiliation": "University of Amsterdam",
+    "other_affiliations": [],
+    "homepage": "https://staff.fnwi.uva.nl/th.gevers",
+    "google_scholar_id": "yqsvxQgAAAAJ",
+    "orcid": "0000-0002-1190-5492",
+    "country": "nl",
+    "region": "europe",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 16.0,
+      "eccv": 10.0,
+      "iccv": 12.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 43.0,
+    "ai_adjusted_count": 14.615,
+    "paper_count_csr_venues": 43.0,
+    "first_year": 1997,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "He Wang 0010",
+    "name_variants": [],
+    "affiliation": "Peking University",
+    "other_affiliations": [],
+    "homepage": "https://hughw19.github.io",
+    "google_scholar_id": "roCAWkoAAAAJ",
+    "orcid": "0000-0002-3365-4620",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 25.0,
+      "eccv": 3.0,
+      "iccv": 6.0,
+      "iclr": 2.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 40.0,
+    "ai_adjusted_count": 6.007,
+    "paper_count_csr_venues": 56.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Adrian G. Bors",
+    "name_variants": [],
+    "affiliation": "University of York",
+    "other_affiliations": [],
+    "homepage": "https://www-users.cs.york.ac.uk/~adrian",
+    "google_scholar_id": "cvdyalUAAAAJ",
+    "orcid": "0000-0001-7838-0021",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 11.0,
+      "cvpr": 3.0,
+      "eccv": 2.0,
+      "iccv": 3.0,
+      "nips": 5.0
+    },
+    "ai_paper_count": 24.0,
+    "ai_adjusted_count": 9.887,
+    "paper_count_csr_venues": 24.0,
+    "first_year": 2000,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Bo Ou",
+    "name_variants": [],
+    "affiliation": "Hunan University",
+    "other_affiliations": [],
+    "homepage": "http://csee.hnu.edu.cn/people/oubo",
+    "google_scholar_id": "o81gbSQAAAAJ",
+    "orcid": "0000-0001-6936-9955",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2024,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Yuchen Cui",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Los Angeles",
+    "other_affiliations": [],
+    "homepage": "https://yuchencui.cc",
+    "google_scholar_id": "qQz2cm8AAAAJ",
+    "orcid": "0000-0001-7417-1222",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.476,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2017,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Wenbing Tao",
+    "name_variants": [],
+    "affiliation": "HUST",
+    "other_affiliations": [],
+    "homepage": "http://faculty.hust.edu.cn/taowenbing/en/index.htm",
+    "google_scholar_id": "jRDPE2AAAAAJ",
+    "orcid": "0000-0003-3284-864X",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 10.0,
+      "cvpr": 6.0,
+      "eccv": 2.0,
+      "iccv": 2.0,
+      "iclr": 2.0,
+      "ijcai": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 26.0,
+    "ai_adjusted_count": 7.679,
+    "paper_count_csr_venues": 28.0,
+    "first_year": 2014,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Barzan Mozafari",
+    "name_variants": [],
+    "affiliation": "University of Michigan",
+    "other_affiliations": [],
+    "homepage": "http://web.eecs.umich.edu/~mozafari",
+    "google_scholar_id": "HHd7uewAAAAJ",
+    "orcid": "0000-0002-3581-3875",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 2.333,
+    "paper_count_csr_venues": 35.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Hong-Goo Kang",
+    "name_variants": [],
+    "affiliation": "Yonsei University",
+    "other_affiliations": [],
+    "homepage": "http://dsp.yonsei.ac.kr",
+    "google_scholar_id": "YsD8KCYAAAAJ",
+    "orcid": "0000-0002-6554-0783",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.533,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2021,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Bing Liu 0001",
+    "name_variants": [],
+    "affiliation": "University of Illinois at Chicago",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.uic.edu/~liub",
+    "google_scholar_id": "Kt1bjZoAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 16.0,
+      "acl": 18.0,
+      "cvpr": 1.0,
+      "emnlp": 16.0,
+      "iclr": 4.0,
+      "icml": 6.0,
+      "ijcai": 11.0,
+      "kdd": 25.0,
+      "naacl": 4.0,
+      "nips": 7.0
+    },
+    "ai_paper_count": 108.0,
+    "ai_adjusted_count": 33.304,
+    "paper_count_csr_venues": 118.0,
+    "first_year": 1995,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Andrea Soltoggio",
+    "name_variants": [],
+    "affiliation": "Loughborough University",
+    "other_affiliations": [],
+    "homepage": "https://www.lboro.ac.uk/departments/compsci/staff/academic-teaching/andrea-soltoggio",
+    "google_scholar_id": "mlt7uksAAAAJ",
+    "orcid": "0000-0002-9750-8358",
+    "country": "gb",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.35,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2020,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Kishan G. Mehrotra",
+    "name_variants": [
+      "Kishan Mehrotra"
+    ],
+    "affiliation": "Syracuse University",
+    "other_affiliations": [],
+    "homepage": "http://eng-cs.syr.edu/directory",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 1991,
+    "last_year": 1994,
+    "awards": []
+  },
+  {
+    "name": "Bo Liu 0034",
+    "name_variants": [],
+    "affiliation": "SUAT",
+    "other_affiliations": [],
+    "homepage": "https://csce.suat-sz.edu.cn/info/1011/1314.htm",
+    "google_scholar_id": "ZJMO78sAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "cvpr": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 2024,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ryan B. Hayward",
+    "name_variants": [
+      "Ryan Hayward"
+    ],
+    "affiliation": "University of Alberta",
+    "other_affiliations": [],
+    "homepage": "https://webdocs.cs.ualberta.ca/~hayward",
+    "google_scholar_id": "h-VFYuUAAAAJ",
+    "orcid": null,
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 4.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.583,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 1992,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Huiyuan Fu",
+    "name_variants": [],
+    "affiliation": "BUPT",
+    "other_affiliations": [],
+    "homepage": "https://scs.bupt.edu.cn/info/1097/1781.htm",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "cvpr": 2.0,
+      "iccv": 3.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 1.733,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2020,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Jie Li 0001",
+    "name_variants": [],
+    "affiliation": "Xidian University",
+    "other_affiliations": [],
+    "homepage": "https://web.xidian.edu.cn/leejie",
+    "google_scholar_id": "k1YohAwAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 11.0,
+      "cvpr": 3.0,
+      "eccv": 1.0,
+      "ijcai": 7.0
+    },
+    "ai_paper_count": 22.0,
+    "ai_adjusted_count": 4.383,
+    "paper_count_csr_venues": 22.0,
+    "first_year": 2017,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Yadong Mu",
+    "name_variants": [],
+    "affiliation": "Peking University",
+    "other_affiliations": [],
+    "homepage": "http://www.muyadong.com",
+    "google_scholar_id": "Fqqx4HsAAAAJ",
+    "orcid": "0000-0001-7815-3750",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 12.0,
+      "cvpr": 18.0,
+      "eccv": 5.0,
+      "iccv": 3.0,
+      "iclr": 6.0,
+      "icml": 6.0,
+      "ijcai": 5.0,
+      "kdd": 1.0,
+      "nips": 9.0
+    },
+    "ai_paper_count": 65.0,
+    "ai_adjusted_count": 19.486,
+    "paper_count_csr_venues": 68.0,
+    "first_year": 2008,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Ragesh Jaiswal",
+    "name_variants": [],
+    "affiliation": "IIT Delhi",
+    "other_affiliations": [],
+    "homepage": "http://www.cse.iitd.ernet.in/~rjaiswal",
+    "google_scholar_id": "hrbj92oAAAAJ",
+    "orcid": "0009-0002-4475-0922",
+    "country": "in",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "iclr": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.333,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2006,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Hanseok Ko",
+    "name_variants": [],
+    "affiliation": "Korea University",
+    "other_affiliations": [],
+    "homepage": "http://ispl.korea.ac.kr",
+    "google_scholar_id": "G9v28v4AAAAJ",
+    "orcid": "0000-0002-8744-4514",
+    "country": "kr",
+    "region": "asia",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "eccv": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.667,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2007,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Shengcai Liao",
+    "name_variants": [],
+    "affiliation": "UAEU",
+    "other_affiliations": [],
+    "homepage": "https://www.uaeu.ac.ae/en/cit/profile.shtml?email=scliao@uaeu.ac.ae",
+    "google_scholar_id": "Hae2BSYAAAAJ",
+    "orcid": "0000-0001-8941-2295",
+    "country": "ae",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "cvpr": 13.0,
+      "eccv": 7.0,
+      "iccv": 5.0,
+      "iclr": 1.0,
+      "ijcai": 1.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 35.0,
+    "ai_adjusted_count": 8.02,
+    "paper_count_csr_venues": 35.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Debarghya Ghoshdastidar",
+    "name_variants": [],
+    "affiliation": "TU Munich",
+    "other_affiliations": [],
+    "homepage": "https://www.in.tum.de/tfai/people/debarghya-ghoshdastidar",
+    "google_scholar_id": "Kp-enVQAAAAJ",
+    "orcid": "0000-0003-0202-7007",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "cvpr": 1.0,
+      "iclr": 3.0,
+      "icml": 1.0,
+      "nips": 7.0
+    },
+    "ai_paper_count": 16.0,
+    "ai_adjusted_count": 6.083,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Zhen Li 0026",
+    "name_variants": [],
+    "affiliation": "CUHK (SZ)",
+    "other_affiliations": [],
+    "homepage": "https://mypage.cuhk.edu.cn/academics/lizhen",
+    "google_scholar_id": "0TTt3QsAAAAJ",
+    "orcid": "0000-0002-7669-2686",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 15.0,
+      "acl": 1.0,
+      "cvpr": 13.0,
+      "eccv": 6.0,
+      "emnlp": 2.0,
+      "iccv": 9.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "ijcai": 4.0,
+      "naacl": 1.0,
+      "nips": 8.0
+    },
+    "ai_paper_count": 61.0,
+    "ai_adjusted_count": 9.246,
+    "paper_count_csr_venues": 67.0,
+    "first_year": 2016,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Subash Shankar",
+    "name_variants": [],
+    "affiliation": "CUNY",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.hunter.cuny.edu/~sshankar",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 1997,
+    "last_year": 2005,
+    "awards": []
+  },
+  {
+    "name": "Susan A. Murphy",
+    "name_variants": [
+      "Susan Allbritton Murphy"
+    ],
+    "affiliation": "Harvard University",
+    "other_affiliations": [],
+    "homepage": "https://www.seas.harvard.edu/directory/samurphy",
+    "google_scholar_id": "q-DPFdUAAAAJ",
+    "orcid": "0000-0002-2032-4286",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "icml": 3.0,
+      "ijcai": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 2.027,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2010,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Prasad Tadepalli",
+    "name_variants": [],
+    "affiliation": "Oregon State University",
+    "other_affiliations": [],
+    "homepage": "http://eecs.oregonstate.edu/~tadepall",
+    "google_scholar_id": "CXAN0i0AAAAJ",
+    "orcid": "0000-0003-2736-3912",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 17.0,
+      "acl": 2.0,
+      "emnlp": 4.0,
+      "iclr": 1.0,
+      "icml": 15.0,
+      "ijcai": 7.0,
+      "naacl": 2.0,
+      "nips": 10.0
+    },
+    "ai_paper_count": 58.0,
+    "ai_adjusted_count": 20.686,
+    "paper_count_csr_venues": 58.0,
+    "first_year": 1987,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ilias Maglogiannis",
+    "name_variants": [
+      "Ilias G. Maglogiannis"
+    ],
+    "affiliation": "University of Piraeus",
+    "other_affiliations": [],
+    "homepage": "https://www.ds.unipi.gr/en/faculty/imaglo-en",
+    "google_scholar_id": "RXF4kxsAAAAJ",
+    "orcid": "0000-0003-2860-399X",
+    "country": "gr",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.125,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2024,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Prashant J. Shenoy",
+    "name_variants": [],
+    "affiliation": "Univ. of Massachusetts Amherst",
+    "other_affiliations": [],
+    "homepage": "https://people.cs.umass.edu/~shenoy",
+    "google_scholar_id": "TciP6mcAAAAJ",
+    "orcid": "0000-0002-5435-1901",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.876,
+    "paper_count_csr_venues": 61.0,
+    "first_year": 1996,
+    "last_year": 2025,
+    "awards": [
+      "ACM Fellow 2019"
+    ]
+  },
+  {
+    "name": "Michele Flammini",
+    "name_variants": [],
+    "affiliation": "GSSI",
+    "other_affiliations": [],
+    "homepage": "http://www.micheleflammini.com",
+    "google_scholar_id": "cA-nbvkAAAAJ",
+    "orcid": "0000-0003-0327-3728",
+    "country": "it",
+    "region": "europe",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 8.0,
+      "ijcai": 4.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 13.0,
+    "ai_adjusted_count": 4.033,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2007,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Gerald Steinbauer-Wagner",
+    "name_variants": [
+      "Gerald Steinbauer"
+    ],
+    "affiliation": "Graz University of Technology",
+    "other_affiliations": [],
+    "homepage": "http://www.ist.tugraz.at/steinbauer/Main_Page",
+    "google_scholar_id": "aXkPAnEAAAAJ",
+    "orcid": "0000-0001-9374-7864",
+    "country": "at",
+    "region": "europe",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.2,
+    "paper_count_csr_venues": 8.0,
+    "first_year": 2007,
+    "last_year": 2024,
+    "awards": []
+  },
+  {
+    "name": "Chi-Man Vong",
+    "name_variants": [
+      "Chi Man Vong",
+      "Matthew Chi-Man Vong"
+    ],
+    "affiliation": "University of Macau",
+    "other_affiliations": [],
+    "homepage": "https://www.fst.um.edu.mo/people/cmvong",
+    "google_scholar_id": "uFUPIekAAAAJ",
+    "orcid": "0000-0001-7997-8279",
+    "country": "mo",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "vision",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "eccv": 1.0,
+      "iccv": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.917,
+    "paper_count_csr_venues": 7.0,
+    "first_year": 2019,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Chris Bailey-Kellogg",
+    "name_variants": [
+      "Christopher Bailey-Kellogg"
+    ],
+    "affiliation": "Dartmouth College",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.dartmouth.edu/~cbk",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-1860-0912",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "ijcai": 2.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 2.5,
+    "paper_count_csr_venues": 20.0,
+    "first_year": 1998,
+    "last_year": 2018,
+    "awards": []
+  },
+  {
+    "name": "Xin Yuan 0002",
+    "name_variants": [],
+    "affiliation": "Westlake University",
+    "other_affiliations": [],
+    "homepage": "https://en.westlake.edu.cn/faculty/xin-yuan.html",
+    "google_scholar_id": "cS9CbWkAAAAJ",
+    "orcid": "0000-0002-8311-7524",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "cvpr": 13.0,
+      "eccv": 8.0,
+      "iccv": 6.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "nips": 13.0
+    },
+    "ai_paper_count": 49.0,
+    "ai_adjusted_count": 10.268,
+    "paper_count_csr_venues": 50.0,
+    "first_year": 2014,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Nathan Linial",
+    "name_variants": [
+      "Nati Linial"
+    ],
+    "affiliation": "Hebrew University of Jerusalem",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.huji.ac.il/~nati",
+    "google_scholar_id": "wEBsSloAAAAJ",
+    "orcid": "0000-0002-0918-3136",
+    "country": "il",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "nips": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 35.0,
+    "first_year": 1985,
+    "last_year": 2019,
+    "awards": []
+  },
+  {
+    "name": "Lin Shang 0001",
+    "name_variants": [],
+    "affiliation": "Nanjing University",
+    "other_affiliations": [],
+    "homepage": "https://cs.nju.edu.cn/shanglin",
+    "google_scholar_id": "BN25W0AAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "emnlp": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.333,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2019,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Mubbasir Kapadia",
+    "name_variants": [],
+    "affiliation": "Rutgers University",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.rutgers.edu/~mk1353",
+    "google_scholar_id": "xhkzmycAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 6.0,
+      "eccv": 4.0,
+      "emnlp": 1.0,
+      "iccv": 4.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "ijcai": 3.0,
+      "naacl": 2.0
+    },
+    "ai_paper_count": 25.0,
+    "ai_adjusted_count": 4.291,
+    "paper_count_csr_venues": 28.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Min Zhang 0006",
+    "name_variants": [],
+    "affiliation": "Tsinghua University",
+    "other_affiliations": [],
+    "homepage": "http://www.thuir.cn/group/~mzhang",
+    "google_scholar_id": null,
+    "orcid": "0000-0003-3158-1920",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "acl": 1.0,
+      "emnlp": 3.0,
+      "ijcai": 8.0,
+      "kdd": 8.0
+    },
+    "ai_paper_count": 24.0,
+    "ai_adjusted_count": 4.254,
+    "paper_count_csr_venues": 95.0,
+    "first_year": 2002,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Philippe Preux",
+    "name_variants": [],
+    "affiliation": "CRIStAL",
+    "other_affiliations": [],
+    "homepage": "https://philippe-preux.github.io",
+    "google_scholar_id": "JTXxmeAAAAAJ",
+    "orcid": "0000-0002-2067-2838",
+    "country": "fr",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "eccv": 1.0,
+      "iclr": 2.0,
+      "icml": 3.0,
+      "ijcai": 2.0,
+      "kdd": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 12.0,
+    "ai_adjusted_count": 3.475,
+    "paper_count_csr_venues": 12.0,
+    "first_year": 2011,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Zhigang Deng 0001",
+    "name_variants": [],
+    "affiliation": "University of Houston",
+    "other_affiliations": [],
+    "homepage": "http://graphics.cs.uh.edu/zdeng",
+    "google_scholar_id": "Um2XpzkAAAAJ",
+    "orcid": "0000-0002-0452-8676",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "eccv": 1.0,
+      "iccv": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.663,
+    "paper_count_csr_venues": 34.0,
+    "first_year": 2003,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Ayah Zirikly",
+    "name_variants": [],
+    "affiliation": "George Washington University",
+    "other_affiliations": [],
+    "homepage": "https://cs.engineering.gwu.edu/ayah-zirikly",
+    "google_scholar_id": "4S5BlLEAAAAJ",
+    "orcid": "0000-0002-8441-1741",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 3.0,
+      "iclr": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.45,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2015,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Yang Liu 0084",
+    "name_variants": [],
+    "affiliation": "Sun Yat-sen University",
+    "other_affiliations": [],
+    "homepage": "https://yangliu9208.github.io/home",
+    "google_scholar_id": "l0z2QNQAAAAJ",
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 2.0,
+      "nips": 4.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 0.869,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2025,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Xiaopei Liu",
+    "name_variants": [],
+    "affiliation": "ShanghaiTech University",
+    "other_affiliations": [],
+    "homepage": "http://faculty.sist.shanghaitech.edu.cn/faculty/liuxp",
+    "google_scholar_id": "dK02t3MAAAAJ",
+    "orcid": "0000-0003-4518-618X",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "iccv": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 21.0,
+    "first_year": 2005,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Xiao Zhang 0001",
+    "name_variants": [],
+    "affiliation": "Renmin University of China",
+    "other_affiliations": [],
+    "homepage": "http://info.ruc.edu.cn/academic_professor.php?teacher_id=36",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 4.0,
+      "acl": 1.0,
+      "iclr": 1.0,
+      "icml": 2.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 11.0,
+    "ai_adjusted_count": 2.508,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2007,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Christian Chiarcos",
+    "name_variants": [],
+    "affiliation": "Goethe University Frankfurt",
+    "other_affiliations": [],
+    "homepage": "http://acoli.informatik.uni-frankfurt.de",
+    "google_scholar_id": "IYbsrxUAAAAJ",
+    "orcid": "0000-0002-4428-029X",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 2.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 1.833,
+    "paper_count_csr_venues": 3.0,
+    "first_year": 2010,
+    "last_year": 2017,
+    "awards": []
+  },
+  {
+    "name": "Ben Zhou",
+    "name_variants": [],
+    "affiliation": "Arizona State University",
+    "other_affiliations": [],
+    "homepage": "https://search.asu.edu/profile/5107148",
+    "google_scholar_id": "sO2ro4kAAAAJ",
+    "orcid": "0009-0007-2550-217X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "acl": 5.0,
+      "emnlp": 4.0,
+      "iclr": 1.0,
+      "naacl": 5.0
+    },
+    "ai_paper_count": 15.0,
+    "ai_adjusted_count": 2.948,
+    "paper_count_csr_venues": 15.0,
+    "first_year": 2018,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Michael Kamp",
+    "name_variants": [],
+    "affiliation": "TU Dortmund",
+    "other_affiliations": [],
+    "homepage": "https://cs.tu-dortmund.de/sonstiges/kachel-kamp",
+    "google_scholar_id": "8R5jbvQAAAAJ",
+    "orcid": "0000-0001-6231-0694",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "iclr": 3.0,
+      "kdd": 1.0,
+      "nips": 3.0
+    },
+    "ai_paper_count": 10.0,
+    "ai_adjusted_count": 2.443,
+    "paper_count_csr_venues": 10.0,
+    "first_year": 2017,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Zhibo Wang 0001",
+    "name_variants": [],
+    "affiliation": "Zhejiang University",
+    "other_affiliations": [],
+    "homepage": "https://person.zju.edu.cn/zhibowang",
+    "google_scholar_id": "0ox7zDkAAAAJ",
+    "orcid": "0000-0002-5804-3279",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "ai",
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "acl": 1.0,
+      "cvpr": 4.0,
+      "iccv": 4.0,
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "nips": 2.0
+    },
+    "ai_paper_count": 15.0,
+    "ai_adjusted_count": 2.281,
+    "paper_count_csr_venues": 32.0,
+    "first_year": 2015,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Lakshminarayanan Subramanian",
+    "name_variants": [
+      "Lakshmi Subramanian"
+    ],
+    "affiliation": "New York University",
+    "other_affiliations": [],
+    "homepage": "https://cs.nyu.edu/~lakshmi/Lakshmi/Home.html",
+    "google_scholar_id": "sNeVyqoAAAAJ",
+    "orcid": "0000-0001-8101-1243",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "nlp",
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "acl": 2.0,
+      "emnlp": 2.0,
+      "ijcai": 1.0,
+      "kdd": 2.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 9.0,
+    "ai_adjusted_count": 2.51,
+    "paper_count_csr_venues": 36.0,
+    "first_year": 2001,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Claudia Wagner 0001",
+    "name_variants": [],
+    "affiliation": "RWTH Aachen University",
+    "other_affiliations": [],
+    "homepage": "http://claudiawagner.info",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 3.0,
+      "naacl": 1.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 0.95,
+    "paper_count_csr_venues": 6.0,
+    "first_year": 2014,
+    "last_year": 2023,
+    "awards": []
+  },
+  {
+    "name": "Ivo Ihrke",
+    "name_variants": [],
+    "affiliation": "University of Siegen",
+    "other_affiliations": [],
+    "homepage": "https://www.cse.eti.uni-siegen.de/team",
+    "google_scholar_id": "XW6MbmAAAAAJ",
+    "orcid": "0000-0002-1011-3100",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 4.0,
+      "iccv": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.417,
+    "paper_count_csr_venues": 15.0,
+    "first_year": 2005,
+    "last_year": 2014,
+    "awards": []
+  },
+  {
+    "name": "Gerhard Wunder",
+    "name_variants": [],
+    "affiliation": "Freie Universitaet Berlin",
+    "other_affiliations": [],
+    "homepage": "https://www.mi.fu-berlin.de/en/inf/groups/ag-comm/team-members/wunder.html",
+    "google_scholar_id": "I9ifRZEAAAAJ",
+    "orcid": "0009-0001-0850-8816",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining",
+      "ai",
+      "nlp"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "emnlp": 1.0,
+      "icml": 2.0
+    },
+    "ai_paper_count": 4.0,
+    "ai_adjusted_count": 1.417,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2024,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Gerald J. Sussman",
+    "name_variants": [
+      "Gerald Jay Sussman"
+    ],
+    "affiliation": "Massachusetts Inst. of Technology",
+    "other_affiliations": [],
+    "homepage": "https://www.csail.mit.edu/user/1512",
+    "google_scholar_id": null,
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 1.5,
+    "paper_count_csr_venues": 2.0,
+    "first_year": 1977,
+    "last_year": 1997,
+    "awards": [
+      "ACM Fellow 1994"
+    ]
+  },
+  {
+    "name": "Shaolei Ren",
+    "name_variants": [],
+    "affiliation": "Univ. of California - Riverside",
+    "other_affiliations": [],
+    "homepage": "https://shaoleiren.github.io",
+    "google_scholar_id": null,
+    "orcid": "0000-0001-9003-4324",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 2.0,
+      "iclr": 1.0,
+      "icml": 4.0,
+      "ijcai": 1.0,
+      "nips": 8.0
+    },
+    "ai_paper_count": 16.0,
+    "ai_adjusted_count": 4.983,
+    "paper_count_csr_venues": 37.0,
+    "first_year": 2013,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "P. Madhusudan",
+    "name_variants": [
+      "Parthasarathy Madhusudan"
+    ],
+    "affiliation": "Univ. of Illinois at Urbana-Champaign",
+    "other_affiliations": [],
+    "homepage": "http://madhu.cs.illinois.edu",
+    "google_scholar_id": "V828uG8AAAAJ",
+    "orcid": "0000-0002-9782-721X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 51.0,
+    "first_year": 2003,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Dimity Miller",
+    "name_variants": [],
+    "affiliation": "Queensland Univ. of Technology",
+    "other_affiliations": [],
+    "homepage": "https://research.qut.edu.au/qcr/people/dimity-miller",
+    "google_scholar_id": "MRrgOrgAAAAJ",
+    "orcid": "0000-0001-6312-8325",
+    "country": "au",
+    "region": "australasia",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "eccv": 1.0,
+      "iccv": 1.0,
+      "icml": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.067,
+    "paper_count_csr_venues": 9.0,
+    "first_year": 2018,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Gady Agam",
+    "name_variants": [],
+    "affiliation": "Illinois Institute of Technology",
+    "other_affiliations": [],
+    "homepage": "https://science.iit.edu/people/faculty/gady-agam",
+    "google_scholar_id": "0wKmvY0AAAAJ",
+    "orcid": "0000-0001-7805-1527",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "ai"
+    ],
+    "ai_venues": {
+      "cvpr": 3.0,
+      "iccv": 1.0,
+      "ijcai": 1.0
+    },
+    "ai_paper_count": 5.0,
+    "ai_adjusted_count": 1.833,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 2005,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Jie Li 0002",
+    "name_variants": [],
+    "affiliation": "Shanghai Jiao Tong University",
+    "other_affiliations": [],
+    "homepage": "https://www.cs.sjtu.edu.cn/~lijie",
+    "google_scholar_id": "Krl5HRcAAAAJ",
+    "orcid": "0000-0002-4974-6116",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "ai",
+      "mlmining",
+      "vision"
+    ],
+    "ai_venues": {
+      "aaai": 3.0,
+      "cvpr": 1.0,
+      "iclr": 1.0,
+      "icml": 1.0,
+      "ijcai": 1.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 8.0,
+    "ai_adjusted_count": 1.373,
+    "paper_count_csr_venues": 16.0,
+    "first_year": 2021,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Peter F. Stadler",
+    "name_variants": [
+      "Peter Florian Stadler"
+    ],
+    "affiliation": "University of Leipzig",
+    "other_affiliations": [],
+    "homepage": "http://www.bioinf.uni-leipzig.de/~studla",
+    "google_scholar_id": "pVnGRlkAAAAJ",
+    "orcid": "0000-0002-5016-5191",
+    "country": "de",
+    "region": "europe",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 5.0,
+    "first_year": 1996,
+    "last_year": 2011,
+    "awards": []
+  },
+  {
+    "name": "Jack Mostow",
+    "name_variants": [
+      "David J. Mostow"
+    ],
+    "affiliation": "Carnegie Mellon University",
+    "other_affiliations": [],
+    "homepage": "http://www.cs.cmu.edu/~mostow",
+    "google_scholar_id": "P0Mv6pIAAAAJ",
+    "orcid": null,
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai"
+    ],
+    "ai_venues": {
+      "aaai": 7.0,
+      "ijcai": 6.0
+    },
+    "ai_paper_count": 13.0,
+    "ai_adjusted_count": 5.833,
+    "paper_count_csr_venues": 13.0,
+    "first_year": 1977,
+    "last_year": 2020,
+    "awards": []
+  },
+  {
+    "name": "Brendan Juba",
+    "name_variants": [
+      "Brendan A. Juba"
+    ],
+    "affiliation": "Washington University in St. Louis",
+    "other_affiliations": [],
+    "homepage": "https://www.cse.wustl.edu/~bjuba",
+    "google_scholar_id": "5wppdUoAAAAJ",
+    "orcid": "0000-0001-6542-833X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "ai",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "aaai": 13.0,
+      "iclr": 2.0,
+      "icml": 2.0,
+      "ijcai": 6.0,
+      "nips": 1.0
+    },
+    "ai_paper_count": 24.0,
+    "ai_adjusted_count": 11.393,
+    "paper_count_csr_venues": 27.0,
+    "first_year": 2006,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Nur Zincir-Heywood",
+    "name_variants": [
+      "Ayse Nur Zincir-Heywood"
+    ],
+    "affiliation": "Dalhousie University",
+    "other_affiliations": [],
+    "homepage": "https://www.dal.ca/faculty/computerscience/faculty-staff/nur-zincir-heywood.html",
+    "google_scholar_id": "F9nG0F4AAAAJ",
+    "orcid": "0000-0003-2796-7265",
+    "country": "ca",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining"
+    ],
+    "ai_venues": {
+      "kdd": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.333,
+    "paper_count_csr_venues": 1.0,
+    "first_year": 2009,
+    "last_year": 2009,
+    "awards": []
+  },
+  {
+    "name": "Shuvra S. Bhattacharyya",
+    "name_variants": [
+      "Shuvra Shikhar Bhattacharyya"
+    ],
+    "affiliation": "Univ. of Maryland - College Park",
+    "other_affiliations": [],
+    "homepage": "https://www.umiacs.umd.edu/people/ssb",
+    "google_scholar_id": "rNpUIKAAAAAJ",
+    "orcid": "0000-0001-7719-1106",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision"
+    ],
+    "ai_venues": {
+      "cvpr": 1.0,
+      "iccv": 1.0
+    },
+    "ai_paper_count": 2.0,
+    "ai_adjusted_count": 0.393,
+    "paper_count_csr_venues": 10.0,
+    "first_year": 1989,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Christan Grant",
+    "name_variants": [
+      "Christan Earl Grant"
+    ],
+    "affiliation": "University of Florida",
+    "other_affiliations": [],
+    "homepage": "https://ceg.me",
+    "google_scholar_id": "qIQ3IwYAAAAJ",
+    "orcid": "0000-0002-6684-3620",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "mlmining",
+      "nlp"
+    ],
+    "ai_venues": {
+      "acl": 1.0,
+      "kdd": 2.0
+    },
+    "ai_paper_count": 3.0,
+    "ai_adjusted_count": 0.452,
+    "paper_count_csr_venues": 4.0,
+    "first_year": 2021,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Asako Kanezaki",
+    "name_variants": [],
+    "affiliation": "Institute of Science Tokyo",
+    "other_affiliations": [],
+    "homepage": "https://kanezaki.github.io",
+    "google_scholar_id": "4lLAESYAAAAJ",
+    "orcid": "0000-0003-3217-1405",
+    "country": "jp",
+    "region": "asia",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 2.0,
+      "eccv": 1.0,
+      "iccv": 1.0,
+      "iclr": 1.0,
+      "icml": 1.0
+    },
+    "ai_paper_count": 6.0,
+    "ai_adjusted_count": 1.867,
+    "paper_count_csr_venues": 17.0,
+    "first_year": 2010,
+    "last_year": 2025,
+    "awards": []
+  },
+  {
+    "name": "Xiaolin Wang 0001",
+    "name_variants": [],
+    "affiliation": "Peking University",
+    "other_affiliations": [],
+    "homepage": "https://cs.pku.edu.cn/info/1230/2031.htm",
+    "google_scholar_id": "O8P0YdAAAAAJ",
+    "orcid": "0000-0002-6951-1613",
+    "country": "cn",
+    "region": "asia",
+    "ai_areas": [
+      "nlp"
+    ],
+    "ai_venues": {
+      "emnlp": 1.0
+    },
+    "ai_paper_count": 1.0,
+    "ai_adjusted_count": 0.25,
+    "paper_count_csr_venues": 19.0,
+    "first_year": 2011,
+    "last_year": 2026,
+    "awards": []
+  },
+  {
+    "name": "Shenlong Wang",
+    "name_variants": [],
+    "affiliation": "Univ. of Illinois at Urbana-Champaign",
+    "other_affiliations": [],
+    "homepage": "http://shenlong.web.illinois.edu",
+    "google_scholar_id": "QFpswmcAAAAJ",
+    "orcid": "0000-0002-7984-266X",
+    "country": "us",
+    "region": "northamerica",
+    "ai_areas": [
+      "vision",
+      "mlmining"
+    ],
+    "ai_venues": {
+      "cvpr": 25.0,
+      "eccv": 8.0,
+      "iccv": 14.0,
+      "iclr": 1.0,
+      "nips": 10.0
+    },
+    "ai_paper_count": 58.0,
+    "ai_adjusted_count": 12.466,
+    "paper_count_csr_venues": 67.0,
+    "first_year": 2012,
+    "last_year": 2026,
+    "awards": []
+  }
+]
