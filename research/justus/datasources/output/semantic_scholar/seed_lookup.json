@@ -1,0 +1,542 @@
+[
+  {
+    "query": "Yoshua Bengio",
+    "candidates": 19,
+    "candidates_with_10plus_papers": 5,
+    "top": {
+      "authorId": "1751762",
+      "externalIds": {
+        "DBLP": [
+          "Yoshua Bengio"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1751762",
+      "name": "Yoshua Bengio",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 804,
+      "citationCount": 545468,
+      "hIndex": 209
+    }
+  },
+  {
+    "query": "Geoffrey Hinton",
+    "candidates": 22,
+    "candidates_with_10plus_papers": 3,
+    "top": {
+      "authorId": "1695689",
+      "externalIds": {
+        "DBLP": [
+          "Geoffrey E. Hinton"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1695689",
+      "name": "Geoffrey E. Hinton",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 461,
+      "citationCount": 584292,
+      "hIndex": 158
+    }
+  },
+  {
+    "query": "Yann LeCun",
+    "candidates": 8,
+    "candidates_with_10plus_papers": 4,
+    "top": {
+      "authorId": "1688882",
+      "externalIds": {
+        "DBLP": [
+          "Yann André LeCun",
+          "Yann LeCun"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1688882",
+      "name": "Yann LeCun",
+      "affiliations": [
+        "Facebook",
+        "NYU"
+      ],
+      "homepage": null,
+      "paperCount": 399,
+      "citationCount": 274095,
+      "hIndex": 139
+    }
+  },
+  {
+    "query": "Fei-Fei Li",
+    "candidates": 8368,
+    "candidates_with_10plus_papers": 27,
+    "top": {
+      "authorId": "48004138",
+      "externalIds": {
+        "DBLP": [
+          "Fei Li 0031",
+          "Fei-Fei Li 0001",
+          "Feifan Li",
+          "Li Fei-Fei 0001"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/48004138",
+      "name": "Li Fei-Fei",
+      "affiliations": [],
+      "homepage": "https://scholar.google.com/citations?user=rDfyQnIAAAAJ&hl=en",
+      "paperCount": 644,
+      "citationCount": 253730,
+      "hIndex": 144
+    }
+  },
+  {
+    "query": "Andrew Ng",
+    "candidates": 126,
+    "candidates_with_10plus_papers": 18,
+    "top": {
+      "authorId": "34699434",
+      "externalIds": {
+        "DBLP": [
+          "Andrew Y. Ng"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/34699434",
+      "name": "A. Ng",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 280,
+      "citationCount": 150053,
+      "hIndex": 129
+    }
+  },
+  {
+    "query": "Ian Goodfellow",
+    "candidates": 13,
+    "candidates_with_10plus_papers": 7,
+    "top": {
+      "authorId": "34740554",
+      "externalIds": {},
+      "url": "https://www.semanticscholar.org/author/34740554",
+      "name": "I. Goodfellow",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 248,
+      "citationCount": 14638,
+      "hIndex": 61
+    }
+  },
+  {
+    "query": "Demis Hassabis",
+    "candidates": 5,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "48987704",
+      "externalIds": {
+        "DBLP": [
+          "Demis Hassabis"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/48987704",
+      "name": "D. Hassabis",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 159,
+      "citationCount": 212031,
+      "hIndex": 95
+    }
+  },
+  {
+    "query": "Jürgen Schmidhuber",
+    "candidates": 14,
+    "candidates_with_10plus_papers": 7,
+    "top": {
+      "authorId": "145341374",
+      "externalIds": {
+        "DBLP": [
+          "Jürgen Schmidhuber"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/145341374",
+      "name": "J. Schmidhuber",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 417,
+      "citationCount": 88110,
+      "hIndex": 95
+    }
+  },
+  {
+    "query": "Daphne Koller",
+    "candidates": 11,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "1736370",
+      "externalIds": {
+        "DBLP": [
+          "Daphne Koller"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1736370",
+      "name": "D. Koller",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 328,
+      "citationCount": 81184,
+      "hIndex": 127
+    }
+  },
+  {
+    "query": "Michael I. Jordan",
+    "candidates": 42,
+    "candidates_with_10plus_papers": 12,
+    "top": {
+      "authorId": "122089519",
+      "externalIds": {
+        "DBLP": [
+          "Jaudelice Cavalcante de Oliveira",
+          "Jauvane C. de Oliveira",
+          "Jauvane Cavalcante de Oliveira",
+          "Jefferson Andrade de Oliveira",
+          "Jessica A. J. de Oliveira",
+          "Joacir Marques de Oliveira",
+          "Joao Gustavo Rodrigues De Oliveira",
+          "Job Teixeira de Oliveira",
+          "Joel Parente De Oliveira",
+          "Johnatan Alves de Oliveira",
+          "Josane Moreira de Oliveira",
+          "Josenalde B. de Oliveira",
+          "José Josemar de Oliveira Jr.",
+          "José Manuel Marques Teixeira de Oliveira",
+          "José Maria Parente de Oliveira",
+          "José Palazzo M. de Oliveira",
+          "José Palazzo Moreira de Oliveira",
+          "José Pedro de Oliveira",
+          "José Raimundo de Oliveira",
+          "José Valente de Oliveira",
+          "Jozias Parente de Oliveira",
+          "João Batista S. de Oliveira",
+          "João Briganti de Oliveira",
+          "Juliane Regina de Oliveira",
+          "Juliano Lopes de Oliveira",
+          "Junior Cezar Bezerra de Oliveira",
+          "Júlia Epischina Engrácia de Oliveira",
+          "Júlio Cesar Rodrigues Fernandes de Oliveira"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/122089519",
+      "name": "J. D. De Oliveira",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 6906,
+      "citationCount": 33169,
+      "hIndex": 68
+    }
+  },
+  {
+    "query": "Christopher D. Manning",
+    "candidates": 31,
+    "candidates_with_10plus_papers": 9,
+    "top": {
+      "authorId": "144783904",
+      "externalIds": {
+        "DBLP": [
+          "Christopher D. Manning"
+        ],
+        "ORCID": "0000-0001-6155-649X"
+      },
+      "url": "https://www.semanticscholar.org/author/144783904",
+      "name": "Christopher D. Manning",
+      "affiliations": [
+        "Stanford University"
+      ],
+      "homepage": "https://nlp.stanford.edu/~manning/",
+      "paperCount": 481,
+      "citationCount": 203558,
+      "hIndex": 148
+    }
+  },
+  {
+    "query": "Pieter Abbeel",
+    "candidates": 18,
+    "candidates_with_10plus_papers": 10,
+    "top": {
+      "authorId": "1689992",
+      "externalIds": {
+        "DBLP": [
+          "Pieter Abbeel"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1689992",
+      "name": "P. Abbeel",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 594,
+      "citationCount": 200725,
+      "hIndex": 166
+    }
+  },
+  {
+    "query": "Sergey Levine",
+    "candidates": 23,
+    "candidates_with_10plus_papers": 10,
+    "top": {
+      "authorId": "1736651",
+      "externalIds": {
+        "DBLP": [
+          "Sergey Levine"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1736651",
+      "name": "S. Levine",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 553,
+      "citationCount": 182663,
+      "hIndex": 172
+    }
+  },
+  {
+    "query": "Chelsea Finn",
+    "candidates": 16,
+    "candidates_with_10plus_papers": 9,
+    "top": {
+      "authorId": "46881670",
+      "externalIds": {
+        "DBLP": [
+          "Chelsea Finn"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/46881670",
+      "name": "Chelsea Finn",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 244,
+      "citationCount": 95128,
+      "hIndex": 97
+    }
+  },
+  {
+    "query": "Percy Liang",
+    "candidates": 28,
+    "candidates_with_10plus_papers": 9,
+    "top": {
+      "authorId": "145419642",
+      "externalIds": {
+        "DBLP": [
+          "Percy Liang"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/145419642",
+      "name": "Percy Liang",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 228,
+      "citationCount": 95631,
+      "hIndex": 103
+    }
+  },
+  {
+    "query": "Kaiming He",
+    "candidates": 11,
+    "candidates_with_10plus_papers": 3,
+    "top": {
+      "authorId": "39353098",
+      "externalIds": {
+        "DBLP": [
+          "Kaiming He"
+        ],
+        "ORCID": "0000-0001-7318-9658"
+      },
+      "url": "https://www.semanticscholar.org/author/39353098",
+      "name": "Kaiming He",
+      "affiliations": [
+        "Facebook AI Research"
+      ],
+      "homepage": "http://kaiminghe.com/",
+      "paperCount": 85,
+      "citationCount": 581805,
+      "hIndex": 66
+    }
+  },
+  {
+    "query": "Ilya Sutskever",
+    "candidates": 6,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "1701686",
+      "externalIds": {
+        "DBLP": [
+          "Ilya Sutskever"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1701686",
+      "name": "I. Sutskever",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 151,
+      "citationCount": 558705,
+      "hIndex": 74
+    }
+  },
+  {
+    "query": "Oriol Vinyals",
+    "candidates": 7,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "1689108",
+      "externalIds": {
+        "DBLP": [
+          "Oriol Vinyals"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1689108",
+      "name": "O. Vinyals",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 196,
+      "citationCount": 282374,
+      "hIndex": 102
+    }
+  },
+  {
+    "query": "Bernhard Schölkopf",
+    "candidates": 11,
+    "candidates_with_10plus_papers": 4,
+    "top": {
+      "authorId": "1707625",
+      "externalIds": {
+        "DBLP": [
+          "Bernhard Schölkopf"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1707625",
+      "name": "B. Schölkopf",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 1332,
+      "citationCount": 191622,
+      "hIndex": 178
+    }
+  },
+  {
+    "query": "Max Welling",
+    "candidates": 27,
+    "candidates_with_10plus_papers": 6,
+    "top": {
+      "authorId": "1678311",
+      "externalIds": {
+        "DBLP": [
+          "Max Welling"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1678311",
+      "name": "M. Welling",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 333,
+      "citationCount": 119670,
+      "hIndex": 94
+    }
+  },
+  {
+    "query": "Zoubin Ghahramani",
+    "candidates": 3,
+    "candidates_with_10plus_papers": 2,
+    "top": {
+      "authorId": "1744700",
+      "externalIds": {
+        "DBLP": [
+          "Zoubin Ghahramani"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1744700",
+      "name": "Zoubin Ghahramani",
+      "affiliations": [
+        "University of Cambridge"
+      ],
+      "homepage": "http://mlg.eng.cam.ac.uk/",
+      "paperCount": 419,
+      "citationCount": 83669,
+      "hIndex": 112
+    }
+  },
+  {
+    "query": "Raia Hadsell",
+    "candidates": 2,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "2315504",
+      "externalIds": {
+        "DBLP": [
+          "Raia Hadsell"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/2315504",
+      "name": "R. Hadsell",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 109,
+      "citationCount": 51514,
+      "hIndex": 52
+    }
+  },
+  {
+    "query": "Hugo Larochelle",
+    "candidates": 6,
+    "candidates_with_10plus_papers": 3,
+    "top": {
+      "authorId": "1777528",
+      "externalIds": {
+        "DBLP": [
+          "Hugo Larochelle"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1777528",
+      "name": "H. Larochelle",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 146,
+      "citationCount": 78716,
+      "hIndex": 69
+    }
+  },
+  {
+    "query": "Samy Bengio",
+    "candidates": 3,
+    "candidates_with_10plus_papers": 1,
+    "top": {
+      "authorId": "1751569",
+      "externalIds": {
+        "DBLP": [
+          "Samy Bengio"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/1751569",
+      "name": "Samy Bengio",
+      "affiliations": [
+        "Apple"
+      ],
+      "homepage": "http://bengio.abracadoudou.com",
+      "paperCount": 398,
+      "citationCount": 76806,
+      "hIndex": 92
+    }
+  },
+  {
+    "query": "Doina Precup",
+    "candidates": 3,
+    "candidates_with_10plus_papers": 2,
+    "top": {
+      "authorId": "144368601",
+      "externalIds": {
+        "DBLP": [
+          "Doina Precup"
+        ]
+      },
+      "url": "https://www.semanticscholar.org/author/144368601",
+      "name": "Doina Precup",
+      "affiliations": [],
+      "homepage": null,
+      "paperCount": 410,
+      "citationCount": 36619,
+      "hIndex": 66
+    }
+  }
+]

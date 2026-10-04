@@ -1,0 +1,217 @@
+{
+  "api_key_used": false,
+  "seed_lookup": [
+    {
+      "query": "Yoshua Bengio",
+      "candidates": 19,
+      "candidates_with_10plus_papers": 5,
+      "top_name": "Yoshua Bengio",
+      "top_paperCount": 804
+    },
+    {
+      "query": "Geoffrey Hinton",
+      "candidates": 22,
+      "candidates_with_10plus_papers": 3,
+      "top_name": "Geoffrey E. Hinton",
+      "top_paperCount": 461
+    },
+    {
+      "query": "Yann LeCun",
+      "candidates": 8,
+      "candidates_with_10plus_papers": 4,
+      "top_name": "Yann LeCun",
+      "top_paperCount": 399
+    },
+    {
+      "query": "Fei-Fei Li",
+      "candidates": 8368,
+      "candidates_with_10plus_papers": 27,
+      "top_name": "Li Fei-Fei",
+      "top_paperCount": 644
+    },
+    {
+      "query": "Andrew Ng",
+      "candidates": 126,
+      "candidates_with_10plus_papers": 18,
+      "top_name": "A. Ng",
+      "top_paperCount": 280
+    },
+    {
+      "query": "Ian Goodfellow",
+      "candidates": 13,
+      "candidates_with_10plus_papers": 7,
+      "top_name": "I. Goodfellow",
+      "top_paperCount": 248
+    },
+    {
+      "query": "Demis Hassabis",
+      "candidates": 5,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "D. Hassabis",
+      "top_paperCount": 159
+    },
+    {
+      "query": "Jürgen Schmidhuber",
+      "candidates": 14,
+      "candidates_with_10plus_papers": 7,
+      "top_name": "J. Schmidhuber",
+      "top_paperCount": 417
+    },
+    {
+      "query": "Daphne Koller",
+      "candidates": 11,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "D. Koller",
+      "top_paperCount": 328
+    },
+    {
+      "query": "Michael I. Jordan",
+      "candidates": 42,
+      "candidates_with_10plus_papers": 12,
+      "top_name": "J. D. De Oliveira",
+      "top_paperCount": 6906
+    },
+    {
+      "query": "Christopher D. Manning",
+      "candidates": 31,
+      "candidates_with_10plus_papers": 9,
+      "top_name": "Christopher D. Manning",
+      "top_paperCount": 481
+    },
+    {
+      "query": "Pieter Abbeel",
+      "candidates": 18,
+      "candidates_with_10plus_papers": 10,
+      "top_name": "P. Abbeel",
+      "top_paperCount": 594
+    },
+    {
+      "query": "Sergey Levine",
+      "candidates": 23,
+      "candidates_with_10plus_papers": 10,
+      "top_name": "S. Levine",
+      "top_paperCount": 553
+    },
+    {
+      "query": "Chelsea Finn",
+      "candidates": 16,
+      "candidates_with_10plus_papers": 9,
+      "top_name": "Chelsea Finn",
+      "top_paperCount": 244
+    },
+    {
+      "query": "Percy Liang",
+      "candidates": 28,
+      "candidates_with_10plus_papers": 9,
+      "top_name": "Percy Liang",
+      "top_paperCount": 228
+    },
+    {
+      "query": "Kaiming He",
+      "candidates": 11,
+      "candidates_with_10plus_papers": 3,
+      "top_name": "Kaiming He",
+      "top_paperCount": 85
+    },
+    {
+      "query": "Ilya Sutskever",
+      "candidates": 6,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "I. Sutskever",
+      "top_paperCount": 151
+    },
+    {
+      "query": "Oriol Vinyals",
+      "candidates": 7,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "O. Vinyals",
+      "top_paperCount": 196
+    },
+    {
+      "query": "Bernhard Schölkopf",
+      "candidates": 11,
+      "candidates_with_10plus_papers": 4,
+      "top_name": "B. Schölkopf",
+      "top_paperCount": 1332
+    },
+    {
+      "query": "Max Welling",
+      "candidates": 27,
+      "candidates_with_10plus_papers": 6,
+      "top_name": "M. Welling",
+      "top_paperCount": 333
+    },
+    {
+      "query": "Zoubin Ghahramani",
+      "candidates": 3,
+      "candidates_with_10plus_papers": 2,
+      "top_name": "Zoubin Ghahramani",
+      "top_paperCount": 419
+    },
+    {
+      "query": "Raia Hadsell",
+      "candidates": 2,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "R. Hadsell",
+      "top_paperCount": 109
+    },
+    {
+      "query": "Hugo Larochelle",
+      "candidates": 6,
+      "candidates_with_10plus_papers": 3,
+      "top_name": "H. Larochelle",
+      "top_paperCount": 146
+    },
+    {
+      "query": "Samy Bengio",
+      "candidates": 3,
+      "candidates_with_10plus_papers": 1,
+      "top_name": "Samy Bengio",
+      "top_paperCount": 398
+    },
+    {
+      "query": "Doina Precup",
+      "candidates": 3,
+      "candidates_with_10plus_papers": 2,
+      "top_name": "Doina Precup",
+      "top_paperCount": 410
+    }
+  ],
+  "seed_top_completeness": {
+    "name": 1.0,
+    "affiliations": 0.2,
+    "homepage": 0.2,
+    "paperCount": 1.0,
+    "citationCount": 1.0,
+    "hIndex": 1.0,
+    "externalIds.DBLP": 0.96,
+    "externalIds.ORCID": 0.08
+  },
+  "venue_paper_totals": {
+    "NeurIPS 2023": 3587,
+    "ICLR 2024": 2845,
+    "ICML 2023": 1914
+  },
+  "distinct_author_ids_from_venue_papers": 12952,
+  "venue_sample_size": 1000,
+  "venue_sample_completeness": {
+    "name": 1.0,
+    "affiliations": 0.083,
+    "homepage": 0.064,
+    "paperCount": 1.0,
+    "citationCount": 1.0,
+    "hIndex": 1.0,
+    "externalIds.DBLP": 0.885,
+    "externalIds.ORCID": 0.047
+  },
+  "venue_sample_paperCount_distribution": {
+    "1": 11,
+    "2-9": 269,
+    "10+": 720
+  },
+  "http_status_counts": {
+    "429": 12,
+    "200": 30
+  },
+  "runtime_seconds": 68.0
+}
