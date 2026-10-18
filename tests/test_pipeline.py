@@ -1,0 +1,92 @@
+import json
+
+from wdi import dblp, openalex, overlap
+from wdi.schema import FIELDS, problems, read
+
+DBLP_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<dblp>
+<inproceedings key="conf/nips/A1"><author orcid="0000-0002-1825-0097">Ada Lovelace 0001</author>
+  <author>Bob Byron</author><title>Engines <i>and</i> Numbers.</title><year>2020</year>
+  <booktitle>NeurIPS</booktitle><ee>https://doi.org/10.1000/ABC</ee></inproceedings>
+<inproceedings key="conf/icml/A2"><author>Ada Lovelace 0001</author><title>Bernoulli</title><year>2021</year>
+  <booktitle>ICML</booktitle></inproceedings>
+<article key="journals/x/A3"><author>A. Lovelace</author><title>Notes</title><year>2018</year>
+  <journal>J. Engines</journal></article>
+<inproceedings key="conf/aaai/A4"><author>A. Lovelace</author><title>Loops</title><year>2022</year>
+  <booktitle>AAAI</booktitle></inproceedings>
+<www key="homepages/12/345"><author>Ada Lovelace 0001</author><author>A. Lovelace</author>
+  <note type="affiliation">University of London</note><note type="affiliation" label="former">Cambridge</note>
+  <url>https://orcid.org/0000-0002-1825-0097</url><url>https://ada.example.org</url></www>
+<www key="homepages/99/1"><author>Bob Byron</author></www>
+<www key="homepages/l/Lovelace" publtype="disambiguation"><author>Ada Lovelace</author></www>
+</dblp>
+"""
+
+
+def test_dblp(tmp_path):
+    dump = tmp_path / "dblp.xml"
+    dump.write_text(DBLP_XML)
+    prof = dblp.convert(dump, min_ai_papers=3, out_dir=tmp_path)
+    recs = list(read(tmp_path / "dblp.jsonl"))
+    assert prof["records"] == 1 and prof["schema_problems"] == {}
+    r = recs[0]
+    assert list(r) == FIELDS and problems(r) == []
+    assert r["source_id"] == "12/345" and r["name"] == "Ada Lovelace" and r["name_variants"] == ["A. Lovelace"]
+    assert r["orcid"] == "0000-0002-1825-0097"  # from the publication, not a homepage
+    assert r["current_affiliation"] == "University of London" and r["homepage"] == "https://ada.example.org"
+    assert (r["paper_count"], r["first_publication_year"], r["last_publication_year"]) == (4, 2018, 2022)
+    assert r["works"][1] == {"title": "Engines and Numbers", "doi": "10.1000/abc", "year": 2020, "venue": "NeurIPS"}
+    assert r["citation_count"] is None and r["country"] is None
+
+
+def oa(id_, name, share_ai=True, **kw):
+    sub = "Artificial Intelligence" if share_ai else "Geophysics"
+    return {"id": f"https://openalex.org/{id_}", "display_name": name, "orcid": kw.get("orcid"),
+            "display_name_alternatives": kw.get("alts", []), "works_count": 10, "cited_by_count": 5,
+            "summary_stats": {"h_index": 2},
+            "last_known_institutions": [{"display_name": "Uni Mannheim", "country_code": "de"}],
+            "counts_by_year": [{"year": 2019, "works_count": 0}, {"year": 2020, "works_count": 3}, {"year": 2024, "works_count": 1}],
+            "topics": [{"count": 5, "subfield": {"display_name": sub}}]}
+
+
+def test_openalex_repairs_broken_join_and_dedupes(tmp_path):
+    a = oa("A1", "Ada Lovelace", orcid="https://orcid.org/0000-0002-1825-0097",
+           alts=["Lovelace, Ada", "Lovelace, A.", "Ada Lovelace; Bob Byron"])
+    b, c = oa("A2", "Bob Byron", share_ai=False), oa("A1", "Ada Lovelace")
+    src = tmp_path / "export.json"  # array closes, records continue without "[" (as in the team's 2 GB export)
+    src.write_text(f"[\n{json.dumps(a)},\n{json.dumps(b)}\n]    {json.dumps(c)}\n]")
+
+    prof = openalex.convert(src, out_dir=tmp_path)
+    assert prof["read"] == 3 and prof["records"] == 2 and prof["skipped"] == {"duplicate id": 1}
+    r = next(read(tmp_path / "openalex.jsonl"))
+    assert problems(r) == [] and r["source_id"] == "A1" and r["orcid"] == "0000-0002-1825-0097"
+    assert r["name_variants"] == ["A. Lovelace"]  # flipped, duplicate of the name and author list dropped
+    assert (r["country"], r["first_publication_year"], r["last_publication_year"]) == ("DE", 2020, 2024)
+    assert (r["paper_count"], r["citation_count"], r["h_index"], r["works"]) == (10, 5, 2, None)
+
+    assert openalex.convert(src, min_ai_share=0.2, name="seed", out_dir=tmp_path)["records"] == 1
+
+
+def unified(source, sid, name, orcid=None, aff=None, variants=()):
+    return {"source": source, "source_id": sid, "name": name, "name_variants": list(variants), "orcid": orcid,
+            "current_affiliation": aff, "paper_count": 1}
+
+
+def test_overlap(tmp_path):
+    left = [unified("dblp", "1", "Ada Lovelace", "0000-0000-0001-0001"),           # correct name match
+            unified("dblp", "2", "Wei Wang", "0000-0000-0002-0002", "Fudan University"),  # picked by affiliation, wrong
+            unified("dblp", "3", "Bob Byron"),                                      # unverified
+            unified("dblp", "4", "Zed Nobody")]
+    right = [unified("openalex", "A", "Ada Lovelace", "0000-0000-0001-0001"),
+             unified("openalex", "B", "Wei Wang", "0000-0000-0009-0009", "Fudan University"),
+             unified("openalex", "C", "Wei Wang", None, "Peking University"),
+             unified("openalex", "D", "B. Byron", variants=["Bob Byron"])]
+    for name, rows in (("l.jsonl", left), ("r.jsonl", right)):
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+    res = overlap.overlap(tmp_path / "l.jsonl", tmp_path / "r.jsonl")
+    assert res["confirmed_by_orcid"] == 1
+    assert res["name_matching"]["status"] == {"name_unique": 2, "name_affiliation": 1, "none": 1}
+    assert res["name_matching"]["orcid_check"] == {"correct": 1, "wrong": 1, "unverified": 1}
+    assert res["name_matching"]["precision"] == 0.5
+    assert res["estimated_overlap"] == 2  # 1 confirmed + 1 unverified x 0.5, rounded
