@@ -1,0 +1,16 @@
+# docker compose up  ->  runs DBLP -> OpenAlex -> overlap against the S3 bucket from .env
+services:
+  pipeline:
+    build: .
+    env_file: .env
+    # run as your user, so the files in ./data stay yours (Linux; Docker Desktop maps it anyway)
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./data:/app/data   # local cache of the bucket; notebooks read the same folder
+      - type: bind               # your parameters; edit without rebuilding
+        source: ./config.yaml    # missing? cp config.example.yaml config.yaml
+        target: /app/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    command: ["--pull"]    # drop --pull to leave the outputs in the bucket only
