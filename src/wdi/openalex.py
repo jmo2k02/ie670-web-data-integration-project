@@ -26,6 +26,8 @@ Mapping
 """
 
 import argparse
+import json
+import os
 import re
 import time
 from collections import Counter
@@ -33,9 +35,10 @@ from pathlib import Path
 
 import ijson
 
+from wdi.config import OPENALEX
 from wdi.schema import Writer, bare_orcid, print_profile, record, variants
 
-AI_SUBFIELDS = {"Artificial Intelligence", "Computer Vision and Pattern Recognition"}
+AI_SUBFIELDS = set(OPENALEX["ai_subfields"])  # see config.yaml
 
 
 class RepairedJson:
@@ -66,12 +69,12 @@ def short(url: str | None) -> str | None:
     return url.rsplit("/", 1)[-1] if url else None
 
 
-def ai_share(r: dict) -> float:
+def ai_share(r: dict, subfields=AI_SUBFIELDS) -> float:
     """Share of the author's topic counts in AI or Computer Vision, rounded to 3 decimals."""
     counts = Counter()
     for t in r.get("topics") or []:
         counts[(t.get("subfield") or {}).get("display_name")] += int(t.get("count") or 0)
-    return round(sum(c for s, c in counts.items() if s in AI_SUBFIELDS) / (sum(counts.values()) or 1), 3)
+    return round(sum(c for s, c in counts.items() if s in subfields) / (sum(counts.values()) or 1), 3)
 
 
 def flip(name: str) -> str:
@@ -79,7 +82,25 @@ def flip(name: str) -> str:
     return f"{first.strip()} {last.strip()}" if comma else name
 
 
-def to_unified(r: dict) -> dict:
+def works_index(path: Path) -> dict[str, int]:
+    """{author id: byte offset of its line} of a works file (wdi.openalex_works), to read one author's works."""
+    index, offset = {}, 0
+    with open(path, "rb") as f:
+        for line in f:
+            index[json.loads(line)["author_id"]] = offset
+            offset += len(line)
+    return index
+
+
+def read_works(f, index: dict[str, int], author_id: str) -> list[dict] | None:
+    """The author's works in the integrated schema ({title, doi, year, venue}); None if not fetched."""
+    if author_id not in index:
+        return None
+    f.seek(index[author_id])
+    return [{k: w[k] for k in ("title", "doi", "year", "venue")} for w in json.loads(f.readline())["works"]]
+
+
+def to_unified(r: dict, works: list[dict] | None = None) -> dict:
     name = " ".join((r.get("display_name") or "").split())
     inst = (r.get("last_known_institutions") or [None])[0] or {}
     years = [y["year"] for y in r.get("counts_by_year") or [] if y.get("works_count")]
@@ -96,33 +117,38 @@ def to_unified(r: dict) -> dict:
         last_publication_year=max(years, default=None),
         citation_count=r.get("cited_by_count"),
         h_index=(r.get("summary_stats") or {}).get("h_index"),
-        works=None,
+        works=works,
     )
 
 
-def convert(path: Path, min_ai_share: float = 0.0, name: str = "openalex", out_dir: Path | None = None) -> dict:
+def convert(path: Path, min_ai_share: float = 0.0, name: str = "openalex", out_dir: Path | None = None,
+            subfields=AI_SUBFIELDS, works: Path | None = None) -> dict:
+    """works: the works of the authors (wdi.openalex_works); without it, `works` stays null."""
     t0 = time.time()
     out = Writer(name, **({"out_dir": out_dir} if out_dir else {}))
     seen, read, skipped = set(), 0, Counter()
-    with open(path, "rb") as raw:
+    index = works_index(works) if works else {}
+    with open(path, "rb") as raw, open(works or os.devnull, "rb") as wf:
         for r in ijson.items(RepairedJson(raw), "item", use_float=True):
             read += 1
             if r["id"] in seen:
                 skipped["duplicate id"] += 1
-            elif min_ai_share and ai_share(r) < min_ai_share:
+            elif min_ai_share and ai_share(r, set(subfields)) < min_ai_share:
                 skipped[f"AI share < {min_ai_share}"] += 1
             else:
-                out.write(to_unified(r))
+                out.write(to_unified(r, read_works(wf, index, short(r["id"])) if works else None))
             seen.add(r["id"])
     return out.close(input=path.name, selection=f"AI + CV topic share >= {min_ai_share}" if min_ai_share else "all",
-                     read=read, skipped=dict(skipped), runtime_seconds=round(time.time() - t0))
+                     read=read, skipped=dict(skipped), works_input=works.name if works else None,
+                     runtime_seconds=round(time.time() - t0))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="OpenAlex author export -> data/unified/<name>.jsonl (integrated schema)")
     ap.add_argument("input", type=Path, help="OpenAlex author export (JSON array)")
-    ap.add_argument("--min-ai-share", type=float, default=0.0,
-                    help="keep authors with at least this share of topics in AI or CV (abstract seed: 0.2; default: keep all)")
+    ap.add_argument("--min-ai-share", type=float, default=OPENALEX["min_ai_share"],
+                    help="keep authors with at least this share of topics in the AI subfields of config.yaml "
+                         "(abstract seed: 0.2; default: config.yaml)")
     ap.add_argument("--name", default="openalex", help="output name (default openalex)")
     args = ap.parse_args()
     print_profile(convert(args.input, args.min_ai_share, args.name))

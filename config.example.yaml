@@ -1,0 +1,106 @@
+# Parameters of the pipeline stages (Dagster UI: `docker compose up -d`; the single `uv run` commands too).
+# Template: copy to config.yaml (git-ignored) and edit there. Without config.yaml, `uv run` uses this file.
+#
+# Each section is the config of one stage. The Dagster launchpad opens with these values and can change
+# them for one run; every version stores the complete config it was made with. A stage whose code, config
+# and input versions equal an existing version reuses it instead of running again.
+# S3 credentials are not here but in .env (see .env.example).
+
+dblp:
+  # A DBLP person record counts as an AI researcher with at least this many AI papers, summed over all
+  # names of the record. AI papers = <inproceedings> at ai_venues + <article> in ai_journals.
+  min_ai_papers: 3
+
+  # The 12 AI conferences of CSRankings (its AI areas: AI, vision, ML, NLP, web + IR is left out).
+  # Key = DBLP key prefix: conf/<key>/ (https://dblp.org/db/conf/<key>/); value = name, for reading only.
+  ai_venues:
+    aaai: AAAI Conference on Artificial Intelligence
+    ijcai: International Joint Conference on Artificial Intelligence
+    cvpr: IEEE/CVF Conference on Computer Vision and Pattern Recognition
+    eccv: European Conference on Computer Vision
+    iccv: IEEE/CVF International Conference on Computer Vision
+    icml: International Conference on Machine Learning
+    iclr: International Conference on Learning Representations
+    kdd: ACM SIGKDD Conference on Knowledge Discovery and Data Mining
+    nips: Conference on Neural Information Processing Systems (NeurIPS)
+    acl: Annual Meeting of the Association for Computational Linguistics
+    emnlp: Conference on Empirical Methods in Natural Language Processing
+    naacl: North American Chapter of the ACL (NAACL)
+
+  # CSRankings counts no journals. These are the three highest-ranked journals in each Google Scholar
+  # Metrics subcategory that matches a CSRankings AI area (top-20 lists accessed 2026-10-18; conferences
+  # and workshops in those lists skipped). Grouped by subcategory; key = DBLP key prefix journals/<key>/.
+  ai_journals:
+    Artificial Intelligence:
+      eswa: Expert Systems with Applications
+      tnn: IEEE Transactions on Neural Networks and Learning Systems
+      tcyb: IEEE Transactions on Cybernetics
+    Computer Vision & Pattern Recognition:
+      pami: IEEE Transactions on Pattern Analysis and Machine Intelligence
+      tip: IEEE Transactions on Image Processing
+      mia: Medical Image Analysis
+    Computational Linguistics:
+      tacl: Transactions of the Association for Computational Linguistics
+      csl: Computer Speech & Language
+      coling: Computational Linguistics
+    Data Mining & Analysis:
+      tkde: IEEE Transactions on Knowledge and Data Engineering
+      jbd: Journal of Big Data
+      widm: WIREs Data Mining and Knowledge Discovery
+
+openalex:
+  # Keep authors with at least this share of their topic counts in ai_subfields (0 = keep all;
+  # the seed of the abstract uses 0.2 on all_authors_by_subfield.json).
+  min_ai_share: 0.0
+
+  # OpenAlex topic subfields (topics[].subfield.display_name) that count as AI for min_ai_share.
+  ai_subfields:
+    - Artificial Intelligence
+    - Computer Vision and Pattern Recognition
+
+openalex_works:
+  # Works of the seed authors from the OpenAlex API (refresh_openalex_works job; never part of a normal run).
+  # The query itself is works_request() in src/wdi/openalex_works.py.
+  # Seed: authors of the official openalex_export with at least this share of topics in seed_ai_subfields
+  # (0 = every author of the export; the seed of the abstract uses 0.2).
+  seed_min_ai_share: 0.0
+  seed_ai_subfields:
+    - Artificial Intelligence
+    - Computer Vision and Pattern Recognition
+
+  # Works per author: at most this many, in this order (OpenAlex sort, e.g. publication_year:desc or
+  # cited_by_count:desc).
+  max_works_per_author: 200
+  sort: publication_year:desc
+
+  # Authors with at most max_works_per_author works are fetched this many at a time (max 100); authors with
+  # more are fetched alone, so the API can stop at the limit. 1 = every author alone. For the high-profile
+  # export and a limit of 200: 26,217 requests at 100 vs 32,649 at 1.
+  authors_per_request: 100
+
+  # Only the first N seed authors (0 = all). For trying out a query quickly.
+  max_authors: 0
+
+  # Requests per second over all threads (OpenAlex allows 10) and parallel requests. Every request costs
+  # one credit of the daily budget of OPENALEX_API_KEY (set it in .env; a free key: 10,000 per day). When the
+  # budget is used up the job stops; start it again the next day and it continues with the saved parts.
+  requests_per_second: 8.0
+  parallel_requests: 4
+
+overlap:
+  # Words ignored when two current affiliations are compared to pick one of several name candidates.
+  affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
+                          department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
+
+  # Random correct and wrong name matches saved in overlap/<left>__<right>.json for manual inspection.
+  sample_size: 50
+  seed: 42
+
+dev_sample:
+  # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
+  # DBLP: this many random persons of prod/dblp_unified, with all their publications.
+  dblp_persons: 300
+  # OpenAlex: the authors with the ORCID iD of a sampled DBLP person (so the overlap stays measurable), plus
+  # this many random others.
+  openalex_random_authors: 300
+  seed: 42

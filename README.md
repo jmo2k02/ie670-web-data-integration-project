@@ -9,11 +9,79 @@ plus the overlap between the two data sets.
 |---|---|
 | `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex) and the overlap check |
 | `tests/` | pipeline tests (`uv run pytest`) |
-| `notebooks/` | walk-throughs: 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
+| `notebooks/` | `datasets_prod` / `datasets_dev`: every dataset of a lineage loaded; walk-throughs: 00 loading datasets, 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
 | `samples/dblp/` | 7.8 MB raw-XML sample of the dump (300 AI persons and their papers) |
 | `report/` | final report (LNCS LaTeX) |
 | `docs/` | course slides, submitted abstract (`abstract.pdf`, LaTeX in `abstract/`), evaluation of the candidate sources (`source-evaluation/`) |
 | `data/` | dumps, exports and pipeline outputs (git-ignored) |
+
+## Run the pipeline (Dagster UI)
+
+```bash
+cp .env.example .env                  # S3 bucket, shared Postgres, your name (ask the team for the values)
+cp config.example.yaml config.yaml    # the parameters; the defaults reproduce the results below
+docker compose up -d                  # the pipeline UI on http://127.0.0.1:3000
+```
+
+The UI has two code locations, **prod** and **dev**, each with its own lineage and jobs:
+
+- **prod/** works on the full data: the sources (`prod/dblp_dump`, `prod/openalex_export`, `prod/openalex_works`)
+  and the stages computed from them (`prod/dblp_unified`, `prod/openalex_unified`, `prod/overlap`).
+- **dev/** runs the same stages on small samples of the official prod data, in about a second: 300 random
+  DBLP AI persons with all their papers (cut out of the dump), the OpenAlex authors with the same ORCID
+  iDs plus 300 random others, and their works (`dev_sample` in `config.yaml`; `src/wdi/sample.py`). Try a
+  change in dev, then run it in prod. Dev samples the *official* prod versions, so it needs an official
+  `prod/dblp_unified` and `prod/openalex_export`.
+
+Jobs → `run_pipeline` of a location shows that lineage alone, with **Materialize all** for it. The global
+**Lineage** page shows both, with arrows from the prod datasets that dev samples. A stage whose code, config
+and input versions match an existing version (made by anyone) reuses it within seconds. Every run, by every
+teammate, is in the shared history.
+
+| Job (Jobs page) | Location | What it does |
+|---|---|---|
+| `run_pipeline` | prod, dev | all stages of the location (prod: full data; dev: samples of the official prod data) |
+| `refresh_dblp_dump` | prod | fetch the current dump from dblp.org as a new version |
+| `refresh_openalex_works` | prod | fetch the works of the seed authors of the official export from the OpenAlex API (needs `OPENALEX_API_KEY`; ~26,000 requests for the high-profile export = 3 days of a free key's budget; resumes where it stopped; `max_authors` for a quick try) |
+| `register_dataset` | prod | upload files made elsewhere (an OpenAlex export, a MapForce output) as a new version |
+| `promote_version` | prod, dev | make a version official; stages and notebooks read official versions |
+| `compare_versions` | prod, dev | report on two or more versions: config, input versions, metrics, changed records |
+| `pull_official` | prod, dev | download the official versions into `data/` (dev ones into `data/dev/`; also `uv run wdi-pull`) |
+
+Every job's Launchpad opens with a working example: the values of `config.yaml`, or for `promote_version`
+and `compare_versions` a dataset name instead of a version id (`version: overlap` = its newest version,
+`versions: [overlap]` = its two newest). Edit it and launch.
+
+Every version is kept in the bucket (`versions/<env>/<dataset>/<version>/`) with the config, input versions, git
+commit and metrics it was made with. Promotion needs committed and pushed code. Shift-click **Materialize**
+to change the config for one run. A stage is declared once and exists in both lineages. To add one:
+[docs/adding-a-stage.md](docs/adding-a-stage.md); the
+design and its reasons: [docs/pipeline-design.md](docs/pipeline-design.md).
+
+### Datasets in notebooks
+
+`wdi.datasets` loads any version of any dataset as a pandas DataFrame (downloaded once, then cached in
+`data/.versions/`); run Jupyter with `uv run jupyter lab`. `notebooks/datasets_prod.ipynb` and
+`notebooks/datasets_dev.ipynb` load every dataset of a lineage; `notebooks/00_datasets.ipynb` walks through the API.
+
+```python
+from wdi import datasets as ds
+
+ds.datasets("prod")                               # every dataset of a lineage: files, official, newest
+ds.official()                                     # the official version of every dataset
+ds.versions("dblp_unified")                       # all versions: who, when, commit, config, metrics
+df = ds.load("dblp_unified")                      # official prod version (JSON Lines -> DataFrame)
+df = ds.load("dblp_unified", env="dev")           # official dev version
+df = ds.load("dblp_unified", env="dev", latest=True)   # newest version, official or not
+df = ds.load("prod/dblp_unified@20261025-140312-5b2d9d49")   # one exact version
+df = ds.load("overlap", run="<Dagster run id>")   # what that run made or reused
+df = ds.load("dblp_unified", columns=["source_id", "name", "orcid"])   # fewer fields, less memory
+ds.path("dblp_dump", "dblp.xml.gz")               # local path of any file
+ds.compare(v1, v2)                                # the compare_versions report
+```
+
+Tests: `uv run pytest` and `npx playwright test` need the local test stack (made-up credentials, never the
+real bucket): `docker compose -p wdi-test -f compose.yaml -f compose.test.yaml --env-file .env.test up -d --build --wait`.
 
 ## Setup
 
@@ -83,5 +151,5 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 - **Estimated overlap** = confirmed + unverified name matches × precision.
 
 Result for DBLP (17 Oct 2026 dump, 95,143) vs. the high-profile OpenAlex export
-(`data/high_profile_ai_authors.json`, 32,649): 11,362 confirmed by ORCID, 15,541 name matches with a precision
+(`data/openalex/high_profile_ai_authors.json`, 32,649): 11,362 confirmed by ORCID, 15,541 name matches with a precision
 of 73 %, estimated overlap 12,181.
