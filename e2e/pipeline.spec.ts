@@ -74,3 +74,8 @@ test('the dev lineage runs the stages on samples of the official prod data', asy
   await expect(page.getByText(/^dev\/overlap@\d{8}-\d{6}-[0-9a-f]{8}$/).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'confirmed_by_orcid', exact: true })).toBeVisible();
 });
+
+test('the works refresh picks works by publication date', async ({ page }) => {
+  await page.goto('/locations/prod/jobs/refresh_openalex_works/playground');
+  await expect(page.getByText('publication_date:desc').first()).toBeVisible();
+});

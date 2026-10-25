@@ -10,7 +10,7 @@ CFG = {"max_works_per_author": 3, "sort": "publication_year:desc", "parallel_req
 
 def work(wid, year, *authors):
     return {"id": f"https://openalex.org/{wid}", "doi": f"https://doi.org/10.1000/{wid}", "title": f"T{wid}",
-            "publication_year": year, "primary_location": {"source": {"display_name": "NeurIPS"}},
+            "publication_year": year, "publication_date": f"{year}-03-01", "primary_location": {"source": {"display_name": "NeurIPS"}},
             "authorships": [{"author": {"id": f"https://openalex.org/{a}", "display_name": a}} for a in authors]}
 
 
@@ -39,8 +39,9 @@ def test_one_author_stops_at_the_limit():
     api = FakeAPI(n=5)
     works = ow.batch_works(api, ["A1"], CFG)["A1"]
     assert [w["id"] for w in works] == ["WA1x0", "WA1x1", "WA1x2"]  # limit 3 of 5, over two pages
-    assert works[0] == {"id": "WA1x0", "title": "TWA1x0", "doi": "10.1000/wa1x0", "year": 2000, "venue": "NeurIPS",
-                        "coauthors": [{"id": "A1", "name": "A1"}]}
+    assert works[0] == {"id": "WA1x0", "title": "TWA1x0", "doi": "10.1000/wa1x0", "year": 2000, "date": "2000-03-01",
+                        "venue": "NeurIPS", "coauthors": [{"id": "A1", "name": "A1"}]}
+    assert params["select"] == ow.SELECT and "publication_date" in ow.SELECT
     assert len(api.calls) == 2  # the third page is never requested
 
 
@@ -72,6 +73,16 @@ def test_fetch_chunk_keeps_author_order():
     assert [json.loads(line)["author_id"] for line in lines] == ["A3", "A1", "A2"]
 
 
+def test_fetch_chunk_writes_the_work_objects_to_the_detail_file():
+    import io
+    raw = io.StringIO()
+    list(ow.fetch_chunk(FakeAPI(n=2), {"A1": 2, "A2": 9}, CFG, raw))
+    works = [json.loads(line) for line in raw.getvalue().splitlines()]
+    assert sorted(w["id"] for w in works) == ["https://openalex.org/WA1x0", "https://openalex.org/WA1x1",
+                                              "https://openalex.org/WA2x0", "https://openalex.org/WA2x1"]
+    assert works[0]["primary_location"] == {"source": {"display_name": "NeurIPS"}}  # as the API returned it
+
+
 def test_refusals_explain_themselves_and_are_not_retried(monkeypatch):
     import io
     import urllib.error
@@ -96,3 +107,62 @@ def test_refusals_explain_themselves_and_are_not_retried(monkeypatch):
     monkeypatch.setattr(ow.urllib.request, "urlopen", refuse(429, '{"message": "Daily budget exceeded."}', 7200))
     with pytest.raises(ow.OpenAlexError, match="budget used up.*again in 2.0 h"):
         ow.Client(rate=1000, api_key="k").get(ow.API + "/works", {})
+
+
+def test_next_key_takes_over_when_the_budget_is_used_up(monkeypatch):
+    import io
+    import urllib.error
+
+    import pytest
+
+    calls = []
+
+    class Response(io.BytesIO):
+        def __enter__(self):
+            return self
+
+    def ok_or_refuse(req, timeout=None):
+        calls.append(req.full_url)
+        if "api_key=b" not in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 429, "refused", {"Retry-After": "7200"},
+                                         io.BytesIO(b'{"message": "Insufficient budget."}'))
+        r = Response(b'{"results": []}')
+        r.headers = {"X-RateLimit-Remaining": "9999"}
+        return r
+
+    monkeypatch.setattr(ow.urllib.request, "urlopen", ok_or_refuse)
+    client = ow.Client(rate=1000, api_key=["a", "b"])
+    assert client.get(ow.API + "/works", {}) == {"results": []}
+    assert [u.rsplit("api_key=", 1)[1] for u in calls] == ["a", "b"] and client.budget_left == 9999
+
+    calls.clear()
+    with pytest.raises(ow.OpenAlexError, match="budget used up"):
+        ow.Client(rate=1000, api_key=["a", "c"]).get(ow.API + "/works", {})
+    assert [u.rsplit("api_key=", 1)[1] for u in calls] == ["a", "c"]
+
+
+def test_keys_from_env_are_separated_by_commas(monkeypatch):
+    monkeypatch.setenv("OPENALEX_API_KEY", " a, b ,,c")
+    assert ow.client_from_env({"requests_per_second": 8.0}).keys == ["a", "b", "c"]
+
+
+def test_network_errors_are_retried(monkeypatch):
+    import io
+    import ssl
+
+    class Response(io.BytesIO):
+        headers = {}
+
+        def __enter__(self):
+            return self
+
+    errors = [ssl.SSLError("bad record mac"), ConnectionResetError()]
+
+    def flaky(req, timeout=None):
+        if errors:
+            raise errors.pop(0)
+        return Response(b'{"results": []}')
+
+    monkeypatch.setattr(ow.urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(ow.time, "sleep", lambda s: None)
+    assert ow.Client(rate=1000, api_key="k").get(ow.API + "/works", {}) == {"results": []} and not errors

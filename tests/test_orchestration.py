@@ -6,6 +6,7 @@ S3 (SeaweedFS) on 127.0.0.1:59000, Postgres on 127.0.0.1:55432.
 """
 
 import gzip
+import hashlib
 import json
 import subprocess
 import uuid
@@ -311,7 +312,12 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     assert v.metrics["authors"] == 2 and v.metrics["works"] == 6 and v.origin["parts_resumed"] == 1
     assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>|<author id>"
     lines = [json.loads(line) for line in open(store.fetch(v, "works.jsonl"))]
-    assert [line["author_id"] for line in lines] == ["A1", "A2"]
+    assert [line["author_id"] for line in lines] == ["A1", "A2"] and lines[0]["works"][0]["date"] == "2000-03-01"
+    with gzip.open(store.fetch(v, "works_detail.jsonl.gz"), "rt") as f:  # joined from both saved detail parts
+        raw = [json.loads(line) for line in f]
+    assert [w["id"] for w in raw] == [f"https://openalex.org/WA{a}x{i}" for a in (1, 2) for i in range(4)]
+    assert v.origin["sha256"]["works_detail.jsonl.gz"] == hashlib.sha256(
+        store.fetch(v, "works_detail.jsonl.gz").read_bytes()).hexdigest()
     assert store.delete_prefix("refresh-state/prod/openalex_works") == 0  # saved parts are removed when done
 
     # openalex_unified runs without works until a works version is official, then again with them
@@ -330,3 +336,15 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     run_job(pipeline["promote"], {"version": reg.versions("prod/openalex_export")[0].id})
     res = dg.materialize([pipeline["assets"]["prod/openalex_unified"]], raise_on_error=False)
     assert not res.success
+
+
+def test_store_joins_big_parts_in_the_bucket(stack, pipeline, tmp_path):
+    store = pipeline["store"]
+    parts = [gzip.compress(b"a\n") + bytes(6 * 2 ** 20), gzip.compress(b"b\n")]  # S3: all but the last >= 5 MiB
+    for i, data in enumerate(parts):
+        (tmp_path / f"p{i}").write_bytes(data)
+        store.upload(tmp_path / f"p{i}", f"concat-test/p{i}")
+    assert store.concat(["concat-test/p0", "concat-test/p1"], "concat-test/all") == sum(map(len, parts))
+    joined = store.download("concat-test/all", tmp_path / "all").read_bytes()
+    assert joined == b"".join(parts) and store.sha256("concat-test/all") == hashlib.sha256(joined).hexdigest()
+    store.delete_prefix("concat-test")

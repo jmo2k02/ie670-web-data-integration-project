@@ -49,14 +49,15 @@ def published(datasets: dict, asset: str) -> dict[str, str | None]:
 def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str, Path], origin: dict,
                        inputs: dict | None = None, note: str = "", log=None,
                        in_bucket: dict[str, str] | None = None, config: dict | None = None,
-                       metrics: dict | None = None) -> tuple[Version, bool]:
+                       metrics: dict | None = None, remote: dict[str, dict] | None = None) -> tuple[Version, bool]:
     """Record files as a version of a source; returns (version, reused). The same content made from the same
-    inputs and config is not stored twice."""
+    inputs and config is not stored twice. remote: files only in the bucket ({name: {"key", "sha256", "size"}})."""
     s = settings()
-    if missing := set(src.outputs) - set(paths):
+    remote = remote or {}
+    if missing := set(src.outputs) - set(paths) - set(remote):
         raise dg.Failure(f"'{src.name}' needs the files {', '.join(sorted(src.outputs))}; missing: "
                          f"{', '.join(sorted(missing))}")
-    checksums = {n: sha256_file(p) for n, p in paths.items()}
+    checksums = {**{n: sha256_file(p) for n, p in paths.items()}, **{n: f["sha256"] for n, f in remote.items()}}
     fp = fingerprint({"sha256": checksums}, config or {}, inputs or {})
     if old := reg.find_reusable(src.name, fp):
         if log:
@@ -68,8 +69,9 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
     v = Version(id=new_version_id(src.name), asset=src.name, kind=src.kind, created_by=s.user,
                 fingerprint=fp, reusable=True, git=git, inputs=inputs or {}, note=note, config=config or {},
                 origin={**origin, "sha256": checksums})
-    v.metrics = {**(metrics or {}), "size_mb": round(sum(p.stat().st_size for p in paths.values()) / 1e6, 1)}
-    upload_version(store, v, paths, in_bucket=in_bucket)
+    size = sum(p.stat().st_size for p in paths.values()) + sum(f["size"] for f in remote.values())
+    v.metrics = {**(metrics or {}), "size_mb": round(size / 1e6, 1)}
+    upload_version(store, v, paths, in_bucket=in_bucket, remote=remote)
     reg.add(v)
     return v, False
 
@@ -99,10 +101,10 @@ def refresh_job(src: Source):
         folder.mkdir(parents=True, exist_ok=True)
         try:
             origin = src.refresh(StageRun(store, inputs, folder, cfg, context.log, state, src.env))
-            metrics = origin.pop("metrics", {})
-            v, reused = add_source_version(store, reg, src, {n: folder / n for n in src.outputs},
+            metrics, remote = origin.pop("metrics", {}), origin.pop("remote_files", {})
+            v, reused = add_source_version(store, reg, src, {n: folder / n for n in src.outputs if n not in remote},
                                            {**origin, "refresh_code": code}, {a: iv.id for a, iv in inputs.items()},
-                                           log=context.log, config=cfg, metrics=metrics)
+                                           log=context.log, config=cfg, metrics=metrics, remote=remote)
             store.delete_prefix(state)
         finally:
             shutil.rmtree(folder, ignore_errors=True)

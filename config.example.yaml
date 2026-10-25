@@ -68,10 +68,10 @@ openalex_works:
     - Artificial Intelligence
     - Computer Vision and Pattern Recognition
 
-  # Works per author: at most this many, in this order (OpenAlex sort, e.g. publication_year:desc or
+  # Works per author: at most this many, in this order (OpenAlex sort, e.g. publication_date:desc or
   # cited_by_count:desc).
   max_works_per_author: 200
-  sort: publication_year:desc
+  sort: publication_date:desc
 
   # Authors with at most max_works_per_author works are fetched this many at a time (max 100); authors with
   # more are fetched alone, so the API can stop at the limit. 1 = every author alone. For the high-profile

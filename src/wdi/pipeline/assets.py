@@ -11,6 +11,7 @@ IDENTITY_RESOLUTION = "3_identity_resolution"
 FUSION = "4_data_fusion"
 REPORTS = "5_reports"
 
+import gzip
 import json
 import shutil
 import time
@@ -41,25 +42,30 @@ CHUNK = 500  # seed authors per saved part of the works refresh
 
 
 def fetch_openalex_works(run: StageRun) -> dict:
-    """Works of the seed authors from the OpenAlex API, in parts of CHUNK authors that are saved as they finish."""
+    """Works of the seed authors from the OpenAlex API, in parts of CHUNK authors that are saved as they finish.
+    The detail file (the API objects, ~0.3 MB per request gzipped) is too big for the disk: its parts are
+    deleted once saved and joined in the bucket at the end."""
     c = run.config
     authors = openalex_works.seed(run.input("openalex_export", "authors.json"), c["seed_min_ai_share"],
                                   c["seed_ai_subfields"], c["max_authors"])
     ids = list(authors)
     client = openalex_works.client_from_env(c)
-    parts, resumed, t0 = [], 0, time.time()
+    parts, raws, resumed, t0 = [], [], 0, time.time()
     for i in range(0, len(ids), CHUNK):
-        name = f"part-{i // CHUNK:05d}.jsonl"
-        part = run.saved(name)
+        name, raw_name = f"part-{i // CHUNK:05d}.jsonl", f"detail-{i // CHUNK:05d}.jsonl.gz"
+        part = run.saved(name)  # saved after its detail part, so that one exists
         if part:
             resumed += 1
         else:
-            part = run.out_dir / ".parts" / name
+            part, raw = run.out_dir / ".parts" / name, run.out_dir / ".parts" / raw_name
             part.parent.mkdir(parents=True, exist_ok=True)
-            with open(part, "w", encoding="utf-8") as f:
-                f.writelines(openalex_works.fetch_chunk(client, {a: authors[a] for a in ids[i:i + CHUNK]}, c))
+            with open(part, "w", encoding="utf-8") as f, gzip.open(raw, "wt", encoding="utf-8", compresslevel=5) as r:
+                f.writelines(openalex_works.fetch_chunk(client, {a: authors[a] for a in ids[i:i + CHUNK]}, c, r))
+            run.save(raw_name, raw)
+            raw.unlink()
             run.save(name, part)
         parts.append(part)
+        raws.append(raw_name)
         if run.log:
             done = min(i + CHUNK, len(ids))
             budget = f", {client.budget_left:,} left today" if getattr(client, "budget_left", None) is not None else ""
@@ -71,10 +77,14 @@ def fetch_openalex_works(run: StageRun) -> dict:
                 out.write(line)
                 authors += 1
                 works += len(json.loads(line)["works"])
+    if run.log:
+        run.log.info(f"Joining {len(raws)} detail parts in the bucket")
+    raw = run.join_saved(raws, "works_detail.jsonl.gz")
     url, params = openalex_works.works_request(["<author id>", "<author id>"], c)
     return {"api_query": {"url": url, "params": params}, "requests": client.requests, "parts_resumed": resumed,
             "fetched_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
-            "metrics": {"authors": authors, "works": works,
+            "remote_files": {"works_detail.jsonl.gz": raw},
+            "metrics": {"authors": authors, "works": works, "detail_gb": round(raw["size"] / 1e9, 2),
                         "works_per_author": round(works / authors, 1) if authors else 0}}
 
 
@@ -84,9 +94,12 @@ SOURCES = [
     Source("openalex_export", {"authors.json": "openalex/authors.json"},
            "An OpenAlex author export made by a team member (JSON array; the broken JSON of some exports is "
            "repaired while reading). Register a new export with the register_dataset job.", group=COLLECTION),
-    Source("openalex_works", {"works.jsonl": "openalex/works.jsonl"},
-           "Works of the seed authors (title, DOI, year, venue, co-authors) from the OpenAlex API, one line per "
-           "author. The query is works_request() in src/wdi/openalex_works.py.",
+    Source("openalex_works", {"works.jsonl": "openalex/works.jsonl",
+                              "works_detail.jsonl.gz": "openalex/works_detail.jsonl.gz"},
+           "Works of the seed authors (title, DOI, year, publication date, venue, co-authors) from the OpenAlex "
+           "API, one line per author; works_detail.jsonl.gz: every work as the API returned it (also type, "
+           "language, citations, topics, keywords, authorships with institutions), one per line. The query is "
+           "works_request() in src/wdi/openalex_works.py.",
            refresh=fetch_openalex_works, inputs=["openalex_export"], code=["openalex_works.py"],
            config="openalex_works", records=("works.jsonl", "author_id"), group=COLLECTION),
 ]
