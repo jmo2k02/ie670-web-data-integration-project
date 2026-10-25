@@ -167,8 +167,11 @@ def resolve(reg: Registry, asset: str, run_id: str, optional: bool = False) -> V
     if vid is None and optional:
         return None
     if vid is None:
+        env_name, short = asset.split("/", 1)
+        how = (f"promote one of its versions (promote_version in the {env_name} code location, version: {short})"
+               if reg.versions(asset, 1) else f"materialize it ({env_name} run_pipeline), then promote it")
         raise dg.Failure(f"No version of '{asset}' to read: it has no official version and this run did not make "
-                         f"one. Materialize it in the same run, or promote one of its versions.")
+                         f"one. To make one official, {how}.")
     return reg.get(vid)
 
 
