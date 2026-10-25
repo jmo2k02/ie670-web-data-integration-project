@@ -44,7 +44,7 @@ class Stage:
     config: str | None = None  # section of config.yaml; editable per run in the launchpad
     records: tuple[str, str] | None = None  # (JSON Lines file, key field) for record-level comparison
     description: str = ""
-    group: str = "pipeline"
+    group: str = "2_integrated_schema_and_data_translation"
 
 
 @dataclass
@@ -55,7 +55,7 @@ class Source:
     kind: str = "source"  # "source" (raw data) or "external" (made outside, e.g. by a MapForce mapping)
     refresh: Callable[[Path], dict] | None = None  # downloads the files into a folder, returns the origin
     records: tuple[str, str] | None = None
-    group: str = "sources"
+    group: str = "1_data_collection_and_profiling"
 
 
 @dataclass

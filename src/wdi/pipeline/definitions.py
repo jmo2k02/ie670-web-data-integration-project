@@ -2,13 +2,13 @@
 
 import dagster as dg
 
-from wdi.pipeline.assets import SOURCES, STAGES
+from wdi.pipeline.assets import REPORTS, SOURCES, STAGES
 from wdi.pipeline.jobs import compare_job, promote_job, pull_job, refresh_job, register_job
 from wdi.pipeline.stages import source_spec, stage_asset
 
 DATASETS = {d.name: d for d in [*SOURCES, *STAGES]}
 
-reports = dg.AssetSpec("comparison_reports", group_name="reports", kinds={"markdown"},
+reports = dg.AssetSpec("comparison_reports", group_name=REPORTS, kinds={"markdown"},
                        description="Reports of the compare_versions job, one materialization per report.")
 
 defs = dg.Definitions(

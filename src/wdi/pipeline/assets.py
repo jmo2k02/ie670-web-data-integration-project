@@ -1,4 +1,14 @@
-"""The datasets of this project. To add one, see docs/adding-a-stage.md."""
+"""The datasets of this project. To add one, see docs/adding-a-stage.md.
+
+Every dataset belongs to one step of the integration process; the lineage in the UI draws each step as a box.
+"""
+
+# the steps, in pipeline order (Dagster group names allow only letters, digits and _)
+COLLECTION = "1_data_collection_and_profiling"
+TRANSLATION = "2_integrated_schema_and_data_translation"
+IDENTITY_RESOLUTION = "3_identity_resolution"
+FUSION = "4_data_fusion"
+REPORTS = "5_reports"
 
 import shutil
 import time
@@ -26,10 +36,10 @@ def download_dblp(folder: Path) -> dict:
 
 SOURCES = [
     Source("dblp_dump", {"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd"},
-           "The full DBLP XML dump (CC0), https://dblp.org/xml/.", refresh=download_dblp),
+           "The full DBLP XML dump (CC0), https://dblp.org/xml/.", refresh=download_dblp, group=COLLECTION),
     Source("openalex_export", {"authors.json": "openalex/authors.json"},
            "An OpenAlex author export made by a team member (JSON array; the broken JSON of some exports is "
-           "repaired while reading). Register a new export with the register_dataset job."),
+           "repaired while reading). Register a new export with the register_dataset job.", group=COLLECTION),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -72,18 +82,20 @@ def overlap_stage(run: StageRun) -> dict:
 
 
 STAGES = [
-    Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"],
+    Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
           outputs={"dblp.jsonl": "unified/dblp.jsonl", "dblp_profile.json": "unified/dblp_profile.json",
                    "schema.json": "unified/schema.json"},
           code=["dblp.py", "schema.py"], config="dblp", records=("dblp.jsonl", "source_id"),
           description="AI researchers of DBLP in the integrated schema: persons with at least min_ai_papers "
                       "papers at the AI venues and journals, with all their works."),
-    Stage("openalex_unified", openalex_unified, inputs=["openalex_export"],
+    Stage("openalex_unified", openalex_unified, inputs=["openalex_export"], group=TRANSLATION,
           outputs={"openalex.jsonl": "unified/openalex.jsonl", "openalex_profile.json": "unified/openalex_profile.json"},
           code=["openalex.py", "schema.py"], config="openalex", records=("openalex.jsonl", "source_id"),
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics."),
     Stage("overlap", overlap_stage, inputs=["dblp_unified", "openalex_unified"],
           outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py"], config="overlap",
-          description="Overlap of DBLP and OpenAlex: confirmed by ORCID iD, and by name matching checked "
-                      "against the iDs (precision, estimated overlap)."),
+          group=REPORTS,
+          description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
+                      "confirmed by ORCID iD, and by name matching checked against the iDs (precision, "
+                      "estimated overlap)."),
 ]
