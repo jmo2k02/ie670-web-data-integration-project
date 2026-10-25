@@ -65,6 +65,7 @@ def stack(tmp_path_factory, request):
     (root / "in/dblp.dtd").write_text("")
     (root / "in/authors.json").write_text(json.dumps([oa("A1", "Ada Lovelace", orcid="https://orcid.org/0000-0002-1825-0097"),
                                                        oa("A2", "Bob Byron")]))
+    (root / "in/other.json").write_text(json.dumps([oa("A9", "Other Person")]))
     yield {"root": root, "repo": repo, "tag": tag}
     mp.undo()
     settings.settings.cache_clear()
@@ -233,7 +234,24 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     v = reg.versions("openalex_works")[0]
     assert v.inputs == {"openalex_export": seed} and v.config["max_works_per_author"] == 3
     assert v.metrics["authors"] == 2 and v.metrics["works"] == 6 and v.origin["parts_resumed"] == 1
-    assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>"
+    assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>|<author id>"
     lines = [json.loads(line) for line in open(store.fetch(v, "works.jsonl"))]
     assert [line["author_id"] for line in lines] == ["A1", "A2"]
     assert store.delete_prefix("refresh-state/openalex_works") == 0  # saved parts are removed when done
+
+    # openalex_unified runs without works until a works version is official, then again with them
+    before = materialize(pipeline, ["openalex_unified"])["openalex_unified"]
+    assert reg.get(before["version"]).inputs == {"openalex_export": seed}
+    run_job(pipeline["promote"], {"version": v.id})
+    after = materialize(pipeline, ["openalex_unified"])["openalex_unified"]
+    assert after["status"] == "computed" and reg.get(after["version"]).inputs["openalex_works"] == v.id
+    recs = {r["source_id"]: r for r in map(json.loads, open(store.fetch(reg.get(after["version"]), "openalex.jsonl")))}
+    assert [w["title"] for w in recs["A1"]["works"]] == ["TWA1x0", "TWA1x1", "TWA1x2"]
+    assert set(recs["A1"]["works"][0]) == {"title", "doi", "year", "venue"}  # the schema's work attributes
+
+    # works fetched for another export version are refused
+    run_job(pipeline["register"], {"dataset": "openalex_export", "origin": "another export",
+                                   "files": {"authors.json": str(stack["root"] / "in/other.json")}})
+    run_job(pipeline["promote"], {"version": reg.versions("openalex_export")[0].id})
+    res = dg.materialize([pipeline["assets"]["openalex_unified"]], raise_on_error=False)
+    assert not res.success

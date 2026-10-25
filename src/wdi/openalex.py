@@ -26,6 +26,8 @@ Mapping
 """
 
 import argparse
+import json
+import os
 import re
 import time
 from collections import Counter
@@ -80,7 +82,25 @@ def flip(name: str) -> str:
     return f"{first.strip()} {last.strip()}" if comma else name
 
 
-def to_unified(r: dict) -> dict:
+def works_index(path: Path) -> dict[str, int]:
+    """{author id: byte offset of its line} of a works file (wdi.openalex_works), to read one author's works."""
+    index, offset = {}, 0
+    with open(path, "rb") as f:
+        for line in f:
+            index[json.loads(line)["author_id"]] = offset
+            offset += len(line)
+    return index
+
+
+def read_works(f, index: dict[str, int], author_id: str) -> list[dict] | None:
+    """The author's works in the integrated schema ({title, doi, year, venue}); None if not fetched."""
+    if author_id not in index:
+        return None
+    f.seek(index[author_id])
+    return [{k: w[k] for k in ("title", "doi", "year", "venue")} for w in json.loads(f.readline())["works"]]
+
+
+def to_unified(r: dict, works: list[dict] | None = None) -> dict:
     name = " ".join((r.get("display_name") or "").split())
     inst = (r.get("last_known_institutions") or [None])[0] or {}
     years = [y["year"] for y in r.get("counts_by_year") or [] if y.get("works_count")]
@@ -97,16 +117,18 @@ def to_unified(r: dict) -> dict:
         last_publication_year=max(years, default=None),
         citation_count=r.get("cited_by_count"),
         h_index=(r.get("summary_stats") or {}).get("h_index"),
-        works=None,
+        works=works,
     )
 
 
 def convert(path: Path, min_ai_share: float = 0.0, name: str = "openalex", out_dir: Path | None = None,
-            subfields=AI_SUBFIELDS) -> dict:
+            subfields=AI_SUBFIELDS, works: Path | None = None) -> dict:
+    """works: the works of the authors (wdi.openalex_works); without it, `works` stays null."""
     t0 = time.time()
     out = Writer(name, **({"out_dir": out_dir} if out_dir else {}))
     seen, read, skipped = set(), 0, Counter()
-    with open(path, "rb") as raw:
+    index = works_index(works) if works else {}
+    with open(path, "rb") as raw, open(works or os.devnull, "rb") as wf:
         for r in ijson.items(RepairedJson(raw), "item", use_float=True):
             read += 1
             if r["id"] in seen:
@@ -114,10 +136,11 @@ def convert(path: Path, min_ai_share: float = 0.0, name: str = "openalex", out_d
             elif min_ai_share and ai_share(r, set(subfields)) < min_ai_share:
                 skipped[f"AI share < {min_ai_share}"] += 1
             else:
-                out.write(to_unified(r))
+                out.write(to_unified(r, read_works(wf, index, short(r["id"])) if works else None))
             seen.add(r["id"])
     return out.close(input=path.name, selection=f"AI + CV topic share >= {min_ai_share}" if min_ai_share else "all",
-                     read=read, skipped=dict(skipped), runtime_seconds=round(time.time() - t0))
+                     read=read, skipped=dict(skipped), works_input=works.name if works else None,
+                     runtime_seconds=round(time.time() - t0))
 
 
 def main() -> None:

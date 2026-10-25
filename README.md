@@ -32,7 +32,7 @@ Every run, by every teammate, is in the shared history.
 |---|---|
 | `run_pipeline` | all stages (same as Materialize all) |
 | `refresh_dblp_dump` | fetch the current dump from dblp.org as a new version |
-| `refresh_openalex_works` | fetch the works of the seed authors of the official export from the OpenAlex API (hours for all authors; resumes where it stopped; `max_authors` for a quick try) |
+| `refresh_openalex_works` | fetch the works of the seed authors of the official export from the OpenAlex API (needs `OPENALEX_API_KEY`; ~26,000 requests for the high-profile export = 3 days of a free key's budget; resumes where it stopped; `max_authors` for a quick try) |
 | `register_dataset` | upload files made elsewhere (an OpenAlex export, a MapForce output) as a new version |
 | `promote_version` | make a version official; stages and notebooks read official versions |
 | `compare_versions` | report on two or more versions: config, input versions, metrics, changed records |

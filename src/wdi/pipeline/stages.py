@@ -47,6 +47,9 @@ class Stage:
     records: tuple[str, str] | None = None  # (JSON Lines file, key field) for record-level comparison
     description: str = ""
     group: str = "2_integrated_schema_and_data_translation"
+    # inputs that may be missing: without an official version the stage runs without them (not in run.inputs);
+    # once one becomes official, the fingerprint changes and the stage runs again with it
+    optional: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -116,9 +119,11 @@ def fingerprint(code: dict, config: dict, inputs: dict) -> str:
                                      sort_keys=True).encode()).hexdigest()
 
 
-def resolve(reg: Registry, asset: str, run_id: str) -> Version:
+def resolve(reg: Registry, asset: str, run_id: str, optional: bool = False) -> Version | None:
     """The version of an input that a stage reads: made or reused in this run, else the official one."""
     vid = reg.run_output(run_id, asset) or reg.official(asset)
+    if vid is None and optional:
+        return None
     if vid is None:
         raise dg.Failure(f"No version of '{asset}' to read: it has no official version and this run did not make "
                          f"one. Materialize it in the same run, or promote one of its versions.")
@@ -167,10 +172,13 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     s = settings()
     force = cfg.pop("force", False)
     run_id = context.run.run_id
-    inputs = {a: resolve(reg, a, run_id) for a in stage.inputs}
+    resolved = {a: resolve(reg, a, run_id, a in stage.optional) for a in stage.inputs}
+    inputs = {a: v for a, v in resolved.items() if v is not None}
+    for a in resolved.keys() - inputs.keys():
+        context.log.info(f"Optional input '{a}' has no official version: running without it.")
     git, diff = provenance(s.repo)
     code = {f: sha256_file(CODE / f) for f in stage.code}
-    fp = fingerprint(code, cfg, {a: v.id for a, v in inputs.items()})
+    fp = fingerprint(code, cfg, {a: v.id if v else None for a, v in resolved.items()})
 
     if not git["dirty"] and not force and (old := reg.find_reusable(stage.name, fp)):
         context.log.info(f"Reusing {old.id}: same code, config and inputs (made by {old.created_by}).")

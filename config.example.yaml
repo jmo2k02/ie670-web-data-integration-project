@@ -73,11 +73,17 @@ openalex_works:
   max_works_per_author: 200
   sort: publication_year:desc
 
+  # Authors with at most max_works_per_author works are fetched this many at a time (max 100); authors with
+  # more are fetched alone, so the API can stop at the limit. 1 = every author alone. For the high-profile
+  # export and a limit of 200: 26,217 requests at 100 vs 32,649 at 1.
+  authors_per_request: 100
+
   # Only the first N seed authors (0 = all). For trying out a query quickly.
   max_authors: 0
 
-  # Politeness: requests per second over all threads (OpenAlex allows 10) and parallel requests.
-  # Set OPENALEX_MAILTO (and OPENALEX_API_KEY if you have one) in .env.
+  # Requests per second over all threads (OpenAlex allows 10) and parallel requests. Every request costs
+  # one credit of the daily budget of OPENALEX_API_KEY (set it in .env; a free key: 10,000 per day). When the
+  # budget is used up the job stops; start it again the next day and it continues with the saved parts.
   requests_per_second: 8.0
   parallel_requests: 4
 
