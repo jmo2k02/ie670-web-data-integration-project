@@ -1,0 +1,30 @@
+% Test document for the report sections (Springer LNCS class, required template).
+%   cd report && pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{url}
+% [Author, year] citations as required by the project slides; \cite behaves like \citep
+\usepackage[square,comma]{natbib}
+\let\cite\citep
+
+\begin{document}
+\title{AI Researchers: Project Report}
+\author{Justus Mrosk}
+\institute{University of Mannheim}
+\maketitle
+
+\section{Data Collection and Profiling}
+% Table 1 (datasets) and Table 2 (attribute overview) go here, shared by all three sources.
+\begin{table}\caption{Attribute overview (placeholder)}\label{tab:attributes}\end{table}
+
+\input{sections/dblp}
+
+\section{Integrated Schema and Data Translation}
+\section{Identity Resolution}\label{sec:overlap}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,19 @@
+# Large data files (keep out of git)
+all_authors_by_subfield.json
+openalex_ai_authors*.json
+dblp_ai_persons.json
+
+# pipeline inputs and outputs (DBLP dump, unified records, overlap results)
+data/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# local credentials
+.env
+
+# local credentials
+.env
