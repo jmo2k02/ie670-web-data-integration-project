@@ -174,6 +174,12 @@ def test_lifecycle(stack, pipeline):
     assert "`min_ai_papers` | 3 | 1" in text and "`records` | 1 | 2 (+1)" in text
     assert "only in " + m3["prod/dblp_unified"]["version"] + " | 1" in text and "Bob Byron" in text
 
+    # a dataset name compares its two newest versions
+    res = run_job(p["compare"], {"versions": ["dblp_unified"]})
+    md = next(e for e in res.all_events if e.event_type_value == "ASSET_MATERIALIZATION")
+    assert md.event_specific_data.materialization.metadata["versions"].value == \
+        ", ".join(v.id for v in reg.versions("prod/dblp_unified", 2))
+
 
 def test_uncommitted_code_is_never_reused_or_promoted(stack, pipeline):
     p, repo = pipeline, stack["repo"]
@@ -199,7 +205,7 @@ def test_promotion_needs_a_pushed_commit(stack, pipeline):
     res = run_job(p["promote"], {"version": v}, ok=False)
     assert "not on origin" in failure(res)
     sh("git", "push", "-q", "origin", "main", cwd=repo)
-    run_job(p["promote"], {"version": v})
+    run_job(p["promote"], {"version": "openalex_unified"})  # a dataset name: its newest version
     assert p["reg"].official("prod/openalex_unified") == v
 
 

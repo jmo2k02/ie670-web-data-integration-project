@@ -16,6 +16,7 @@ from pathlib import Path
 import dagster as dg
 from pydantic import Field
 
+from wdi.config import CONFIG
 from wdi.pipeline.compare import compare
 from wdi.pipeline.provenance import file_provenance, on_origin, provenance
 from wdi.pipeline.registry import Registry, Version
@@ -23,6 +24,22 @@ from wdi.pipeline.settings import settings
 from wdi.pipeline.stages import (CODE, Source, StageRun, asset_key, config_class, env, fingerprint, full_name,
                                  metadata, new_version_id, sha256_file, upload_version)
 from wdi.pipeline.store import Store
+
+
+def example(op: str, config: dict) -> dict:
+    """Run config that prefills the launchpad with a working example."""
+    return {"ops": {op: {"config": config}}}
+
+
+def newest(reg: Registry, ref: str, env_name: str, n: int = 1) -> list[str]:
+    """Version ids for a reference: a version id stays itself; a dataset name ('overlap') means its n newest
+    versions in this environment."""
+    if "@" in ref:
+        return [ref]
+    ids = [v.id for v in reg.versions(full_name(ref, env_name), n)]
+    if not ids:
+        raise dg.Failure(f"{full_name(ref, env_name)} has no versions.")
+    return ids
 
 
 def published(datasets: dict, asset: str) -> dict[str, str | None]:
@@ -93,7 +110,8 @@ def refresh_job(src: Source):
         context.log_event(dg.AssetMaterialization(asset_key(src.name), metadata=metadata(store, v, reused)))
 
     @dg.job(name=f"refresh_{src.short}", description=f"Fetch a new version of {src.name}. It becomes official "
-                                                     f"only when promoted.")
+                                                     f"only when promoted.",
+            config=example(f"refresh_{src.short}_op", CONFIG.get(src.config, {}) if src.config else {}))
     def job():
         refresh()
 
@@ -155,7 +173,11 @@ def register_job(sources: dict[str, Source]):
         context.log.info(f"{'Existing' if reused else 'New'} version {v.id}. Promote it to make it official.")
         context.log_event(dg.AssetMaterialization(asset_key(src.name), metadata=metadata(store, v, reused)))
 
-    @dg.job(description="Upload files made outside the pipeline as a new version of a source or external dataset.")
+    @dg.job(description="Upload files made outside the pipeline as a new version of a source or external dataset.",
+            config=example("register_dataset_op", {
+                "dataset": "openalex_export",
+                "files": {"authors.json": "data/openalex/<your export>.json"},
+                "origin": "<what it is and who made it, e.g. OpenAlex API, works_count >= 50, by Leart>"}))
     def register_dataset():
         register_dataset_op()
 
@@ -166,7 +188,8 @@ def register_job(sources: dict[str, Source]):
 
 
 class PromoteConfig(dg.Config):
-    version: str = Field(description="Version id, e.g. prod/dblp_unified@20261025-140312-5b2d9d49")
+    version: str = Field(description="A version id (prod/overlap@20261025-154517-b95a21c0), or a dataset name "
+                                     "(overlap): its newest version")
     with_inputs: bool = Field(True, description="Also promote its input versions that are not official yet")
 
 
@@ -196,7 +219,8 @@ def promote_job(datasets: dict, env_name: str = "prod"):
     def promote_version_op(context: dg.OpExecutionContext, config: PromoteConfig) -> None:
         store, reg = env()
         s = settings()
-        v = version_in(reg, config.version, env_name)
+        v = version_in(reg, newest(reg, config.version, env_name)[0], env_name)
+        context.log.info(f"Promoting {v.id} (made {v.created_at:%Y-%m-%d %H:%M} by {v.created_by})")
         chain, problems, todo = [], [], [v]
         while todo:  # the version and, if needed, its inputs (upstream first in the end)
             cur = todo.pop()
@@ -224,7 +248,8 @@ def promote_job(datasets: dict, env_name: str = "prod"):
                 "replaced": dg.MetadataValue.text(prev or "none")}))
 
     @dg.job(description="Make a version official (and its inputs): stages read it, data/ and the bucket's "
-                        "published paths get it.")
+                        "published paths get it.",
+            config=example("promote_version_op", {"version": "overlap", "with_inputs": True}))
     def promote_version():
         promote_version_op()
 
@@ -235,20 +260,21 @@ def promote_job(datasets: dict, env_name: str = "prod"):
 
 
 class CompareConfig(dg.Config):
-    versions: list[str] = Field(description="Two or more version ids of the same dataset; all are compared "
-                                            "with the first")
+    versions: list[str] = Field(description="Two or more version ids of the same dataset, all compared with the "
+                                            "first; or one dataset name (overlap): its two newest versions")
 
 
 def compare_job(datasets: dict, env_name: str = "prod"):
     @dg.op
     def compare_versions_op(context: dg.OpExecutionContext, config: CompareConfig) -> None:
         store, reg = env()
-        versions = [reg.get(i) for i in config.versions]
+        ids = [i for ref in config.versions for i in newest(reg, ref, env_name, 2 if len(config.versions) == 1 else 1)]
+        versions = [reg.get(i) for i in ids]
         for v in versions:
             if v:
                 version_in(reg, v.id, env_name)
         if len(versions) < 2 or None in versions:
-            unknown = [i for i, v in zip(config.versions, versions) if v is None]
+            unknown = [i for i, v in zip(ids, versions) if v is None]
             raise dg.Failure(f"Give two or more existing versions{'; unknown: ' + ', '.join(unknown) if unknown else ''}.")
         if len({v.asset for v in versions}) > 1:
             raise dg.Failure("All versions must belong to the same dataset.")
@@ -257,11 +283,12 @@ def compare_job(datasets: dict, env_name: str = "prod"):
         store.put_text(key, text, "text/markdown; charset=utf-8")
         context.log_event(dg.AssetMaterialization(asset_key(f"{env_name}/comparison_reports"), metadata={
             "dataset": dg.MetadataValue.text(versions[0].asset),
-            "versions": dg.MetadataValue.text(", ".join(config.versions)),
+            "versions": dg.MetadataValue.text(", ".join(ids)),
             "report": dg.MetadataValue.md(text),
             "location": dg.MetadataValue.text(store.url(key))}))
 
-    @dg.job(description="Compare versions of a dataset: config, input versions, metrics, records.")
+    @dg.job(description="Compare versions of a dataset: config, input versions, metrics, records.",
+            config=example("compare_versions_op", {"versions": ["overlap"]}))
     def compare_versions():
         compare_versions_op()
 
@@ -308,7 +335,8 @@ def pull_job(datasets: dict, env_name: str = "prod"):
         n = pull(mine, [full_name(d, env_name) for d in config.datasets], context.log.info)
         context.log.info(f"{len(n)} files updated in data/")
 
-    @dg.job(description=f"Download the official {env_name} versions into {where} (the notebooks read them there).")
+    @dg.job(description=f"Download the official {env_name} versions into {where} (the notebooks read them there).",
+            config=example("pull_official_op", {"datasets": []}))
     def pull_official():
         pull_official_op()
 

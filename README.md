@@ -48,6 +48,10 @@ teammate, is in the shared history.
 | `compare_versions` | prod, dev | report on two or more versions: config, input versions, metrics, changed records |
 | `pull_official` | prod, dev | download the official versions into `data/` (dev ones into `data/dev/`; also `uv run wdi-pull`) |
 
+Every job's Launchpad opens with a working example: the values of `config.yaml`, or for `promote_version`
+and `compare_versions` a dataset name instead of a version id (`version: overlap` = its newest version,
+`versions: [overlap]` = its two newest). Edit it and launch.
+
 Every version is kept in the bucket (`versions/<env>/<dataset>/<version>/`) with the config, input versions, git
 commit and metrics it was made with. Promotion needs committed and pushed code. Shift-click **Materialize**
 to change the config for one run. A stage is declared once and exists in both lineages. To add one:

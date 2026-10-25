@@ -12,7 +12,8 @@ import dagster as dg
 
 from wdi.pipeline.assets import DATASETS, REPORTS
 from wdi.pipeline.jobs import compare_job, promote_job, pull_job, refresh_job, register_job
-from wdi.pipeline.stages import Source, Stage, asset_key, source_spec, stage_asset
+from wdi.config import CONFIG
+from wdi.pipeline.stages import Source, Stage, asset_key, op_name, source_spec, stage_asset
 
 SOURCES = [d for d in DATASETS.values() if isinstance(d, Source)]
 STAGES = [d for d in DATASETS.values() if isinstance(d, Stage)]
@@ -29,6 +30,8 @@ def definitions(env: str) -> dg.Definitions:
         jobs=[
             dg.define_asset_job("run_pipeline",
                                 selection=dg.AssetSelection.assets(*(asset_key(s.name) for s in stages)),
+                                config={"ops": {op_name(s.name): {"config": {**CONFIG.get(s.config, {}), "force": False}}
+                                                for s in stages if s.config}},
                                 description=f"Run all {env} stages, on {what}. Unchanged stages reuse their "
                                             f"existing version."),
             *(refresh_job(s) for s in sources if s.refresh),
