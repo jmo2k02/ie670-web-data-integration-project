@@ -70,8 +70,12 @@ Data that is not computed by a Python stage enters through jobs instead:
 
 - **A file made elsewhere** (an OpenAlex export): declare a `Source` in `SOURCES`, then run the
   `register_dataset` job with its files and a description of where they come from.
-- **A source the pipeline can fetch itself** (the DBLP dump): give the `Source` a `refresh` function that
-  downloads into a folder and returns where it came from. This adds a `refresh_<name>` job.
+- **A source the pipeline can fetch itself** (the DBLP dump, the OpenAlex works): give the `Source` a
+  `refresh` function. It gets a `StageRun` like a stage: `run.input(...)` for the official versions of its
+  `inputs`, `run.config` for its `config.yaml` section, `run.output(...)` for its files, and returns where the
+  data came from. This adds a `refresh_<name>` job; it never runs as part of "Materialize all". Long fetches
+  save finished parts with `run.save(name, path)` and pick them up with `run.saved(name)` after a restart
+  (see `fetch_openalex_works` in `assets.py`).
 - **A MapForce mapping** (schema matching of OpenAlex and ORCID): commit the `.mfd` file under `mappings/`,
   declare a `Source(..., kind="external")`, run the mapping in MapForce, then `register_dataset` with
   `mapping: mappings/<file>.mfd` and `inputs: {<asset>: <version you mapped>}`. Promotion then requires the

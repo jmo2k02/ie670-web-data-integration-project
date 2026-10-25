@@ -12,7 +12,7 @@ async function materializeAll(page: Page) {
 
 test('the catalog lists sources and stages; only the stages can be materialized', async ({ page }) => {
   await page.goto('/assets');
-  for (const name of ['dblp_dump', 'openalex_export', ...STAGES]) {
+  for (const name of ['dblp_dump', 'openalex_export', 'openalex_works', ...STAGES]) {
     await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
   }
   await expect(page.getByText(/New versions come only from the `refresh_dblp_dump` job/)).toBeVisible();
