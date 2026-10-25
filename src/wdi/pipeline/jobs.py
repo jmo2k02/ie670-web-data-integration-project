@@ -18,7 +18,8 @@ from wdi.pipeline.compare import report
 from wdi.pipeline.provenance import file_provenance, on_origin, provenance
 from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.settings import settings
-from wdi.pipeline.stages import Source, env, fingerprint, metadata, new_version_id, sha256_file, upload_version
+from wdi.pipeline.stages import (CODE, Source, StageRun, config_class, env, fingerprint, metadata, new_version_id,
+                                 sha256_file, upload_version)
 from wdi.pipeline.store import Store
 
 
@@ -28,14 +29,16 @@ def published(datasets: dict, asset: str) -> dict[str, str | None]:
 
 def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str, Path], origin: dict,
                        inputs: dict | None = None, note: str = "", log=None,
-                       in_bucket: dict[str, str] | None = None) -> tuple[Version, bool]:
-    """Record files as a version of a source; returns (version, reused). Identical content is not stored twice."""
+                       in_bucket: dict[str, str] | None = None, config: dict | None = None,
+                       metrics: dict | None = None) -> tuple[Version, bool]:
+    """Record files as a version of a source; returns (version, reused). The same content made from the same
+    inputs and config is not stored twice."""
     s = settings()
     if missing := set(src.outputs) - set(paths):
         raise dg.Failure(f"'{src.name}' needs the files {', '.join(sorted(src.outputs))}; missing: "
                          f"{', '.join(sorted(missing))}")
     checksums = {n: sha256_file(p) for n, p in paths.items()}
-    fp = fingerprint({"sha256": checksums}, {}, inputs or {})
+    fp = fingerprint({"sha256": checksums}, config or {}, inputs or {})
     if old := reg.find_reusable(src.name, fp):
         if log:
             log.info(f"Identical to {old.id}; no new version.")
@@ -44,9 +47,9 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
     if src.kind == "external":
         git = origin.get("mapping") or git
     v = Version(id=new_version_id(src.name), asset=src.name, kind=src.kind, created_by=s.user,
-                fingerprint=fp, reusable=True, git=git, inputs=inputs or {}, note=note,
+                fingerprint=fp, reusable=True, git=git, inputs=inputs or {}, note=note, config=config or {},
                 origin={**origin, "sha256": checksums})
-    v.metrics = {"size_mb": round(sum(p.stat().st_size for p in paths.values()) / 1e6, 1)}
+    v.metrics = {**(metrics or {}), "size_mb": round(sum(p.stat().st_size for p in paths.values()) / 1e6, 1)}
     upload_version(store, v, paths, in_bucket=in_bucket)
     reg.add(v)
     return v, False
@@ -56,17 +59,35 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
 
 
 def refresh_job(src: Source):
+    """Job that fetches a new version of a source. It reads the official versions of the source's inputs, and
+    saves its progress (StageRun.save) under a key of inputs, config and code, so a restart continues."""
+    Cfg = config_class(src, force=False)
+
     @dg.op(name=f"refresh_{src.name}_op")
-    def refresh(context: dg.OpExecutionContext):
+    def refresh(context: dg.OpExecutionContext, config: Cfg):
         store, reg = env()
-        folder = settings().data / "work" / context.run_id / src.name
+        cfg = config.model_dump()
+        inputs = {}
+        for asset in src.inputs:
+            vid = reg.official(asset)
+            if vid is None:
+                raise dg.Failure(f"'{src.name}' reads the official version of '{asset}', and it has none yet.")
+            inputs[asset] = reg.get(vid)
+        code = {f: sha256_file(CODE / f) for f in src.code}
+        key = fingerprint(code, cfg, {a: v.id for a, v in inputs.items()})[:16]
+        state = f"refresh-state/{src.name}/{key}"
+        folder = settings().data / "work" / context.run.run_id / src.name
         folder.mkdir(parents=True, exist_ok=True)
         try:
-            origin = src.refresh(folder)
-            v, reused = add_source_version(store, reg, src, {n: folder / n for n in src.outputs}, origin,
-                                           log=context.log)
+            origin = src.refresh(StageRun(store, inputs, folder, cfg, context.log, state))
+            metrics = origin.pop("metrics", {})
+            v, reused = add_source_version(store, reg, src, {n: folder / n for n in src.outputs},
+                                           {**origin, "refresh_code": code}, {a: iv.id for a, iv in inputs.items()},
+                                           log=context.log, config=cfg, metrics=metrics)
+            store.delete_prefix(state)
         finally:
             shutil.rmtree(folder, ignore_errors=True)
+        context.log.info(f"{'Existing' if reused else 'New'} version {v.id}. Promote it to make it official.")
         context.log_event(dg.AssetMaterialization(src.name, metadata=metadata(store, v, reused)))
 
     @dg.job(name=f"refresh_{src.name}", description=f"Fetch a new version of {src.name}. It becomes official "

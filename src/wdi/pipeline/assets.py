@@ -10,22 +10,22 @@ IDENTITY_RESOLUTION = "3_identity_resolution"
 FUSION = "4_data_fusion"
 REPORTS = "5_reports"
 
+import json
 import shutil
 import time
 import urllib.request
-from pathlib import Path
 
-from wdi import dblp, openalex, overlap
+from wdi import dblp, openalex, openalex_works, overlap
 from wdi.pipeline.stages import Source, Stage, StageRun
 
 # --- sources ---------------------------------------------------------------------------------------
 
 
-def download_dblp(folder: Path) -> dict:
+def download_dblp(run: StageRun) -> dict:
     """Download dblp.xml.gz and dblp.dtd from dblp.org; returns the origin."""
     origin = {}
     for url in (dblp.DTD_URL, dblp.DUMP_URL):
-        target = folder / url.rsplit("/", 1)[-1]
+        target = run.output(url.rsplit("/", 1)[-1])
         with urllib.request.urlopen(urllib.request.Request(url, headers=dblp.UA), timeout=120) as r, \
                 open(target, "wb") as f:
             shutil.copyfileobj(r, f, 1 << 20)
@@ -34,12 +34,56 @@ def download_dblp(folder: Path) -> dict:
             "files": origin}
 
 
+CHUNK = 500  # seed authors per saved part of the works refresh
+
+
+def fetch_openalex_works(run: StageRun) -> dict:
+    """Works of the seed authors from the OpenAlex API, in parts of CHUNK authors that are saved as they finish."""
+    c = run.config
+    ids = openalex_works.seed(run.input("openalex_export", "authors.json"), c["seed_min_ai_share"],
+                              c["seed_ai_subfields"], c["max_authors"])
+    client = openalex_works.client_from_env(c)
+    parts, resumed, t0 = [], 0, time.time()
+    for i in range(0, len(ids), CHUNK):
+        name = f"part-{i // CHUNK:05d}.jsonl"
+        part = run.saved(name)
+        if part:
+            resumed += 1
+        else:
+            part = run.out_dir / ".parts" / name
+            part.parent.mkdir(parents=True, exist_ok=True)
+            with open(part, "w", encoding="utf-8") as f:
+                f.writelines(openalex_works.fetch_chunk(client, ids[i:i + CHUNK], c))
+            run.save(name, part)
+        parts.append(part)
+        if run.log:
+            done = min(i + CHUNK, len(ids))
+            run.log.info(f"{done:,}/{len(ids):,} authors ({client.requests:,} requests, {time.time() - t0:.0f}s)")
+    authors = works = 0
+    with open(run.output("works.jsonl"), "w", encoding="utf-8") as out:
+        for part in parts:
+            for line in open(part, encoding="utf-8"):
+                out.write(line)
+                authors += 1
+                works += len(json.loads(line)["works"])
+    url, params = openalex_works.works_request("<author id>", c)
+    return {"api_query": {"url": url, "params": params}, "requests": client.requests, "parts_resumed": resumed,
+            "fetched_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "metrics": {"authors": authors, "works": works,
+                        "works_per_author": round(works / authors, 1) if authors else 0}}
+
+
 SOURCES = [
     Source("dblp_dump", {"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd"},
            "The full DBLP XML dump (CC0), https://dblp.org/xml/.", refresh=download_dblp, group=COLLECTION),
     Source("openalex_export", {"authors.json": "openalex/authors.json"},
            "An OpenAlex author export made by a team member (JSON array; the broken JSON of some exports is "
            "repaired while reading). Register a new export with the register_dataset job.", group=COLLECTION),
+    Source("openalex_works", {"works.jsonl": "openalex/works.jsonl"},
+           "Works of the seed authors (title, DOI, year, venue, co-authors) from the OpenAlex API, one line per "
+           "author. The query is works_request() in src/wdi/openalex_works.py.",
+           refresh=fetch_openalex_works, inputs=["openalex_export"], code=["openalex_works.py"],
+           config="openalex_works", records=("works.jsonl", "author_id"), group=COLLECTION),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------

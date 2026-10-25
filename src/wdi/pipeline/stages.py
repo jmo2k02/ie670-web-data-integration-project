@@ -7,8 +7,10 @@ A Stage computes datasets in Python. When Dagster materializes it, run_stage
      uncommitted changes or the run sets force,
   4. otherwise runs the stage function, uploads its files as a new version and records it.
 
-A Source is a dataset that enters from outside: fetched by a refresh job, or uploaded with the
-register job (a team export, or the output of a MapForce mapping: kind "external").
+A Source is a dataset that enters from outside: fetched by its refresh job (from a website or an API,
+possibly for the records of an input dataset, like the works of the seed authors), or uploaded with the
+register job (a team export, or the output of a MapForce mapping: kind "external"). Sources never run as
+part of "Materialize all": fetching happens only when someone starts the refresh job.
 """
 
 import copy
@@ -53,20 +55,23 @@ class Source:
     outputs: dict[str, str | None]
     description: str = ""
     kind: str = "source"  # "source" (raw data) or "external" (made outside, e.g. by a MapForce mapping)
-    refresh: Callable[[Path], dict] | None = None  # downloads the files into a folder, returns the origin
+    refresh: Callable[["StageRun"], dict] | None = None  # writes the files into run.out_dir, returns the origin
+    inputs: list[str] = field(default_factory=list)  # datasets the refresh reads (their official versions)
+    code: list[str] = field(default_factory=list)  # files in src/wdi/ of the refresh (part of its fingerprint)
+    config: str | None = None  # section of config.yaml for the refresh job
     records: tuple[str, str] | None = None
     group: str = "1_data_collection_and_profiling"
 
 
 @dataclass
 class StageRun:
-    """What a stage function gets: its inputs, where to write, its config."""
+    """What a stage or refresh function gets: its inputs, where to write, its config."""
     store: Store
     inputs: dict[str, Version]
     out_dir: Path
     config: dict
     log: object = None
-    _paths: dict = field(default_factory=dict)
+    state_prefix: str | None = None  # refresh jobs: where progress is saved, see save()
 
     def input(self, asset: str, name: str) -> Path:
         """Local path of a file of an input dataset (downloaded on first use, then cached)."""
@@ -74,6 +79,18 @@ class StageRun:
 
     def output(self, name: str) -> Path:
         return self.out_dir / name
+
+    def save(self, name: str, path: Path) -> None:
+        """Save a finished part of a long refresh in the bucket. A restart with the same inputs, config and
+        code finds it with saved() and continues from there, also when a teammate restarts it."""
+        self.store.upload(path, f"{self.state_prefix}/{name}")
+
+    def saved(self, name: str) -> Path | None:
+        """Local copy of a part saved by an earlier, interrupted run; None if there is none."""
+        key = f"{self.state_prefix}/{name}"
+        if not self.store.head(key):
+            return None
+        return self.store.download(key, self.out_dir / ".saved" / name)
 
 
 @cache
@@ -197,11 +214,12 @@ def py_type(value):
     return str
 
 
-def config_class(stage: Stage, config: dict = CONFIG):
-    """A Dagster Config with the stage's config.yaml section as defaults, plus force."""
+def config_class(stage: "Stage | Source", config: dict = CONFIG, force: bool = True):
+    """A Dagster Config with the stage's config.yaml section as defaults (plus force for stages)."""
     section = config.get(stage.config, {}) if stage.config else {}
     fields = {k: (py_type(v), Field(default_factory=lambda v=v: copy.deepcopy(v))) for k, v in section.items()}
-    fields["force"] = (bool, Field(False, description="Recompute even if an identical version exists"))
+    if force:
+        fields["force"] = (bool, Field(False, description="Recompute even if an identical version exists"))
     return create_model(f"{stage.name}_config", __base__=dg.Config, **fields)
 
 
@@ -218,5 +236,5 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
 
 def source_spec(src: Source) -> dg.AssetSpec:
     how = "refresh_" + src.name if src.refresh else "register_dataset"
-    return dg.AssetSpec(src.name, group_name=src.group, kinds={"s3"},
+    return dg.AssetSpec(src.name, group_name=src.group, kinds={"s3"}, deps=[dg.AssetKey(a) for a in src.inputs],
                         description=f"{src.description}\n\nNew versions come only from the `{how}` job.")

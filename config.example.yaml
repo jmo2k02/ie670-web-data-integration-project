@@ -58,6 +58,29 @@ openalex:
     - Artificial Intelligence
     - Computer Vision and Pattern Recognition
 
+openalex_works:
+  # Works of the seed authors from the OpenAlex API (refresh_openalex_works job; never part of a normal run).
+  # The query itself is works_request() in src/wdi/openalex_works.py.
+  # Seed: authors of the official openalex_export with at least this share of topics in seed_ai_subfields
+  # (0 = every author of the export; the seed of the abstract uses 0.2).
+  seed_min_ai_share: 0.0
+  seed_ai_subfields:
+    - Artificial Intelligence
+    - Computer Vision and Pattern Recognition
+
+  # Works per author: at most this many, in this order (OpenAlex sort, e.g. publication_year:desc or
+  # cited_by_count:desc).
+  max_works_per_author: 200
+  sort: publication_year:desc
+
+  # Only the first N seed authors (0 = all). For trying out a query quickly.
+  max_authors: 0
+
+  # Politeness: requests per second over all threads (OpenAlex allows 10) and parallel requests.
+  # Set OPENALEX_MAILTO (and OPENALEX_API_KEY if you have one) in .env.
+  requests_per_second: 8.0
+  parallel_requests: 4
+
 overlap:
   # Words ignored when two current affiliations are compared to pick one of several name candidates.
   affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,

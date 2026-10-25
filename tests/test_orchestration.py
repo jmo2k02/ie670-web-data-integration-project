@@ -100,7 +100,13 @@ def run_job(job, config, ok=True):
 
 
 def failure(res) -> str:
-    return next(e.event_specific_data.error.message for e in res.all_events if e.is_step_failure)
+    """The message of the failed step, with the errors it wraps."""
+    err = next(e.event_specific_data.error for e in res.all_events if e.is_step_failure)
+    text = []
+    while err:
+        text.append(err.message)
+        err = err.cause
+    return "\n".join(text)
 
 
 def test_lifecycle(stack, pipeline):
@@ -198,3 +204,36 @@ def test_pull_writes_official_versions_to_data(stack, pipeline):
     assert (data / "unified/dblp.jsonl").exists() and (data / "overlap/dblp__openalex.json").exists()
     assert data / "unified/dblp.jsonl" in files
     assert pull(pipeline["datasets"], log=lambda *_: None) == []  # up to date: nothing downloaded again
+
+
+def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatch):
+    from test_openalex_works import FakeAPI
+
+    from wdi import openalex_works
+    from wdi.pipeline import assets, jobs
+    from wdi.pipeline.assets import SOURCES
+    reg, store = pipeline["reg"], pipeline["store"]
+    src = next(s for s in SOURCES if s.name == "openalex_works")
+    job = jobs.refresh_job(src)
+    monkeypatch.setattr(assets, "CHUNK", 1)  # one saved part per author
+    seed = reg.official("openalex_export")
+    cfg = {"max_works_per_author": 3, "requests_per_second": 1000.0}
+
+    # the API fails at the second author: the first part is saved, no version is made
+    api = FakeAPI(fail_on="A2")
+    monkeypatch.setattr(openalex_works, "client_from_env", lambda c: api)
+    res = run_job(job, cfg, ok=False)
+    assert "API down at A2" in failure(res) and reg.versions("openalex_works") == []
+
+    # the restart continues: A1 comes from the saved part, only A2 is fetched
+    api = FakeAPI()
+    monkeypatch.setattr(openalex_works, "client_from_env", lambda c: api)
+    run_job(job, cfg)
+    assert {c["filter"] for c in api.calls} == {"author.id:A2"}
+    v = reg.versions("openalex_works")[0]
+    assert v.inputs == {"openalex_export": seed} and v.config["max_works_per_author"] == 3
+    assert v.metrics["authors"] == 2 and v.metrics["works"] == 6 and v.origin["parts_resumed"] == 1
+    assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>"
+    lines = [json.loads(line) for line in open(store.fetch(v, "works.jsonl"))]
+    assert [line["author_id"] for line in lines] == ["A1", "A2"]
+    assert store.delete_prefix("refresh-state/openalex_works") == 0  # saved parts are removed when done

@@ -5,6 +5,7 @@
   versions/<asset>/<version>/code.diff      uncommitted changes of the code that made it, if any
   <published path>                          copy of the official version, e.g. unified/dblp.jsonl
   reports/<report>.md                       comparison reports
+  refresh-state/<dataset>/<key>/            saved progress of an unfinished refresh (removed when it finishes)
 
 Version files are cached in data/.versions/<asset>/<version>/ (immutable, so a cached file is valid).
 """
@@ -59,6 +60,17 @@ class Store:
         """Server-side copy (no download); absolute_src: src_key is a full key, not below the prefix."""
         src = src_key if absolute_src else self._key(src_key)
         self.client.copy({"Bucket": self.bucket, "Key": src}, self.bucket, self._key(dst_key))
+
+    def delete_prefix(self, prefix: str) -> int:
+        """Delete every object below prefix/ (below the project prefix); returns how many."""
+        n = 0
+        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket,
+                                                                          Prefix=self._key(prefix.rstrip("/") + "/")):
+            keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+            if keys:
+                self.client.delete_objects(Bucket=self.bucket, Delete={"Objects": keys})
+                n += len(keys)
+        return n
 
     def put_text(self, key: str, text: str, content_type: str = "text/plain; charset=utf-8") -> None:
         self.client.put_object(Bucket=self.bucket, Key=self._key(key), Body=text.encode(), ContentType=content_type)
