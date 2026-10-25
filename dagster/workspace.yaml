@@ -1,0 +1,4 @@
+# The two code locations of the UI (src/wdi/pipeline/definitions.py): each has its own lineage and jobs.
+load_from:
+  - python_module: {module_name: wdi.pipeline.prod, location_name: prod}
+  - python_module: {module_name: wdi.pipeline.dev, location_name: dev}

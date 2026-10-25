@@ -3,7 +3,8 @@
 A stage turns input datasets into a new dataset. You write one Python function and declare it in
 `src/wdi/pipeline/assets.py`; the pipeline does the rest: it resolves which input versions to read,
 skips the stage when an identical version already exists, uploads the result as a new version, records
-who made it with which code and config, and shows it all in the UI. Background: [pipeline-design.md](pipeline-design.md).
+who made it with which code and config, and shows it all in the UI. Every stage exists in two lineages:
+`prod/<name>` on the full data and `dev/<name>` on small samples of it. Background: [pipeline-design.md](pipeline-design.md).
 
 ## 1. The function
 
@@ -22,6 +23,10 @@ def matches(run: StageRun) -> dict:
             n += 1
     return {"pairs": n, "precision": ..., "recall": ..., "f1": ...}   # metrics: numbers, plotted over runs
 ```
+
+Name inputs by their short name (`dblp_unified`): in `prod/matches` that means `prod/dblp_unified`, in
+`dev/matches` `dev/dblp_unified`. `run.version("dblp_unified")` gives the input's version record (id, config,
+inputs), `None` for an optional input without a version.
 
 Keep the logic itself in its own module (`src/wdi/matching.py`), like `dblp.py` and `overlap.py`, so it can be
 used and tested without the pipeline. The stage function only connects it to inputs, config and outputs.
@@ -54,12 +59,15 @@ Every value becomes a field in the Dagster launchpad, prefilled with this defaul
 
 ## 4. Try it
 
-1. In the UI (http://127.0.0.1:3000), click **Reload definitions**: the new stage appears in the lineage.
-2. **Materialize** it. Its inputs are read from their official versions (or from this run, if you selected
-   them too).
+1. In the UI (http://127.0.0.1:3000), click **Reload definitions**: the new stage appears in both code
+   locations, as `dev/matches` and `prod/matches`.
+2. **Materialize** `dev/matches` first: it runs on the samples within seconds. Its inputs are read from their
+   official versions (or from this run, if you selected them too).
 3. Change a value in the launchpad (shift-click Materialize) and run again: a second version. Compare both
-   with the `compare_versions` job.
-4. Commit, push, and promote the version you want as official with the `promote_version` job.
+   with the `compare_versions` job, or in a notebook with `ds.compare(...)` (`from wdi import datasets as ds`).
+4. When dev looks right, materialize `prod/matches` on the full data.
+5. Commit, push, and promote the version you want as official with the `promote_version` job of the prod
+   location (`prod/matches@…`).
 
 While your code has uncommitted changes, every run computes a fresh version that is never reused or
 promoted. That is fine for experimenting.
@@ -67,6 +75,10 @@ promoted. That is fine for experimenting.
 ## Sources and MapForce outputs
 
 Data that is not computed by a Python stage enters through jobs instead:
+
+Sources exist in prod only; the dev lineage gets its sources from `SAMPLES` in `assets.py`, stages that cut
+a sample out of the official prod data (`src/wdi/sample.py`). A new source needs a sampling stage there too
+(or the dev stages that read it run without it, if the input is optional).
 
 - **A file made elsewhere** (an OpenAlex export): declare a `Source` in `SOURCES`, then run the
   `register_dataset` job with its files and a description of where they come from.

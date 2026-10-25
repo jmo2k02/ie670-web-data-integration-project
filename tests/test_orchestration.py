@@ -75,22 +75,24 @@ def stack(tmp_path_factory, request):
 @pytest.fixture(scope="module")
 def pipeline(stack):
     from wdi.pipeline import definitions, jobs
-    from wdi.pipeline.assets import SOURCES, STAGES
     from wdi.pipeline.stages import env, stage_asset
     ds = definitions.DATASETS
     return {
-        "assets": {s.name: stage_asset(s) for s in STAGES},
-        "register": jobs.register_job({s.name: s for s in SOURCES}),
-        "promote": jobs.promote_job(ds), "compare": jobs.compare_job(ds), "datasets": ds,
+        "assets": {s.name: stage_asset(s) for s in definitions.STAGES},
+        "register": jobs.register_job({s.name: s for s in definitions.SOURCES}),
+        "promote": jobs.promote_job(ds, "prod"), "promote_dev": jobs.promote_job(ds, "dev"),
+        "compare": jobs.compare_job(ds, "prod"), "datasets": ds,
         "store": env()[0], "reg": env()[1],
     }
 
 
 def materialize(p, names, config=None):
+    from wdi.pipeline.stages import op_name
     res = dg.materialize([p["assets"][n] for n in names],
-                         run_config={"ops": {n: {"config": c} for n, c in (config or {}).items()}})
+                         run_config={"ops": {op_name(n): {"config": c} for n, c in (config or {}).items()}})
     assert res.success
-    return {n: {k: v.value for k, v in res.asset_materializations_for_node(n)[0].metadata.items()} for n in names}
+    return {n: {k: v.value for k, v in res.asset_materializations_for_node(op_name(n))[0].metadata.items()}
+            for n in names}
 
 
 def run_job(job, config, ok=True):
@@ -115,72 +117,74 @@ def test_lifecycle(stack, pipeline):
     reg, store = p["reg"], p["store"]
 
     # stages cannot run before their sources have an official version
-    res = dg.materialize([p["assets"]["dblp_unified"]], raise_on_error=False)
+    res = dg.materialize([p["assets"]["prod/dblp_unified"]], raise_on_error=False)
     assert not res.success
 
     # register the sources and promote them (sources need no committed code)
-    run_job(p["register"], {"dataset": "dblp_dump", "origin": "test dump",
+    run_job(p["register"], {"dataset": "dblp_dump", "origin": "test dump",  # short name: the prod source
                             "files": {"dblp.xml.gz": str(root / "in/dblp.xml.gz"), "dblp.dtd": str(root / "in/dblp.dtd")}})
-    run_job(p["register"], {"dataset": "openalex_export", "origin": "test export",
+    run_job(p["register"], {"dataset": "prod/openalex_export", "origin": "test export",
                             "files": {"authors.json": str(root / "in/authors.json")}})
-    run_job(p["register"], {"dataset": "openalex_export", "origin": "same file again",
+    run_job(p["register"], {"dataset": "prod/openalex_export", "origin": "same file again",
                             "files": {"authors.json": str(root / "in/authors.json")}})
-    assert len(reg.versions("openalex_export")) == 1  # identical content is not stored twice
-    for src in ("dblp_dump", "openalex_export"):
+    assert len(reg.versions("prod/openalex_export")) == 1  # identical content is not stored twice
+    for src in ("prod/dblp_dump", "prod/openalex_export"):
         run_job(p["promote"], {"version": reg.versions(src)[0].id})
 
     # first run computes everything
-    all3 = ["dblp_unified", "openalex_unified", "overlap"]
+    all3 = ["prod/dblp_unified", "prod/openalex_unified", "prod/overlap"]
     m1 = materialize(p, all3)
     assert all(m1[n]["status"] == "computed" for n in all3)
-    assert m1["overlap"]["confirmed_by_orcid"] == 1 and m1["dblp_unified"]["records"] == 1
+    assert m1["prod/overlap"]["confirmed_by_orcid"] == 1 and m1["prod/dblp_unified"]["records"] == 1
     v1 = {n: m1[n]["version"] for n in all3}
-    assert reg.get(v1["overlap"]).inputs == {"dblp_unified": v1["dblp_unified"], "openalex_unified": v1["openalex_unified"]}
-    assert reg.get(v1["dblp_unified"]).git["commit"] and not reg.get(v1["dblp_unified"]).git["dirty"]
+    assert reg.get(v1["prod/overlap"]).inputs == {"prod/dblp_unified": v1["prod/dblp_unified"],
+                                                  "prod/openalex_unified": v1["prod/openalex_unified"]}
+    assert reg.get(v1["prod/dblp_unified"]).git["commit"] and not reg.get(v1["prod/dblp_unified"]).git["dirty"]
 
     # an unchanged second run reuses all three versions
     m2 = materialize(p, all3)
     assert all(m2[n]["status"].startswith("reused") and m2[n]["version"] == v1[n] for n in all3)
 
     # a config change reruns its stage and, through the new input version, the overlap
-    m3 = materialize(p, all3, {"dblp_unified": {"min_ai_papers": 1}})
-    assert m3["dblp_unified"]["status"] == "computed" and m3["dblp_unified"]["records"] == 2
-    assert m3["openalex_unified"]["status"].startswith("reused")
-    assert m3["overlap"]["status"] == "computed"
-    assert reg.get(m3["dblp_unified"]["version"]).config["min_ai_papers"] == 1
+    m3 = materialize(p, all3, {"prod/dblp_unified": {"min_ai_papers": 1}})
+    assert m3["prod/dblp_unified"]["status"] == "computed" and m3["prod/dblp_unified"]["records"] == 2
+    assert m3["prod/openalex_unified"]["status"].startswith("reused")
+    assert m3["prod/overlap"]["status"] == "computed"
+    assert reg.get(m3["prod/dblp_unified"]["version"]).config["min_ai_papers"] == 1
 
     # force recomputes anyway
-    m4 = materialize(p, ["openalex_unified"], {"openalex_unified": {"force": True}})
-    assert m4["openalex_unified"]["status"] == "computed" and m4["openalex_unified"]["version"] != v1["openalex_unified"]
+    m4 = materialize(p, ["prod/openalex_unified"], {"prod/openalex_unified": {"force": True}})
+    assert m4["prod/openalex_unified"]["status"] == "computed"
+    assert m4["prod/openalex_unified"]["version"] != v1["prod/openalex_unified"]
 
     # promote the first overlap with its inputs: all three official, published copies in the bucket
-    run_job(p["promote"], {"version": v1["overlap"]})
+    run_job(p["promote"], {"version": v1["prod/overlap"]})
     assert {a: r["version_id"] for a, r in reg.all_official().items() if a in all3} == v1
     assert store.head("unified/dblp.jsonl") and store.head("overlap/dblp__openalex.json")
-    assert reg.promotions("overlap")[0]["promoted_by"] == "tester"
+    assert reg.promotions("prod/overlap")[0]["promoted_by"] == "tester"
 
     # a stage alone reads the official versions of its inputs
-    m5 = materialize(p, ["overlap"])
-    assert m5["overlap"]["version"] == v1["overlap"]
+    m5 = materialize(p, ["prod/overlap"])
+    assert m5["prod/overlap"]["version"] == v1["prod/overlap"]
 
     # compare: config difference, metric deltas, records only in one version
-    res = run_job(p["compare"], {"versions": [v1["dblp_unified"], m3["dblp_unified"]["version"]]})
+    res = run_job(p["compare"], {"versions": [v1["prod/dblp_unified"], m3["prod/dblp_unified"]["version"]]})
     md = next(e for e in res.all_events if e.event_type_value == "ASSET_MATERIALIZATION")
     text = md.event_specific_data.materialization.metadata["report"].value
     assert "`min_ai_papers` | 3 | 1" in text and "`records` | 1 | 2 (+1)" in text
-    assert "only in " + m3["dblp_unified"]["version"] + " | 1" in text and "Bob Byron" in text
+    assert "only in " + m3["prod/dblp_unified"]["version"] + " | 1" in text and "Bob Byron" in text
 
 
 def test_uncommitted_code_is_never_reused_or_promoted(stack, pipeline):
     p, repo = pipeline, stack["repo"]
     (repo / "src/code.py").write_text("x = 2\n")
     try:
-        a = materialize(p, ["openalex_unified"])["openalex_unified"]
-        b = materialize(p, ["openalex_unified"])["openalex_unified"]
+        a = materialize(p, ["prod/openalex_unified"])["prod/openalex_unified"]
+        b = materialize(p, ["prod/openalex_unified"])["prod/openalex_unified"]
         assert a["status"] == b["status"] == "computed" and a["version"] != b["version"]
         v = p["reg"].get(a["version"])
         assert v.git["dirty"] and not v.reusable and "x = 2" in p["store"].get_text(
-            f"versions/openalex_unified/{v.dir}/code.diff")
+            f"versions/prod/openalex_unified/{v.dir}/code.diff")
         res = run_job(p["promote"], {"version": v.id}, ok=False)
         assert "uncommitted code" in failure(res)
     finally:
@@ -190,12 +194,13 @@ def test_uncommitted_code_is_never_reused_or_promoted(stack, pipeline):
 def test_promotion_needs_a_pushed_commit(stack, pipeline):
     p, repo = pipeline, stack["repo"]
     sh("git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "local", cwd=repo)
-    v = materialize(p, ["openalex_unified"], {"openalex_unified": {"force": True}})["openalex_unified"]["version"]
+    v = materialize(p, ["prod/openalex_unified"],
+                    {"prod/openalex_unified": {"force": True}})["prod/openalex_unified"]["version"]
     res = run_job(p["promote"], {"version": v}, ok=False)
     assert "not on origin" in failure(res)
     sh("git", "push", "-q", "origin", "main", cwd=repo)
     run_job(p["promote"], {"version": v})
-    assert p["reg"].official("openalex_unified") == v
+    assert p["reg"].official("prod/openalex_unified") == v
 
 
 def test_pull_writes_official_versions_to_data(stack, pipeline):
@@ -207,51 +212,107 @@ def test_pull_writes_official_versions_to_data(stack, pipeline):
     assert pull(pipeline["datasets"], log=lambda *_: None) == []  # up to date: nothing downloaded again
 
 
+def test_dev_lineage_runs_on_samples_of_the_official_prod_data(stack, pipeline):
+    p, reg, store = pipeline, pipeline["reg"], pipeline["store"]
+    dev = [n for n in p["assets"] if n.startswith("dev/")]
+    m = materialize(p, dev)
+
+    # the DBLP sample is cut from the official prod versions; OpenAlex follows it by ORCID iD
+    dump = reg.get(m["dev/dblp_dump"]["version"])
+    assert dump.inputs == {"prod/dblp_unified": reg.official("prod/dblp_unified"),
+                           "prod/dblp_dump": reg.official("prod/dblp_dump")}
+    assert m["dev/dblp_dump"]["persons"] == 1 and m["dev/dblp_dump"]["persons_with_orcid"] == 1
+    assert m["dev/openalex_export"]["matched_by_orcid"] == 1 and m["dev/openalex_export"]["random_authors"] == 1
+    assert m["dev/openalex_works"]["status"].startswith("skipped")  # prod/openalex_works has no version yet
+
+    # the stages run on the samples, in their own lineage
+    assert m["dev/overlap"]["confirmed_by_orcid"] == 1
+    assert reg.get(m["dev/overlap"]["version"]).inputs == {"dev/dblp_unified": m["dev/dblp_unified"]["version"],
+                                                           "dev/openalex_unified": m["dev/openalex_unified"]["version"]}
+    assert reg.get(m["dev/openalex_unified"]["version"]).inputs == {"dev/openalex_export": m["dev/openalex_export"]["version"]}
+    assert all(materialize(p, dev)[n]["status"].startswith(("reused", "skipped")) for n in dev)
+
+    # dev versions are promoted in the dev code location
+    assert "is a dev version; use this job in the dev code location" in failure(
+        run_job(p["promote"], {"version": m["dev/overlap"]["version"]}, ok=False))
+    # promoting a dev version publishes it below dev/ and leaves prod alone
+    prod = {a: r["version_id"] for a, r in reg.all_official().items()}
+    run_job(p["promote_dev"], {"version": m["dev/overlap"]["version"]})
+    assert reg.official("dev/dblp_dump") == dump.id and store.head("dev/overlap/dblp__openalex.json")
+    assert {a: r["version_id"] for a, r in reg.all_official().items() if a.startswith("prod/")} == prod
+
+
+def test_notebooks_load_any_version(stack, pipeline):
+    from wdi import datasets as ds
+    reg = pipeline["reg"]
+
+    df = ds.load("dblp_unified")
+    assert df.attrs["version"] == reg.official("prod/dblp_unified") and list(df["name"]) == ["Ada Lovelace"]
+    assert df["paper_count"].dtype == "Int64" and len(df["works"][0]) == 4
+    assert ds.load("dblp_unified", env="dev").attrs["version"] == reg.official("dev/dblp_unified")
+    assert list(ds.load("dblp_unified", columns=["source_id", "orcid"]).columns) == ["source_id", "orcid"]
+    assert ds.load("dblp_unified", nrows=0).empty
+
+    versions = ds.versions("dblp_unified")
+    assert len(versions) == 2 and versions["official"].sum() == 1 and set(versions["created_by"]) == {"tester"}
+    other = versions.index[~versions["official"]][0]
+    assert len(ds.load(other)) == 2 and versions.loc[other, "records"] == 2  # the min_ai_papers 1 version
+    assert ds.load("dblp_unified", run=reg.get(other).run_id).attrs["version"] == other
+
+    assert ds.load("overlap")["confirmed_by_orcid"] == 1  # a JSON file
+    assert ds.path("dblp_dump", "dblp.dtd").exists()
+    with pytest.raises(ValueError, match="several files"):
+        ds.load("dblp_dump")
+    with pytest.raises(LookupError, match="no official version"):
+        ds.load("openalex_works")
+    assert list(ds.official("dev").index) == sorted(n for n in reg.all_official() if n.startswith("dev/"))
+    assert "Comparison of `prod/dblp_unified`" in ds.compare(*versions.index).data
+
+
 def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatch):
     from test_openalex_works import FakeAPI
 
     from wdi import openalex_works
     from wdi.pipeline import assets, jobs
-    from wdi.pipeline.assets import SOURCES
     reg, store = pipeline["reg"], pipeline["store"]
-    src = next(s for s in SOURCES if s.name == "openalex_works")
+    src = pipeline["datasets"]["prod/openalex_works"]
     job = jobs.refresh_job(src)
     monkeypatch.setattr(assets, "CHUNK", 1)  # one saved part per author
-    seed = reg.official("openalex_export")
+    seed = reg.official("prod/openalex_export")
     cfg = {"max_works_per_author": 3, "requests_per_second": 1000.0}
 
     # the API fails at the second author: the first part is saved, no version is made
     api = FakeAPI(fail_on="A2")
     monkeypatch.setattr(openalex_works, "client_from_env", lambda c: api)
     res = run_job(job, cfg, ok=False)
-    assert "API down at A2" in failure(res) and reg.versions("openalex_works") == []
+    assert "API down at A2" in failure(res) and reg.versions("prod/openalex_works") == []
 
     # the restart continues: A1 comes from the saved part, only A2 is fetched
     api = FakeAPI()
     monkeypatch.setattr(openalex_works, "client_from_env", lambda c: api)
     run_job(job, cfg)
     assert {c["filter"] for c in api.calls} == {"author.id:A2"}
-    v = reg.versions("openalex_works")[0]
-    assert v.inputs == {"openalex_export": seed} and v.config["max_works_per_author"] == 3
+    v = reg.versions("prod/openalex_works")[0]
+    assert v.inputs == {"prod/openalex_export": seed} and v.config["max_works_per_author"] == 3
     assert v.metrics["authors"] == 2 and v.metrics["works"] == 6 and v.origin["parts_resumed"] == 1
     assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>|<author id>"
     lines = [json.loads(line) for line in open(store.fetch(v, "works.jsonl"))]
     assert [line["author_id"] for line in lines] == ["A1", "A2"]
-    assert store.delete_prefix("refresh-state/openalex_works") == 0  # saved parts are removed when done
+    assert store.delete_prefix("refresh-state/prod/openalex_works") == 0  # saved parts are removed when done
 
     # openalex_unified runs without works until a works version is official, then again with them
-    before = materialize(pipeline, ["openalex_unified"])["openalex_unified"]
-    assert reg.get(before["version"]).inputs == {"openalex_export": seed}
+    before = materialize(pipeline, ["prod/openalex_unified"])["prod/openalex_unified"]
+    assert reg.get(before["version"]).inputs == {"prod/openalex_export": seed}
     run_job(pipeline["promote"], {"version": v.id})
-    after = materialize(pipeline, ["openalex_unified"])["openalex_unified"]
-    assert after["status"] == "computed" and reg.get(after["version"]).inputs["openalex_works"] == v.id
+    after = materialize(pipeline, ["prod/openalex_unified"])["prod/openalex_unified"]
+    assert after["status"] == "computed" and reg.get(after["version"]).inputs["prod/openalex_works"] == v.id
     recs = {r["source_id"]: r for r in map(json.loads, open(store.fetch(reg.get(after["version"]), "openalex.jsonl")))}
     assert [w["title"] for w in recs["A1"]["works"]] == ["TWA1x0", "TWA1x1", "TWA1x2"]
     assert set(recs["A1"]["works"][0]) == {"title", "doi", "year", "venue"}  # the schema's work attributes
 
     # works fetched for another export version are refused
-    run_job(pipeline["register"], {"dataset": "openalex_export", "origin": "another export",
+    run_job(pipeline["register"], {"dataset": "prod/openalex_export", "origin": "another export",
                                    "files": {"authors.json": str(stack["root"] / "in/other.json")}})
-    run_job(pipeline["promote"], {"version": reg.versions("openalex_export")[0].id})
-    res = dg.materialize([pipeline["assets"]["openalex_unified"]], raise_on_error=False)
+    run_job(pipeline["promote"], {"version": reg.versions("prod/openalex_export")[0].id})
+    res = dg.materialize([pipeline["assets"]["prod/openalex_unified"]], raise_on_error=False)
     assert not res.success

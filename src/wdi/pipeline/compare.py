@@ -110,3 +110,9 @@ def report(versions: list[Version], record_files: list | None = None, key: str |
         for other, f in zip(others, record_files[1:]):
             out += [f"### {base.id} → {other.id}", "", record_section(base, other, record_files[0], f, key), ""]
     return "\n".join(out)
+
+
+def compare(store, dataset, versions: list[Version]) -> str:
+    """The report of versions of a dataset (a Stage or Source), with record differences if it has records."""
+    files = [store.fetch(v, dataset.records[0]) for v in versions] if dataset.records else None
+    return report(versions, files, dataset.records[1] if dataset.records else None)

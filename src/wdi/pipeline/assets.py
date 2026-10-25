@@ -1,6 +1,7 @@
 """The datasets of this project. To add one, see docs/adding-a-stage.md.
 
 Every dataset belongs to one step of the integration process; the lineage in the UI draws each step as a box.
+The stages run in two environments (DATASETS): prod/ on the sources below, dev/ on SAMPLES of them.
 """
 
 # the steps, in pipeline order (Dagster group names allow only letters, digits and _)
@@ -17,8 +18,8 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap
-from wdi.pipeline.stages import Source, Stage, StageRun
+from wdi import dblp, openalex, openalex_works, overlap, sample
+from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 # --- sources ---------------------------------------------------------------------------------------
 
@@ -112,12 +113,12 @@ def dblp_unified(run: StageRun) -> dict:
 def openalex_unified(run: StageRun) -> dict:
     c = run.config
     works = None
-    if "openalex_works" in run.inputs:
-        fetched_for = run.inputs["openalex_works"].inputs.get("openalex_export")
-        if fetched_for != run.inputs["openalex_export"].id:
-            raise dg.Failure(f"The works {run.inputs['openalex_works'].id} were fetched for the export {fetched_for}, "
-                             f"not for {run.inputs['openalex_export'].id}. Refresh openalex_works for this export "
-                             f"(and promote it) first.")
+    if wv := run.version("openalex_works"):
+        export = run.version("openalex_export")
+        fetched_for = wv.inputs.get(export.asset)
+        if fetched_for != export.id:
+            raise dg.Failure(f"The works {wv.id} were fetched for the export {fetched_for}, not for {export.id}. "
+                             f"Refresh openalex_works for this export (and promote it) first.")
         works = run.input("openalex_works", "works.jsonl")
     profile = openalex.convert(run.input("openalex_export", "authors.json"), c["min_ai_share"], name="openalex",
                                out_dir=run.out_dir, subfields=c["ai_subfields"], works=works)
@@ -157,3 +158,60 @@ STAGES = [
                       "confirmed by ORCID iD, and by name matching checked against the iDs (precision, "
                       "estimated overlap)."),
 ]
+
+# --- dev samples -----------------------------------------------------------------------------------
+# The sources of the dev lineage: samples of the official prod data, coordinated by ORCID iD (wdi.sample).
+
+
+def sample_dblp_dump(run: StageRun) -> dict:
+    c = run.config
+    persons = sample.dblp_persons(run.input("prod/dblp_unified", "dblp.jsonl"), c["dblp_persons"], c["seed"])
+    shutil.copy(run.input("prod/dblp_dump", "dblp.dtd"), run.output("dblp.dtd"))
+    m = sample.cut_dblp(run.input("prod/dblp_dump", "dblp.xml.gz"), {p["dblp_id"] for p in persons},
+                        run.output("dblp.xml.gz"))
+    run.output("persons.json").write_text(json.dumps(persons, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {**m, "persons_with_orcid": sum(bool(p["orcid"]) for p in persons),
+            "size_mb": round(run.output("dblp.xml.gz").stat().st_size / 1e6, 1)}
+
+
+def sample_openalex_export(run: StageRun) -> dict:
+    c = run.config
+    persons = json.loads(run.input("dblp_dump", "persons.json").read_text(encoding="utf-8"))
+    return sample.openalex_authors(run.input("prod/openalex_export", "authors.json"),
+                                   {p["orcid"] for p in persons if p["orcid"]}, c["openalex_random_authors"],
+                                   c["seed"], run.output("authors.json"))
+
+
+def sample_openalex_works(run: StageRun) -> dict:
+    export, works = run.version("openalex_export"), run.version("prod/openalex_works")
+    sampled_from = export.inputs["prod/openalex_export"]
+    if works.inputs.get("prod/openalex_export") != sampled_from:
+        raise dg.Failure(f"The official {works.id} was fetched for {works.inputs.get('prod/openalex_export')}, but "
+                         f"{export.id} is a sample of {sampled_from}. Promote matching versions first.")
+    return sample.works(run.input("prod/openalex_works", "works.jsonl"),
+                        sample.author_ids(run.input("openalex_export", "authors.json")), run.output("works.jsonl"))
+
+
+SAMPLES = [
+    Stage("dblp_dump", sample_dblp_dump, inputs=["prod/dblp_unified", "prod/dblp_dump"], group=COLLECTION,
+          outputs={"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd",
+                   "persons.json": "dblp/sample_persons.json"},
+          code=["sample.py"], config="dev_sample",
+          description="Sample of the DBLP dump: dblp_persons random persons of prod/dblp_unified, with their "
+                      "person records and all their publications, cut byte for byte out of prod/dblp_dump."),
+    Stage("openalex_export", sample_openalex_export, inputs=["dblp_dump", "prod/openalex_export"],
+          group=COLLECTION, outputs={"authors.json": "openalex/authors.json"}, code=["sample.py"],
+          config="dev_sample",
+          description="Sample of the OpenAlex export: its authors with the ORCID iD of a sampled DBLP person, "
+                      "plus openalex_random_authors random others."),
+    Stage("openalex_works", sample_openalex_works, inputs=["openalex_export", "prod/openalex_works"],
+          skip_without=["prod/openalex_works"], group=COLLECTION, outputs={"works.jsonl": "openalex/works.jsonl"},
+          code=["sample.py"], records=("works.jsonl", "author_id"),
+          description="The works of the sampled OpenAlex authors, from prod/openalex_works (no version while "
+                      "that has none)."),
+]
+
+# every dataset of both lineages by full name: prod/<name> and dev/<name>
+PROD = [*(in_env(s, "prod") for s in SOURCES), *(in_env(s, "prod") for s in STAGES)]
+DEV = [*(in_env(s, "dev") for s in SAMPLES), *(in_env(s, "dev") for s in STAGES)]
+DATASETS = {d.name: d for d in [*PROD, *DEV]}

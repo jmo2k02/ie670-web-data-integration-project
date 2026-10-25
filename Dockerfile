@@ -16,4 +16,4 @@ RUN uv sync --frozen --no-dev
 ENV PATH=/opt/venv/bin:$PATH WDI_DATA=/app/data DAGSTER_HOME=/app/dagster HOME=/tmp PYTHONUNBUFFERED=1 \
     GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0=*
 EXPOSE 3000
-CMD ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-m", "wdi.pipeline.definitions"]
+CMD ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/app/dagster/workspace.yaml"]

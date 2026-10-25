@@ -11,6 +11,11 @@ A Source is a dataset that enters from outside: fetched by its refresh job (from
 possibly for the records of an input dataset, like the works of the seed authors), or uploaded with the
 register job (a team export, or the output of a MapForce mapping: kind "external"). Sources never run as
 part of "Materialize all": fetching happens only when someone starts the refresh job.
+
+Every dataset exists once per environment: prod/<name> works on the full data, dev/<name> on small
+samples of it (docs/pipeline-design.md, decision 11). Stages and sources are declared once, with short names;
+in_env() makes the dataset of one environment. Inside a stage, short names mean the stage's own environment,
+full names (prod/dblp_dump) a dataset of another one.
 """
 
 import copy
@@ -20,7 +25,7 @@ import shutil
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 
@@ -34,6 +39,20 @@ from wdi.pipeline.settings import settings
 from wdi.pipeline.store import Store, version_key
 
 CODE = Path(__file__).resolve().parents[1]  # src/wdi
+
+
+def full_name(name: str, env: str) -> str:
+    """'dblp_unified' -> 'dev/dblp_unified'; a full name stays as it is."""
+    return name if "/" in name else f"{env}/{name}"
+
+
+def asset_key(name: str) -> dg.AssetKey:
+    return dg.AssetKey(name.split("/"))
+
+
+def op_name(name: str) -> str:
+    """Dagster's op name of an asset ('dev/overlap' -> 'dev__overlap'), as the launchpad config uses it."""
+    return name.replace("/", "__")
 
 
 @dataclass
@@ -50,6 +69,10 @@ class Stage:
     # inputs that may be missing: without an official version the stage runs without them (not in run.inputs);
     # once one becomes official, the fingerprint changes and the stage runs again with it
     optional: list[str] = field(default_factory=list)
+    # inputs without which the stage makes no version at all (stages reading it then run without it)
+    skip_without: list[str] = field(default_factory=list)
+    env: str = ""  # set by in_env()
+    short: str = ""  # the name without the environment
 
 
 @dataclass
@@ -64,6 +87,19 @@ class Source:
     config: str | None = None  # section of config.yaml for the refresh job
     records: tuple[str, str] | None = None
     group: str = "1_data_collection_and_profiling"
+    env: str = ""
+    short: str = ""
+
+
+def in_env(ds: "Stage | Source", env: str):
+    """The dataset in one environment: full names, its own lineage groups (the global lineage merges groups of
+    the same name across code locations), and the published paths of dev below data/dev/."""
+    names = {"inputs": [full_name(a, env) for a in ds.inputs]}
+    if isinstance(ds, Stage):
+        names |= {k: [full_name(a, env) for a in getattr(ds, k)] for k in ("optional", "skip_without")}
+    outputs = {f: p if env == "prod" or p is None else f"{env}/{p}" for f, p in ds.outputs.items()}
+    return replace(ds, name=full_name(ds.name, env), env=env, short=ds.name, group=f"{env}_{ds.group}",
+                   outputs=outputs, **names)
 
 
 @dataclass
@@ -75,10 +111,16 @@ class StageRun:
     config: dict
     log: object = None
     state_prefix: str | None = None  # refresh jobs: where progress is saved, see save()
+    env: str = "prod"
+
+    def version(self, asset: str) -> Version | None:
+        """The version of an input ('openalex_works' in this environment, or a full name); None if an optional
+        input has none."""
+        return self.inputs.get(full_name(asset, self.env))
 
     def input(self, asset: str, name: str) -> Path:
         """Local path of a file of an input dataset (downloaded on first use, then cached)."""
-        return self.store.fetch(self.inputs[asset], name)
+        return self.store.fetch(self.inputs[full_name(asset, self.env)], name)
 
     def output(self, name: str) -> Path:
         return self.out_dir / name
@@ -172,7 +214,12 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     s = settings()
     force = cfg.pop("force", False)
     run_id = context.run.run_id
-    resolved = {a: resolve(reg, a, run_id, a in stage.optional) for a in stage.inputs}
+    resolved = {a: resolve(reg, a, run_id, a in stage.optional or a in stage.skip_without) for a in stage.inputs}
+    if missing := [a for a in stage.skip_without if resolved[a] is None]:
+        context.log.info(f"No version of {', '.join(missing)}: no version of {stage.name} (stages that read it "
+                         f"run without it).")
+        return dg.MaterializeResult(metadata={"status": dg.MetadataValue.text(
+            f"skipped: {', '.join(missing)} has no official version")})
     inputs = {a: v for a, v in resolved.items() if v is not None}
     for a in resolved.keys() - inputs.keys():
         context.log.info(f"Optional input '{a}' has no official version: running without it.")
@@ -195,7 +242,8 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     try:
-        v.metrics = dict(stage.fn(StageRun(store, inputs, out_dir, copy.deepcopy(cfg), context.log)) or {})
+        run = StageRun(store, inputs, out_dir, copy.deepcopy(cfg), context.log, env=stage.env)
+        v.metrics = dict(stage.fn(run) or {})
         v.metrics["runtime_seconds"] = round(time.time() - t0)
         missing = [n for n in stage.outputs if not (out_dir / n).exists()]
         if missing:
@@ -228,14 +276,14 @@ def config_class(stage: "Stage | Source", config: dict = CONFIG, force: bool = T
     fields = {k: (py_type(v), Field(default_factory=lambda v=v: copy.deepcopy(v))) for k, v in section.items()}
     if force:
         fields["force"] = (bool, Field(False, description="Recompute even if an identical version exists"))
-    return create_model(f"{stage.name}_config", __base__=dg.Config, **fields)
+    return create_model(f"{op_name(stage.name)}_config", __base__=dg.Config, **fields)
 
 
 def stage_asset(stage: Stage, config: dict = CONFIG):
     Cfg = config_class(stage, config)
 
-    @dg.asset(name=stage.name, deps=[dg.AssetKey(a) for a in stage.inputs], description=stage.description,
-              group_name=stage.group, kinds={"python"})
+    @dg.asset(key=asset_key(stage.name), deps=[asset_key(a) for a in stage.inputs], description=stage.description,
+              group_name=stage.group, kinds={"python"}, tags={"env": stage.env})
     def _asset(context: dg.AssetExecutionContext, config: Cfg) -> dg.MaterializeResult:
         return run_stage(stage, context, config.model_dump())
 
@@ -243,6 +291,7 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
 
 
 def source_spec(src: Source) -> dg.AssetSpec:
-    how = "refresh_" + src.name if src.refresh else "register_dataset"
-    return dg.AssetSpec(src.name, group_name=src.group, kinds={"s3"}, deps=[dg.AssetKey(a) for a in src.inputs],
+    how = "refresh_" + src.short if src.refresh else "register_dataset"
+    return dg.AssetSpec(asset_key(src.name), group_name=src.group, kinds={"s3"}, tags={"env": src.env},
+                        deps=[asset_key(a) for a in src.inputs],
                         description=f"{src.description}\n\nNew versions come only from the `{how}` job.")

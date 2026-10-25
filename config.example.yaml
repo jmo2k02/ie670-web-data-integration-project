@@ -95,3 +95,12 @@ overlap:
   # Random correct and wrong name matches saved in overlap/<left>__<right>.json for manual inspection.
   sample_size: 50
   seed: 42
+
+dev_sample:
+  # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
+  # DBLP: this many random persons of prod/dblp_unified, with all their publications.
+  dblp_persons: 300
+  # OpenAlex: the authors with the ORCID iD of a sampled DBLP person (so the overlap stays measurable), plus
+  # this many random others.
+  openalex_random_authors: 300
+  seed: 42

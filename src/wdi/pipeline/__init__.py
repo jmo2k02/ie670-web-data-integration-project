@@ -9,5 +9,5 @@ See docs/pipeline-design.md for the decisions and docs/adding-a-stage.md for how
   stages.py      Stage and Source declarations, turned into Dagster assets
   assets.py      the stages and sources of this project
   jobs.py        refresh, register, promote, compare, pull
-  definitions.py what the Dagster UI loads
+  definitions.py the code locations prod and dev of the UI (prod.py, dev.py; dagster/workspace.yaml)
 """
