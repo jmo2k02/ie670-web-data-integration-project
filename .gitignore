@@ -12,8 +12,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# local credentials
+# local credentials and parameters (.env.example and config.example.yaml are the templates)
 .env
-
-# local credentials
-.env
+config.yaml

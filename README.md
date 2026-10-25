@@ -15,6 +15,32 @@ plus the overlap between the two data sets.
 | `docs/` | course slides, submitted abstract (`abstract.pdf`, LaTeX in `abstract/`), evaluation of the candidate sources (`source-evaluation/`) |
 | `data/` | dumps, exports and pipeline outputs (git-ignored) |
 
+## Run everything (Docker + S3)
+
+The S3 bucket is the shared data folder: inputs, unified records and overlap results live there,
+under `S3_PREFIX` (default `ie670-wdi/`), with the same paths as in `data/`.
+
+```bash
+cp .env.example .env                  # fill in the S3 credentials
+cp config.example.yaml config.yaml    # the parameters; the defaults reproduce the results below
+docker compose up                     # DBLP -> OpenAlex -> overlap, results also in ./data
+```
+
+Each stage is skipped if its inputs, code and parameters are the same as in its last run
+(`manifests/<stage>.json` in the bucket), so a second `docker compose up` takes seconds and
+downloads only the outputs (`--pull`, set in `compose.yaml`; dblp.jsonl is 1.1 GB).
+
+All parameters are in `config.yaml` (git-ignored; template and documentation in
+[`config.example.yaml`](config.example.yaml)): the DBLP AI venues and journals and
+`min_ai_papers`, the OpenAlex export, `min_ai_share` and AI subfields, the overlap's affiliation stop words
+and sample size. Change a value (or the code) and only the stages that use it run again. The outputs in the
+bucket are shared by the team, so try other values under your own `S3_PREFIX` in `.env`; a new parameter
+that should become the default goes into `config.example.yaml`. `docker compose run --rm pipeline --force overlap` reruns one stage
+anyway; `uv run wdi-pipeline` does the same without Docker.
+
+A new OpenAlex export goes to `data/openalex/<file>.json`; with `openalex.export: <file>.json` the next
+run uploads it and converts it. A file that is already in the bucket wins over the local copy.
+
 ## Setup
 
 Needs [uv](https://docs.astral.sh/uv/). From the repo root:
@@ -83,5 +109,5 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 - **Estimated overlap** = confirmed + unverified name matches × precision.
 
 Result for DBLP (17 Oct 2026 dump, 95,143) vs. the high-profile OpenAlex export
-(`data/high_profile_ai_authors.json`, 32,649): 11,362 confirmed by ORCID, 15,541 name matches with a precision
+(`data/openalex/high_profile_ai_authors.json`, 32,649): 11,362 confirmed by ORCID, 15,541 name matches with a precision
 of 73 %, estimated overlap 12,181.

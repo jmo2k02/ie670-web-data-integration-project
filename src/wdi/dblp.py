@@ -4,8 +4,8 @@ Reads the DBLP XML dump (https://dblp.org/xml/dblp.xml.gz, ~1.1 GB, CC0) from da
 downloads it there if it is missing. The search API and the person pages sit behind a bot check,
 so the dump is the only access path. Three streaming passes:
 
-  1. count each author name's papers at the 12 AI conferences (AI_VENUES) and in the 12 AI
-     journals (AI_JOURNALS)
+  1. count each author name's papers at the AI conferences (ai_venues in config.yaml) and in the
+     AI journals (ai_journals)
   2. keep the person records (<www key="homepages/...">, no disambiguation pages) whose names
      together have >= --min-ai-papers AI papers
   3. collect the works of these persons: every record listing one of their names as <author>
@@ -39,24 +39,17 @@ from pathlib import Path
 from lxml import etree
 
 from wdi import DATA
+from wdi.config import DBLP
 from wdi.schema import Writer, bare_doi, bare_orcid, clean_name, print_profile, record, variants
 
 DUMP_URL = "https://dblp.org/xml/dblp.xml.gz"
 DTD_URL = "https://dblp.org/xml/dblp.dtd"
 DUMP_DIR = DATA / "dblp"
 
-# DBLP key prefixes of the 12 AI conferences (the CSRankings AI areas)
-AI_VENUES = ("aaai", "ijcai", "cvpr", "eccv", "iccv", "icml", "iclr", "kdd", "nips", "acl", "emnlp", "naacl")
+# AI conferences (conf/<key>/) and AI journals by subcategory (journals/<key>/), see config.yaml
+AI_VENUES = tuple(DBLP["ai_venues"])
 AI_PREFIXES = tuple(f"conf/{v}/" for v in AI_VENUES)
-# DBLP keys of the three highest-ranked journals in each Google Scholar Metrics subcategory that matches
-# a CSRankings AI area (top-20 lists accessed 2026-10-18; conferences and workshops skipped).
-# CSRankings counts no journals.
-AI_JOURNALS = {
-    "Artificial Intelligence": ("eswa", "tnn", "tcyb"),        # Expert Syst. Appl., IEEE TNNLS, IEEE Trans. Cybern.
-    "Computer Vision & Pattern Recognition": ("pami", "tip", "mia"),  # IEEE TPAMI, IEEE TIP, Medical Image Anal.
-    "Computational Linguistics": ("tacl", "csl", "coling"),     # TACL, Comput. Speech Lang., Comput. Linguistics
-    "Data Mining & Analysis": ("tkde", "jbd", "widm"),          # IEEE TKDE, J. Big Data, WIREs Data Min. Knowl. Discov.
-}
+AI_JOURNALS = {cat: tuple(js) for cat, js in DBLP["ai_journals"].items()}
 JOURNAL_PREFIXES = tuple(f"journals/{j}/" for js in AI_JOURNALS.values() for j in js)
 TAGS = ("article", "inproceedings", "proceedings", "book", "incollection", "phdthesis", "mastersthesis", "data", "www")
 VENUE_TAGS = ("booktitle", "journal", "school", "publisher")
@@ -205,7 +198,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="DBLP XML dump -> data/unified/<name>.jsonl (integrated schema)")
     ap.add_argument("--dump-dir", type=Path, default=DUMP_DIR, help="folder with dblp.xml.gz and dblp.dtd "
                     "(downloaded there if missing; default data/dblp)")
-    ap.add_argument("--min-ai-papers", type=int, default=3, help="papers at the 12 AI conferences and journals (default 3)")
+    ap.add_argument("--min-ai-papers", type=int, default=DBLP["min_ai_papers"],
+                    help="papers at the AI conferences and journals of config.yaml (default: config.yaml)")
     ap.add_argument("--name", default="dblp", help="output name (default dblp)")
     args = ap.parse_args()
     print_profile(convert(download(args.dump_dir), args.min_ai_papers, args.name))

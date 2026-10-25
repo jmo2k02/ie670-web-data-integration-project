@@ -33,9 +33,10 @@ from pathlib import Path
 
 import ijson
 
+from wdi.config import OPENALEX
 from wdi.schema import Writer, bare_orcid, print_profile, record, variants
 
-AI_SUBFIELDS = {"Artificial Intelligence", "Computer Vision and Pattern Recognition"}
+AI_SUBFIELDS = set(OPENALEX["ai_subfields"])  # see config.yaml
 
 
 class RepairedJson:
@@ -121,8 +122,9 @@ def convert(path: Path, min_ai_share: float = 0.0, name: str = "openalex", out_d
 def main() -> None:
     ap = argparse.ArgumentParser(description="OpenAlex author export -> data/unified/<name>.jsonl (integrated schema)")
     ap.add_argument("input", type=Path, help="OpenAlex author export (JSON array)")
-    ap.add_argument("--min-ai-share", type=float, default=0.0,
-                    help="keep authors with at least this share of topics in AI or CV (abstract seed: 0.2; default: keep all)")
+    ap.add_argument("--min-ai-share", type=float, default=OPENALEX["min_ai_share"],
+                    help="keep authors with at least this share of topics in the AI subfields of config.yaml "
+                         "(abstract seed: 0.2; default: config.yaml)")
     ap.add_argument("--name", default="openalex", help="output name (default openalex)")
     args = ap.parse_args()
     print_profile(convert(args.input, args.min_ai_share, args.name))

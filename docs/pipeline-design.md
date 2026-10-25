@@ -1,0 +1,48 @@
+# Pipeline design: versioned datasets, shared history, Dagster UI
+
+Decided on 2026-10-25 (Justus, design session with Claude). Replaces the first S3 setup
+(`wdi-pipeline` with fingerprint manifests), which had no history and no UI.
+
+## Goal
+
+The whole project pipeline (sources -> translation -> identity resolution -> fusion -> PDL comparison)
+runs as one system that
+
+- keeps every version of every dataset, each with the context it was made in,
+- lets all six team members see the same history and compare runs,
+- shows in a UI what happens: which stages exist, what ran, what was reused, what is official.
+
+## Decisions
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Scope | The whole planned pipeline, with generic stages. A stage is one Python function plus a declaration (inputs, outputs, config section, metrics). A run records the stage graph as it was, so old runs stay readable after stages change. |
+| 2 | Tool and history store | **Dagster** (data assets, lineage graph, run history, launchpad) with a **shared free hosted Postgres** as its history store; the data itself lives in the **S3 bucket**. MLflow was rejected: it tracks ML experiments and does not model a pipeline, lineage or reuse. A custom UI was rejected: it would rebuild an orchestrator. |
+| 3 | Which version a stage reads | Every run writes new versions and overwrites nothing. Each dataset has one **official** version. A stage reads the official version of its inputs, unless the same run produced that input. A version becomes official only by an explicit **promote** action, recorded with who and when. `unified/…` etc. in S3 stay a copy of the official versions, so the notebooks keep working. |
+| 4 | Code provenance | Any code may run. Every run records commit, branch, dirty flag and the uncommitted diff (stored in S3). **Promotion requires a clean tree at a commit that exists on `origin`**; the promote job refuses otherwise and says why. |
+| 5 | Configuration | `config.yaml` (git-ignored, template `config.example.yaml`) gives the defaults; the Dagster launchpad opens prefilled with them and may change values for one run. Every run stores its **complete resolved config** (Postgres and next to its outputs in S3). |
+| 6 | Reuse | A version's fingerprint = code commit of the stage + its config section + ids of its input versions. If a selected stage's fingerprint equals **any** existing version (any teammate), the stage does not execute; the run records "reused version X" and the UI links to it. A force option recomputes. Runs from uncommitted code never reuse and are never reused. |
+| 7 | Raw sources | Sources (DBLP dump, OpenAlex export, ORCID harvest, OpenAlex works) are datasets with versions, promotion and lineage. A source version is identified by content checksum + fetch date + origin (URL, API query, or "file uploaded by <person>"). Normal runs never fetch; fetching happens only through a source's explicit **refresh** job. Files made elsewhere enter through a **register file** job. Long API harvests save progress and resume. |
+| 8 | Comparing runs | Dagster's per-dataset metric charts, plus a **compare** job: pick two or more versions of a dataset; it writes a report shown in the UI with the config values that differ, metrics side by side with deltas, and record-level differences (added / removed / changed, with samples). Reports are kept as versions. |
+| 9 | First build | See below. |
+
+## First build
+
+1. Commit the current state, so the first Dagster run has a clean commit.
+2. Assets: sources `dblp_dump` (refresh from dblp.org) and `openalex_export` (register file);
+   `dblp_unified`, `openalex_unified` (the existing `convert()` functions, unchanged); `overlap`.
+3. Machinery: versioned storage in S3, history in Postgres, promote (with the clean-commit check),
+   reuse of identical versions, compare job.
+4. Clean slate: one full run from that commit, promoted as the first official versions. The DBLP dump and
+   OpenAlex export already in the bucket are registered as source versions (no re-upload). `wdi-pipeline`,
+   its manifests and the earlier test outputs are removed.
+5. For teammates: an "Adding a stage" guide and a commented example stage. The ORCID, OpenAlex-works,
+   identity-resolution, fusion and PDL stages are written by their owners.
+
+Not in the first build: scheduled refreshes, authentication for the UI (it binds to 127.0.0.1 only),
+hosting the UI centrally.
+
+## Open points
+
+- Someone creates the shared Postgres and shares its connection string (it goes into `.env`).
+- Memory: the DBLP stage needs a few GB of RAM; Docker Desktop's memory limit must allow it.

@@ -1,0 +1,7 @@
+# only pyproject.toml, uv.lock, config.example.yaml and src/ go into the image
+*
+!pyproject.toml
+!uv.lock
+!config.example.yaml
+!src/
+src/**/__pycache__
