@@ -57,11 +57,15 @@ test('a dataset page shows the version, who made it and its metrics', async ({ p
 // tests/stack/seed.py makes the fixture's prod stages official, so dev has prod data to sample.
 test('the dev lineage runs the stages on samples of the official prod data', async ({ page }) => {
   await materializeAll(page, 'dev');
+  // the run log only renders its last lines; the earlier steps are checked on their dataset pages
+  await expect(page.getByText(/(New version|Reusing) dev\/overlap@/).first()).toBeVisible();
   for (const stage of DEV.filter((s) => s !== 'dev/openalex_works')) {
-    await expect(page.getByText(new RegExp(`(New version|Reusing) ${stage}@`)).first()).toBeVisible();
+    await page.goto(`/assets/${stage}?view=events`);
+    const id = new RegExp(`^${stage.replace('/', '\\/')}@\\d{8}-\\d{6}-[0-9a-f]{8}$`);
+    await expect(page.getByText(id).first()).toBeVisible();
   }
-  await expect(page.getByText(/No version of prod\/openalex_works: no version of dev\/openalex_works/).first())
-    .toBeVisible();
+  await page.goto('/assets/dev/openalex_works?view=events');
+  await expect(page.getByText('skipped: prod/openalex_works has no official version').first()).toBeVisible();
 
   await page.goto('/assets/dev/dblp_dump?view=events');
   await expect(page.getByRole('cell', { name: 'persons_with_orcid', exact: true })).toBeVisible();

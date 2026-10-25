@@ -9,7 +9,7 @@ plus the overlap between the two data sets.
 |---|---|
 | `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex) and the overlap check |
 | `tests/` | pipeline tests (`uv run pytest`) |
-| `notebooks/` | walk-throughs: 00 loading datasets, 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
+| `notebooks/` | `datasets_prod` / `datasets_dev`: every dataset of a lineage loaded; walk-throughs: 00 loading datasets, 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
 | `samples/dblp/` | 7.8 MB raw-XML sample of the dump (300 AI persons and their papers) |
 | `report/` | final report (LNCS LaTeX) |
 | `docs/` | course slides, submitted abstract (`abstract.pdf`, LaTeX in `abstract/`), evaluation of the candidate sources (`source-evaluation/`) |
@@ -61,15 +61,18 @@ design and its reasons: [docs/pipeline-design.md](docs/pipeline-design.md).
 ### Datasets in notebooks
 
 `wdi.datasets` loads any version of any dataset as a pandas DataFrame (downloaded once, then cached in
-`data/.versions/`); run Jupyter with `uv run jupyter lab`. Walk-through: `notebooks/00_datasets.ipynb`.
+`data/.versions/`); run Jupyter with `uv run jupyter lab`. `notebooks/datasets_prod.ipynb` and
+`notebooks/datasets_dev.ipynb` load every dataset of a lineage; `notebooks/00_datasets.ipynb` walks through the API.
 
 ```python
 from wdi import datasets as ds
 
+ds.datasets("prod")                               # every dataset of a lineage: files, official, newest
 ds.official()                                     # the official version of every dataset
 ds.versions("dblp_unified")                       # all versions: who, when, commit, config, metrics
 df = ds.load("dblp_unified")                      # official prod version (JSON Lines -> DataFrame)
 df = ds.load("dblp_unified", env="dev")           # official dev version
+df = ds.load("dblp_unified", env="dev", latest=True)   # newest version, official or not
 df = ds.load("prod/dblp_unified@20261025-140312-5b2d9d49")   # one exact version
 df = ds.load("overlap", run="<Dagster run id>")   # what that run made or reused
 df = ds.load("dblp_unified", columns=["source_id", "name", "orcid"])   # fewer fields, less memory

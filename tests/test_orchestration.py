@@ -265,7 +265,15 @@ def test_notebooks_load_any_version(stack, pipeline):
     assert len(ds.load(other)) == 2 and versions.loc[other, "records"] == 2  # the min_ai_papers 1 version
     assert ds.load("dblp_unified", run=reg.get(other).run_id).attrs["version"] == other
 
-    assert ds.load("overlap")["confirmed_by_orcid"] == 1  # a JSON file
+    assert ds.load("overlap")["confirmed_by_orcid"] == 1  # a JSON object
+    export = ds.load("openalex_export", columns=["id", "orcid"])  # a JSON array
+    assert list(export["id"]) == ["https://openalex.org/A1", "https://openalex.org/A2"] and export.attrs["version"].startswith("prod/openalex")
+    newest = reg.versions("prod/dblp_unified", 1)[0].id
+    assert ds.load("dblp_unified", latest=True).attrs["version"] == newest
+    assert list(ds.load("dblp_dump", "persons.json", env="dev")["dblp_id"]) == ["12/345"]
+    overview = ds.datasets("dev")
+    assert overview.loc["dev/dblp_dump", "files"] == ["dblp.xml.gz", "dblp.dtd", "persons.json"]
+    assert overview.loc["dev/overlap", "official"] == reg.official("dev/overlap") and overview["kind"].eq("stage").all()
     assert ds.path("dblp_dump", "dblp.dtd").exists()
     with pytest.raises(ValueError, match="several files"):
         ds.load("dblp_dump")
