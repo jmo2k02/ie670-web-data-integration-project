@@ -5,7 +5,8 @@ services:
     build: .
     env_file: .env
     environment:
-      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-https://${S3_ENDPOINT}}
+      # run logs: S3_ENDPOINT must be a host name here (the test stack sets the full URL itself)
+      WDI_LOG_ENDPOINT_URL: ${WDI_LOG_ENDPOINT_URL:-https://${S3_ENDPOINT}}
       AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       DAGSTER_LOG_PREFIX: ${S3_PREFIX:-ie670-wdi}/run-logs

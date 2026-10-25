@@ -23,7 +23,7 @@ compute_logs:
   config:
     bucket: {env: S3_BUCKET_NAME}
     prefix: {env: DAGSTER_LOG_PREFIX}
-    endpoint_url: {env: S3_ENDPOINT_URL}
+    endpoint_url: {env: WDI_LOG_ENDPOINT_URL}
     region: {env: S3_REGION}
     local_dir: /tmp/dagster-compute-logs
 
