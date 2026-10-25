@@ -41,13 +41,13 @@ def normalize(name: str | None) -> str:
     return " ".join(re.sub(r"[^a-z ]+", " ", name).split())
 
 
-def tokens(text: str | None) -> set[str]:
-    return {t for t in normalize(text).split() if len(t) > 2 and t not in STOP}
+def tokens(text: str | None, stop=STOP) -> set[str]:
+    return {t for t in normalize(text).split() if len(t) > 2 and t not in stop}
 
 
 class NameIndex:
-    def __init__(self, records: list[dict]):
-        self.records = records
+    def __init__(self, records: list[dict], stop=STOP):
+        self.records, self.stop = records, stop
         self.by_name = defaultdict(list)
         for i, r in enumerate(records):
             for key in {normalize(n) for n in [r["name"], *r["name_variants"]]} - {""}:
@@ -60,8 +60,9 @@ class NameIndex:
             return "none", None
         if len(cands) == 1:
             return "name_unique", self.records[cands[0]]
-        want = tokens(rec["current_affiliation"])
-        scored = sorted(((len(want & tokens(self.records[i]["current_affiliation"])), i) for i in cands), reverse=True)
+        want = tokens(rec["current_affiliation"], self.stop)
+        scored = sorted(((len(want & tokens(self.records[i]["current_affiliation"], self.stop)), i) for i in cands),
+                        reverse=True)
         if scored[0][0] > 0 and scored[0][0] > scored[1][0]:
             return "name_affiliation", self.records[scored[0][1]]
         return "ambiguous", None
@@ -72,10 +73,13 @@ def pair(a: dict, b: dict, status: str) -> dict:
     return {"status": status, "left": {k: a[k] for k in keep}, "right": {k: b[k] for k in keep}}
 
 
-def overlap(left_path: Path, right_path: Path) -> dict:
+def overlap(left_path: Path, right_path: Path, affiliation_stopwords=None, sample_size: int | None = None,
+            seed: int | None = None) -> dict:
+    """The parameters default to the overlap section of config.yaml."""
+    stop = STOP if affiliation_stopwords is None else set(affiliation_stopwords)
     left, right = list(read(left_path)), list(read(right_path))
     lo, ro = {r["orcid"] for r in left if r["orcid"]}, {r["orcid"] for r in right if r["orcid"]}
-    idx = NameIndex(right)
+    idx = NameIndex(right, stop)
 
     status, check = Counter(), Counter()
     samples = defaultdict(list)
@@ -92,7 +96,8 @@ def overlap(left_path: Path, right_path: Path) -> dict:
     verified = check["correct"] + check["wrong"]
     precision = check["correct"] / verified if verified else None
     confirmed = len(lo & ro)
-    rng, n = random.Random(OVERLAP["seed"]), OVERLAP["sample_size"]
+    rng = random.Random(OVERLAP["seed"] if seed is None else seed)
+    n = OVERLAP["sample_size"] if sample_size is None else sample_size
     return {
         "left": {"file": left_path.name, "records": len(left), "with_orcid": len(lo)},
         "right": {"file": right_path.name, "records": len(right), "with_orcid": len(ro)},
@@ -105,9 +110,9 @@ def overlap(left_path: Path, right_path: Path) -> dict:
     }
 
 
-def write(left_path: Path, right_path: Path, out_dir: Path = OUT) -> tuple[dict, Path]:
-    """Compute the overlap and save it as <out_dir>/<left>__<right>.json."""
-    res = overlap(left_path, right_path)
+def write(left_path: Path, right_path: Path, out_dir: Path = OUT, **params) -> tuple[dict, Path]:
+    """Compute the overlap and save it as <out_dir>/<left>__<right>.json; params go to overlap()."""
+    res = overlap(left_path, right_path, **params)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{left_path.stem}__{right_path.stem}.json"
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n")

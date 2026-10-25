@@ -1,0 +1,11 @@
+{
+  "name": "ie670-wdi-e2e",
+  "private": true,
+  "description": "End-to-end tests of the pipeline UI (Dagster) on the local test stack, see e2e/README in playwright.config.ts",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

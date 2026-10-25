@@ -25,6 +25,11 @@ runs as one system that
 | 7 | Raw sources | Sources (DBLP dump, OpenAlex export, ORCID harvest, OpenAlex works) are datasets with versions, promotion and lineage. A source version is identified by content checksum + fetch date + origin (URL, API query, or "file uploaded by <person>"). Normal runs never fetch; fetching happens only through a source's explicit **refresh** job. Files made elsewhere enter through a **register file** job. Long API harvests save progress and resume. |
 | 8 | Comparing runs | Dagster's per-dataset metric charts, plus a **compare** job: pick two or more versions of a dataset; it writes a report shown in the UI with the config values that differ, metrics side by side with deltas, and record-level differences (added / removed / changed, with samples). Reports are kept as versions. |
 | 9 | First build | See below. |
+| 10 | MapForce mappings (OpenAlex and ORCID schema matching, Simon and Lars) | **External stages.** The `.mfd` files are committed under `mappings/`. After running a mapping in MapForce, its output enters through a **register output** job that records the mapping file (commit and hash) and the input version that was mapped, so lineage stays complete (input version -> mapping -> output). Promotion requires the mapping file to be committed, like code. |
+
+The team workflow (`docs/ProjectWorkflow.drawio`) has a loop "expand the OpenAlex work-limit query, check the
+overlap, repeat until it suffices". With this design each work limit is one version of the OpenAlex source
+(recorded with its query), the overlap stage runs on each, and the compare job shows the overlaps side by side.
 
 ## First build
 

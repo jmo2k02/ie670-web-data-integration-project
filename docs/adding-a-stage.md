@@ -1,0 +1,83 @@
+# Adding a stage
+
+A stage turns input datasets into a new dataset. You write one Python function and declare it in
+`src/wdi/pipeline/assets.py`; the pipeline does the rest: it resolves which input versions to read,
+skips the stage when an identical version already exists, uploads the result as a new version, records
+who made it with which code and config, and shows it all in the UI. Background: [pipeline-design.md](pipeline-design.md).
+
+## 1. The function
+
+```python
+from wdi.pipeline.stages import StageRun
+
+def matches(run: StageRun) -> dict:
+    dblp = run.input("dblp_unified", "dblp.jsonl")         # local Path, downloaded on first use
+    oa = run.input("openalex_unified", "openalex.jsonl")
+    threshold = run.config["threshold"]                     # your section of config.yaml (or the launchpad)
+
+    n = 0
+    with open(run.output("matches.jsonl"), "w") as out:     # write every declared output into run.output(...)
+        for pair in match(dblp, oa, threshold):
+            out.write(json.dumps(pair) + "\n")
+            n += 1
+    return {"pairs": n, "precision": ..., "recall": ..., "f1": ...}   # metrics: numbers, plotted over runs
+```
+
+Keep the logic itself in its own module (`src/wdi/matching.py`), like `dblp.py` and `overlap.py`, so it can be
+used and tested without the pipeline. The stage function only connects it to inputs, config and outputs.
+
+## 2. The declaration
+
+Add it to `STAGES` in `src/wdi/pipeline/assets.py`:
+
+```python
+Stage("matches", matches,
+      inputs=["dblp_unified", "openalex_unified"],          # datasets it reads (stages or sources)
+      outputs={"matches.jsonl": "matching/matches.jsonl"},   # file -> path in data/ and the bucket when official
+      code=["matching.py"],                                  # files in src/wdi/ whose change means new results
+      config="matching",                                     # section in config.example.yaml
+      records=("matches.jsonl", "pair_id"),                  # JSON Lines file + key, for record-level comparison
+      description="Pairs of DBLP and OpenAlex records of the same researcher."),
+```
+
+## 3. The config
+
+Add a section with documented defaults to `config.example.yaml` (and your own `config.yaml`):
+
+```yaml
+matching:
+  # Minimum combined similarity for two records to match.
+  threshold: 0.8
+```
+
+Every value becomes a field in the Dagster launchpad, prefilled with this default.
+
+## 4. Try it
+
+1. In the UI (http://127.0.0.1:3000), click **Reload definitions**: the new stage appears in the lineage.
+2. **Materialize** it. Its inputs are read from their official versions (or from this run, if you selected
+   them too).
+3. Change a value in the launchpad (shift-click Materialize) and run again: a second version. Compare both
+   with the `compare_versions` job.
+4. Commit, push, and promote the version you want as official with the `promote_version` job.
+
+While your code has uncommitted changes, every run computes a fresh version that is never reused or
+promoted. That is fine for experimenting.
+
+## Sources and MapForce outputs
+
+Data that is not computed by a Python stage enters through jobs instead:
+
+- **A file made elsewhere** (an OpenAlex export): declare a `Source` in `SOURCES`, then run the
+  `register_dataset` job with its files and a description of where they come from.
+- **A source the pipeline can fetch itself** (the DBLP dump): give the `Source` a `refresh` function that
+  downloads into a folder and returns where it came from. This adds a `refresh_<name>` job.
+- **A MapForce mapping** (schema matching of OpenAlex and ORCID): commit the `.mfd` file under `mappings/`,
+  declare a `Source(..., kind="external")`, run the mapping in MapForce, then `register_dataset` with
+  `mapping: mappings/<file>.mfd` and `inputs: {<asset>: <version you mapped>}`. Promotion then requires the
+  mapping file to be committed and pushed, like code.
+
+## Tests
+
+Test the logic module with plain pytest (see `tests/test_pipeline.py`). The pipeline machinery itself is
+covered by `tests/test_orchestration.py` and the end-to-end tests in `e2e/`.

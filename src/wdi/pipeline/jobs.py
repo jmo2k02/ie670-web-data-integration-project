@@ -1,0 +1,286 @@
+"""The jobs next to the asset graph: refresh and register sources, promote, compare, pull.
+
+  refresh_<source>   fetch a new version of a source (e.g. the DBLP dump from dblp.org)
+  register_dataset   upload files made elsewhere as a new version (a team export, a MapForce output)
+  promote_version    make a version official (checks: committed code, pushed; inputs official)
+  compare_versions   report of two or more versions of a dataset
+  pull_official      download the official versions into data/ (where the notebooks read them)
+"""
+
+import shutil
+import time
+from pathlib import Path
+
+import dagster as dg
+from pydantic import Field
+
+from wdi.pipeline.compare import report
+from wdi.pipeline.provenance import file_provenance, on_origin, provenance
+from wdi.pipeline.registry import Registry, Version
+from wdi.pipeline.settings import settings
+from wdi.pipeline.stages import Source, env, fingerprint, metadata, new_version_id, sha256_file, upload_version
+from wdi.pipeline.store import Store
+
+
+def published(datasets: dict, asset: str) -> dict[str, str | None]:
+    return datasets[asset].outputs
+
+
+def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str, Path], origin: dict,
+                       inputs: dict | None = None, note: str = "", log=None,
+                       in_bucket: dict[str, str] | None = None) -> tuple[Version, bool]:
+    """Record files as a version of a source; returns (version, reused). Identical content is not stored twice."""
+    s = settings()
+    if missing := set(src.outputs) - set(paths):
+        raise dg.Failure(f"'{src.name}' needs the files {', '.join(sorted(src.outputs))}; missing: "
+                         f"{', '.join(sorted(missing))}")
+    checksums = {n: sha256_file(p) for n, p in paths.items()}
+    fp = fingerprint({"sha256": checksums}, {}, inputs or {})
+    if old := reg.find_reusable(src.name, fp):
+        if log:
+            log.info(f"Identical to {old.id}; no new version.")
+        return old, True
+    git, _ = provenance(s.repo)
+    if src.kind == "external":
+        git = origin.get("mapping") or git
+    v = Version(id=new_version_id(src.name), asset=src.name, kind=src.kind, created_by=s.user,
+                fingerprint=fp, reusable=True, git=git, inputs=inputs or {}, note=note,
+                origin={**origin, "sha256": checksums})
+    v.metrics = {"size_mb": round(sum(p.stat().st_size for p in paths.values()) / 1e6, 1)}
+    upload_version(store, v, paths, in_bucket=in_bucket)
+    reg.add(v)
+    return v, False
+
+
+# --- refresh ---------------------------------------------------------------------------------------
+
+
+def refresh_job(src: Source):
+    @dg.op(name=f"refresh_{src.name}_op")
+    def refresh(context: dg.OpExecutionContext):
+        store, reg = env()
+        folder = settings().data / "work" / context.run_id / src.name
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            origin = src.refresh(folder)
+            v, reused = add_source_version(store, reg, src, {n: folder / n for n in src.outputs}, origin,
+                                           log=context.log)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        context.log_event(dg.AssetMaterialization(src.name, metadata=metadata(store, v, reused)))
+
+    @dg.job(name=f"refresh_{src.name}", description=f"Fetch a new version of {src.name}. It becomes official "
+                                                     f"only when promoted.")
+    def job():
+        refresh()
+
+    return job
+
+
+# --- register --------------------------------------------------------------------------------------
+
+
+class RegisterConfig(dg.Config):
+    dataset: str = Field(description="A source or external dataset, e.g. openalex_export")
+    files: dict[str, str] = Field(description="File name of the dataset -> local path (relative to the repo "
+                                              "root) or s3://<bucket>/<key> of a file already in the bucket")
+    origin: str = Field(description="Where the files come from, e.g. 'OpenAlex API, works_count >= 50, by Leart'")
+    mapping: str = Field("", description="External datasets: the MapForce mapping (.mfd) in the repo")
+    inputs: dict[str, str] = Field({}, description="External datasets: the version ids the mapping read")
+    note: str = ""
+
+
+def register_job(sources: dict[str, Source]):
+    @dg.op
+    def register_dataset_op(context: dg.OpExecutionContext, config: RegisterConfig):
+        store, reg = env()
+        s = settings()
+        src = sources.get(config.dataset)
+        if src is None:
+            raise dg.Failure(f"'{config.dataset}' is not a source or external dataset "
+                             f"({', '.join(sorted(sources))}); stages are computed, not registered.")
+        origin = {"description": config.origin, "registered_by": s.user,
+                  "registered_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())}
+        if src.kind == "external":
+            if not config.mapping or not (s.repo / config.mapping).exists():
+                raise dg.Failure("External datasets need `mapping`: the path of the MapForce mapping in the repo.")
+            for asset, vid in config.inputs.items():
+                if reg.get(vid) is None or reg.get(vid).asset != asset:
+                    raise dg.Failure(f"Input version {vid} of {asset} does not exist.")
+            origin["mapping"] = file_provenance(s.repo, config.mapping)
+        folder = s.data / "work" / context.run_id / src.name
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            paths, in_bucket = {}, {}
+            for name, where in config.files.items():
+                if where.startswith("s3://"):
+                    bucket, _, key = where[5:].partition("/")
+                    if bucket != store.bucket:
+                        raise dg.Failure(f"{where} is not in the bucket {store.bucket}.")
+                    context.log.info(f"downloading {where} to compute its checksum")
+                    store.client.download_file(bucket, key, str(folder / name))
+                    paths[name], in_bucket[name] = folder / name, key
+                else:
+                    p = (s.repo / where) if not Path(where).is_absolute() else Path(where)
+                    if not p.exists():
+                        raise dg.Failure(f"{where} does not exist (paths are relative to the repo root).")
+                    paths[name] = p
+            v, reused = add_source_version(store, reg, src, paths, origin, config.inputs, config.note, context.log,
+                                           in_bucket)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+        context.log.info(f"{'Existing' if reused else 'New'} version {v.id}. Promote it to make it official.")
+        context.log_event(dg.AssetMaterialization(src.name, metadata=metadata(store, v, reused)))
+
+    @dg.job(description="Upload files made outside the pipeline as a new version of a source or external dataset.")
+    def register_dataset():
+        register_dataset_op()
+
+    return register_dataset
+
+
+# --- promote ---------------------------------------------------------------------------------------
+
+
+class PromoteConfig(dg.Config):
+    version: str = Field(description="Version id, e.g. dblp_unified@20261025-140312-5b2d9d49")
+    with_inputs: bool = Field(True, description="Also promote its input versions that are not official yet")
+
+
+def promotion_problems(reg: Registry, repo: Path, v: Version) -> list[str]:
+    if v.kind == "computed" or v.kind == "external":
+        what = "mapping" if v.kind == "external" else "code"
+        if v.git.get("dirty") or not v.git.get("commit"):
+            return [f"{v.id}: made from uncommitted {what}; commit it and run again"]
+        if not on_origin(repo, v.git["commit"]):
+            return [f"{v.id}: commit {v.git['commit'][:10]} is not on origin; push it (git push) and promote again"]
+    return []
+
+
+def promote_job(datasets: dict):
+    @dg.op
+    def promote_version_op(context: dg.OpExecutionContext, config: PromoteConfig):
+        store, reg = env()
+        s = settings()
+        v = reg.get(config.version)
+        if v is None:
+            raise dg.Failure(f"Version {config.version} does not exist.")
+        chain, problems, todo = [], [], [v]
+        while todo:  # the version and, if needed, its inputs (upstream first in the end)
+            cur = todo.pop()
+            chain.append(cur)
+            problems += promotion_problems(reg, s.repo, cur)
+            for asset, vid in cur.inputs.items():
+                if reg.official(asset) != vid:
+                    if not config.with_inputs:
+                        problems.append(f"input {vid} is not official (set with_inputs to promote it too)")
+                    elif vid not in [c.id for c in chain + todo]:
+                        todo.append(reg.get(vid))
+        if problems:
+            raise dg.Failure("Cannot promote:\n- " + "\n- ".join(problems))
+        for cur in reversed(chain):
+            for name, path in published(datasets, cur.asset).items():
+                if path:
+                    store.copy(cur.files[name]["key"], path)
+            prev = reg.promote(cur.asset, cur.id, s.user)
+            context.log.info(f"{cur.id} is official (was {prev or 'none'})")
+            context.log_event(dg.AssetObservation(cur.asset, metadata={
+                "official version": dg.MetadataValue.text(cur.id),
+                "promoted by": dg.MetadataValue.text(s.user),
+                "replaced": dg.MetadataValue.text(prev or "none")}))
+
+    @dg.job(description="Make a version official (and its inputs): stages read it, data/ and the bucket's "
+                        "published paths get it.")
+    def promote_version():
+        promote_version_op()
+
+    return promote_version
+
+
+# --- compare ---------------------------------------------------------------------------------------
+
+
+class CompareConfig(dg.Config):
+    versions: list[str] = Field(description="Two or more version ids of the same dataset; all are compared "
+                                            "with the first")
+
+
+def compare_job(datasets: dict):
+    @dg.op
+    def compare_versions_op(context: dg.OpExecutionContext, config: CompareConfig):
+        store, reg = env()
+        versions = [reg.get(i) for i in config.versions]
+        if len(versions) < 2 or None in versions:
+            unknown = [i for i, v in zip(config.versions, versions) if v is None]
+            raise dg.Failure(f"Give two or more existing versions{'; unknown: ' + ', '.join(unknown) if unknown else ''}.")
+        if len({v.asset for v in versions}) > 1:
+            raise dg.Failure("All versions must belong to the same dataset.")
+        ds = datasets[versions[0].asset]
+        files = None
+        if ds.records:
+            name, key = ds.records
+            files = [store.fetch(v, name) for v in versions]
+        text = report(versions, files, ds.records[1] if ds.records else None)
+        key = f"reports/{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}-{versions[0].asset}.md"
+        store.put_text(key, text, "text/markdown; charset=utf-8")
+        context.log_event(dg.AssetMaterialization("comparison_reports", metadata={
+            "dataset": dg.MetadataValue.text(versions[0].asset),
+            "versions": dg.MetadataValue.text(", ".join(config.versions)),
+            "report": dg.MetadataValue.md(text),
+            "location": dg.MetadataValue.text(store.url(key))}))
+
+    @dg.job(description="Compare versions of a dataset: config, input versions, metrics, records.")
+    def compare_versions():
+        compare_versions_op()
+
+    return compare_versions
+
+
+# --- pull ------------------------------------------------------------------------------------------
+
+
+def pull(datasets: dict, assets: list[str] | None = None, log=print) -> list[Path]:
+    """Download the official versions to data/<published path>, skipping files that are up to date."""
+    store, reg = env()
+    s = settings()
+    done = []
+    for asset, row in reg.all_official().items():
+        if (assets and asset not in assets) or asset not in datasets:
+            continue
+        v = reg.get(row["version_id"])
+        for name, path in published(datasets, asset).items():
+            if not path:
+                continue
+            target = s.data / path
+            stamp = target.with_name(f".{target.name}.version")
+            if target.exists() and stamp.exists() and stamp.read_text() == v.id:
+                continue
+            log(f"{asset}: {name} -> data/{path} ({v.id})")
+            store.download(v.files[name]["key"], target)
+            stamp.write_text(v.id)
+            done.append(target)
+    return done
+
+
+class PullConfig(dg.Config):
+    datasets: list[str] = Field([], description="Datasets to pull; empty: all")
+
+
+def pull_job(datasets: dict):
+    @dg.op
+    def pull_official_op(context: dg.OpExecutionContext, config: PullConfig):
+        n = pull(datasets, config.datasets, context.log.info)
+        context.log.info(f"{len(n)} files updated in data/")
+
+    @dg.job(description="Download the official versions into data/ (the notebooks read them there).")
+    def pull_official():
+        pull_official_op()
+
+    return pull_official
+
+
+def pull_main() -> None:
+    from wdi.pipeline.assets import SOURCES, STAGES
+    files = pull({d.name: d for d in [*SOURCES, *STAGES]})
+    print(f"{len(files)} files updated in data/")
+

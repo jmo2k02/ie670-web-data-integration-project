@@ -15,31 +15,35 @@ plus the overlap between the two data sets.
 | `docs/` | course slides, submitted abstract (`abstract.pdf`, LaTeX in `abstract/`), evaluation of the candidate sources (`source-evaluation/`) |
 | `data/` | dumps, exports and pipeline outputs (git-ignored) |
 
-## Run everything (Docker + S3)
-
-The S3 bucket is the shared data folder: inputs, unified records and overlap results live there,
-under `S3_PREFIX` (default `ie670-wdi/`), with the same paths as in `data/`.
+## Run the pipeline (Dagster UI)
 
 ```bash
-cp .env.example .env                  # fill in the S3 credentials
+cp .env.example .env                  # S3 bucket, shared Postgres, your name (ask the team for the values)
 cp config.example.yaml config.yaml    # the parameters; the defaults reproduce the results below
-docker compose up                     # DBLP -> OpenAlex -> overlap, results also in ./data
+docker compose up -d                  # the pipeline UI on http://127.0.0.1:3000
 ```
 
-Each stage is skipped if its inputs, code and parameters are the same as in its last run
-(`manifests/<stage>.json` in the bucket), so a second `docker compose up` takes seconds and
-downloads only the outputs (`--pull`, set in `compose.yaml`; dblp.jsonl is 1.1 GB).
+In the UI, **Lineage** shows every dataset: the sources (`dblp_dump`, `openalex_export`) and the stages computed
+from them (`dblp_unified`, `openalex_unified`, `overlap`). **Materialize all** runs the stages; a stage whose
+code, config and input versions match an existing version (made by anyone) reuses it within seconds.
+Every run, by every teammate, is in the shared history.
 
-All parameters are in `config.yaml` (git-ignored; template and documentation in
-[`config.example.yaml`](config.example.yaml)): the DBLP AI venues and journals and
-`min_ai_papers`, the OpenAlex export, `min_ai_share` and AI subfields, the overlap's affiliation stop words
-and sample size. Change a value (or the code) and only the stages that use it run again. The outputs in the
-bucket are shared by the team, so try other values under your own `S3_PREFIX` in `.env`; a new parameter
-that should become the default goes into `config.example.yaml`. `docker compose run --rm pipeline --force overlap` reruns one stage
-anyway; `uv run wdi-pipeline` does the same without Docker.
+| Job (Jobs page) | What it does |
+|---|---|
+| `run_pipeline` | all stages (same as Materialize all) |
+| `refresh_dblp_dump` | fetch the current dump from dblp.org as a new version |
+| `register_dataset` | upload files made elsewhere (an OpenAlex export, a MapForce output) as a new version |
+| `promote_version` | make a version official; stages and notebooks read official versions |
+| `compare_versions` | report on two or more versions: config, input versions, metrics, changed records |
+| `pull_official` | download the official versions into `data/` (also `uv run wdi-pull`) |
 
-A new OpenAlex export goes to `data/openalex/<file>.json`; with `openalex.export: <file>.json` the next
-run uploads it and converts it. A file that is already in the bucket wins over the local copy.
+Every version is kept in the bucket (`versions/<dataset>/<version>/`) with the config, input versions, git
+commit and metrics it was made with. Promotion needs committed and pushed code. Shift-click **Materialize**
+to change the config for one run. To add a stage: [docs/adding-a-stage.md](docs/adding-a-stage.md); the
+design and its reasons: [docs/pipeline-design.md](docs/pipeline-design.md).
+
+Tests: `uv run pytest` and `npx playwright test` need the local test stack (made-up credentials, never the
+real bucket): `docker compose -p wdi-test -f compose.yaml -f compose.test.yaml --env-file .env.test up -d --build --wait`.
 
 ## Setup
 

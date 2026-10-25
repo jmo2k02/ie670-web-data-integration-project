@@ -1,7 +1,6 @@
-# only pyproject.toml, uv.lock, config.example.yaml and src/ go into the image
+# only pyproject.toml, uv.lock and src/ go into the image; the repo is mounted at runtime
 *
 !pyproject.toml
 !uv.lock
-!config.example.yaml
 !src/
 src/**/__pycache__

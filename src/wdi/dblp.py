@@ -108,15 +108,15 @@ def parse_person(el) -> dict:
             "affiliation": affiliation, "homepage": homepage}
 
 
-def is_ai_paper(tag: str, key: str) -> bool:
-    return ((tag == "inproceedings" and key.startswith(AI_PREFIXES))
-            or (tag == "article" and key.startswith(JOURNAL_PREFIXES)))
+def is_ai_paper(tag: str, key: str, conf_prefixes=AI_PREFIXES, journal_prefixes=JOURNAL_PREFIXES) -> bool:
+    return ((tag == "inproceedings" and key.startswith(conf_prefixes))
+            or (tag == "article" and key.startswith(journal_prefixes)))
 
 
-def ai_paper_counts(dump: Path) -> Counter:
+def ai_paper_counts(dump: Path, conf_prefixes=AI_PREFIXES, journal_prefixes=JOURNAL_PREFIXES) -> Counter:
     ai = Counter()
     for tag, el in records(dump):
-        if is_ai_paper(tag, el.get("key", "")):
+        if is_ai_paper(tag, el.get("key", ""), conf_prefixes, journal_prefixes):
             ai.update(a.text for a in el.iterfind("author"))
     return ai
 
@@ -177,9 +177,12 @@ def to_unified(p: dict, works: dict, orcids: dict) -> dict:
     )
 
 
-def convert(dump: Path, min_ai_papers: int = 3, name: str = "dblp", out_dir: Path | None = None) -> dict:
+def convert(dump: Path, min_ai_papers: int = 3, name: str = "dblp", out_dir: Path | None = None,
+            venues=AI_VENUES, journals=AI_JOURNALS) -> dict:
+    """venues: DBLP conference keys (conf/<key>/); journals: {subcategory: DBLP journal keys (journals/<key>/)}."""
     t0 = time.time()
-    ai = ai_paper_counts(dump)
+    journal_keys = [j for js in journals.values() for j in js]
+    ai = ai_paper_counts(dump, tuple(f"conf/{v}/" for v in venues), tuple(f"journals/{j}/" for j in journal_keys))
     print(f"pass 1/3: {len(ai):,} names with AI papers ({time.time() - t0:.0f}s)", flush=True)
     persons = ai_persons(dump, ai, min_ai_papers)
     print(f"pass 2/3: {len(persons):,} persons with >= {min_ai_papers} AI papers ({time.time() - t0:.0f}s)", flush=True)
@@ -189,8 +192,7 @@ def convert(dump: Path, min_ai_papers: int = 3, name: str = "dblp", out_dir: Pat
     for p in persons:
         out.write(to_unified(p, works, orcids))
     return out.close(input=f"{dump.name} ({time.strftime('%Y-%m-%d', time.localtime(dump.stat().st_mtime))})",
-                     selection=f">= {min_ai_papers} papers at {', '.join(AI_VENUES)} "
-                               f"or in {', '.join(j for js in AI_JOURNALS.values() for j in js)}",
+                     selection=f">= {min_ai_papers} papers at {', '.join(venues)} or in {', '.join(journal_keys)}",
                      runtime_seconds=round(time.time() - t0))
 
 

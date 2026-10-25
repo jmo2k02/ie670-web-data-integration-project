@@ -1,0 +1,31 @@
+# Dagster instance: run history in the shared Postgres, run logs in the S3 bucket.
+# The connection comes from .env (compose passes it; see compose.yaml).
+storage:
+  postgres:
+    postgres_db:
+      hostname: {env: POSTGRES_HOST}
+      port: {env: POSTGRES_PORT}
+      db_name: {env: POSTGRES_DB}
+      username: {env: POSTGRES_USER}
+      password: {env: POSTGRES_PASSWORD}
+      # Dagster's SQL is written for psycopg2; SQLAlchemy 2.1 would pick psycopg 3 (also installed)
+      scheme: postgresql+psycopg2
+
+# Launch runs right away from the UI that started them. A queue would let every teammate's daemon pick up
+# everyone's queued runs from the shared database.
+run_coordinator:
+  module: dagster._core.run_coordinator
+  class: DefaultRunCoordinator
+
+compute_logs:
+  module: dagster_aws.s3.compute_log_manager
+  class: S3ComputeLogManager
+  config:
+    bucket: {env: S3_BUCKET_NAME}
+    prefix: {env: DAGSTER_LOG_PREFIX}
+    endpoint_url: {env: S3_ENDPOINT_URL}
+    region: {env: S3_REGION}
+    local_dir: /tmp/dagster-compute-logs
+
+telemetry:
+  enabled: false

@@ -1,0 +1,222 @@
+"""Stages and sources, and how they become Dagster assets.
+
+A Stage computes datasets in Python. When Dagster materializes it, run_stage
+  1. resolves each input to a version: the one this run produced (or reused), else the official one,
+  2. computes the fingerprint (hash of the stage's code files, its config, the input version ids),
+  3. reuses an existing version with the same fingerprint (from any teammate), unless the code has
+     uncommitted changes or the run sets force,
+  4. otherwise runs the stage function, uploads its files as a new version and records it.
+
+A Source is a dataset that enters from outside: fetched by a refresh job, or uploaded with the
+register job (a team export, or the output of a MapForce mapping: kind "external").
+"""
+
+import copy
+import hashlib
+import json
+import shutil
+import time
+import uuid
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+
+import dagster as dg
+from pydantic import Field, create_model
+
+from wdi.config import CONFIG
+from wdi.pipeline.provenance import provenance
+from wdi.pipeline.registry import Registry, Version
+from wdi.pipeline.settings import settings
+from wdi.pipeline.store import Store, version_key
+
+CODE = Path(__file__).resolve().parents[1]  # src/wdi
+
+
+@dataclass
+class Stage:
+    name: str
+    fn: Callable[["StageRun"], dict | None]  # returns metrics
+    inputs: list[str]
+    outputs: dict[str, str | None]  # file name -> published path below data/ (None: not published)
+    code: list[str]  # files in src/wdi/ whose change makes a new version
+    config: str | None = None  # section of config.yaml; editable per run in the launchpad
+    records: tuple[str, str] | None = None  # (JSON Lines file, key field) for record-level comparison
+    description: str = ""
+    group: str = "pipeline"
+
+
+@dataclass
+class Source:
+    name: str
+    outputs: dict[str, str | None]
+    description: str = ""
+    kind: str = "source"  # "source" (raw data) or "external" (made outside, e.g. by a MapForce mapping)
+    refresh: Callable[[Path], dict] | None = None  # downloads the files into a folder, returns the origin
+    records: tuple[str, str] | None = None
+    group: str = "sources"
+
+
+@dataclass
+class StageRun:
+    """What a stage function gets: its inputs, where to write, its config."""
+    store: Store
+    inputs: dict[str, Version]
+    out_dir: Path
+    config: dict
+    log: object = None
+    _paths: dict = field(default_factory=dict)
+
+    def input(self, asset: str, name: str) -> Path:
+        """Local path of a file of an input dataset (downloaded on first use, then cached)."""
+        return self.store.fetch(self.inputs[asset], name)
+
+    def output(self, name: str) -> Path:
+        return self.out_dir / name
+
+
+@cache
+def env() -> tuple[Store, Registry]:
+    s = settings()
+    return Store(s), Registry(s.pg_conninfo)
+
+
+def new_version_id(asset: str, run_id: str | None = None) -> str:
+    return f"{asset}@{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}-{(run_id or uuid.uuid4().hex)[:8]}"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fingerprint(code: dict, config: dict, inputs: dict) -> str:
+    return hashlib.sha256(json.dumps({"code": code, "config": config, "inputs": inputs},
+                                     sort_keys=True).encode()).hexdigest()
+
+
+def resolve(reg: Registry, asset: str, run_id: str) -> Version:
+    """The version of an input that a stage reads: made or reused in this run, else the official one."""
+    vid = reg.run_output(run_id, asset) or reg.official(asset)
+    if vid is None:
+        raise dg.Failure(f"No version of '{asset}' to read: it has no official version and this run did not make "
+                         f"one. Materialize it in the same run, or promote one of its versions.")
+    return reg.get(vid)
+
+
+def upload_version(store: Store, v: Version, paths: dict[str, Path], diff: str = "",
+                   in_bucket: dict[str, str] | None = None) -> None:
+    """Upload the files of a new version, then its record (version.json, config.yaml, code.diff).
+    in_bucket: {file name: full key} of files already in the bucket, copied server-side instead of uploaded."""
+    d = v.dir
+    for name, path in paths.items():
+        key = version_key(v.asset, d, name)
+        if in_bucket and name in in_bucket:
+            store.copy(in_bucket[name], key, absolute_src=True)
+        else:
+            store.upload(path, key)
+        v.files[name] = {"key": key, "size": path.stat().st_size}
+    if diff:
+        store.put_text(version_key(v.asset, d, "code.diff"), diff)
+    store.put_text(version_key(v.asset, d, "config.yaml"), json.dumps(v.config, indent=2, ensure_ascii=False))
+    store.put_json(version_key(v.asset, d, "version.json"), v.record())
+
+
+def metadata(store: Store, v: Version, reused: bool = False) -> dict:
+    """What the Dagster UI shows for a materialization; numeric metrics are plotted over time."""
+    commit = (v.git.get("commit") or "none")[:10] + (" (uncommitted changes)" if v.git.get("dirty") else "")
+    md = {
+        "version": dg.MetadataValue.text(v.id),
+        "status": dg.MetadataValue.text(f"reused (made {v.created_at:%Y-%m-%d %H:%M} by {v.created_by})"
+                                        if reused else "computed"),
+        "made by": dg.MetadataValue.text(v.created_by),
+        "git commit": dg.MetadataValue.text(commit),
+        "inputs": dg.MetadataValue.md("\n".join(f"- `{a}`: `{i}`" for a, i in v.inputs.items()) or "none"),
+    }
+    for k, val in v.metrics.items():
+        if isinstance(val, (int, float)) and not isinstance(val, bool):
+            md[k] = val
+    md["config"] = dg.MetadataValue.json(v.config)
+    md["location"] = dg.MetadataValue.text(store.url(f"versions/{v.asset}/{v.dir}/"))
+    return md
+
+
+def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.MaterializeResult:
+    store, reg = env()
+    s = settings()
+    force = cfg.pop("force", False)
+    run_id = context.run.run_id
+    inputs = {a: resolve(reg, a, run_id) for a in stage.inputs}
+    git, diff = provenance(s.repo)
+    code = {f: sha256_file(CODE / f) for f in stage.code}
+    fp = fingerprint(code, cfg, {a: v.id for a, v in inputs.items()})
+
+    if not git["dirty"] and not force and (old := reg.find_reusable(stage.name, fp)):
+        context.log.info(f"Reusing {old.id}: same code, config and inputs (made by {old.created_by}).")
+        reg.set_run_output(run_id, stage.name, old.id, reused=True)
+        return dg.MaterializeResult(metadata=metadata(store, old, reused=True), data_version=dg.DataVersion(old.id))
+    if git["dirty"]:
+        context.log.info(f"Uncommitted code changes ({', '.join(git['changed_files'][:5])}): computing, and this "
+                         f"version will not be reused or promoted.")
+
+    v = Version(id=new_version_id(stage.name, run_id), asset=stage.name, kind="computed", created_by=s.user,
+                run_id=run_id, fingerprint=fp, reusable=not git["dirty"], git=git, config=cfg,
+                inputs={a: iv.id for a, iv in inputs.items()}, origin={"stage_code": code})
+    out_dir = s.data / "work" / run_id / stage.name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    try:
+        v.metrics = dict(stage.fn(StageRun(store, inputs, out_dir, copy.deepcopy(cfg), context.log)) or {})
+        v.metrics["runtime_seconds"] = round(time.time() - t0)
+        missing = [n for n in stage.outputs if not (out_dir / n).exists()]
+        if missing:
+            raise dg.Failure(f"Stage '{stage.name}' did not write {', '.join(missing)}")
+        upload_version(store, v, {n: out_dir / n for n in stage.outputs}, diff if git["dirty"] else "")
+        reg.add(v)
+        reg.set_run_output(run_id, stage.name, v.id, reused=False)
+    finally:
+        shutil.rmtree(out_dir, ignore_errors=True)
+    context.log.info(f"New version {v.id}")
+    return dg.MaterializeResult(metadata=metadata(store, v), data_version=dg.DataVersion(v.id))
+
+
+def py_type(value):
+    """Config field type for a config.yaml value (as Dagster's launchpad needs a typed schema)."""
+    if isinstance(value, bool):
+        return bool
+    if isinstance(value, (int, float)):
+        return type(value) if isinstance(value, int) else float
+    if isinstance(value, list):
+        return list[py_type(value[0]) if value else str]
+    if isinstance(value, dict):
+        return dict[str, py_type(next(iter(value.values()))) if value else str]
+    return str
+
+
+def config_class(stage: Stage, config: dict = CONFIG):
+    """A Dagster Config with the stage's config.yaml section as defaults, plus force."""
+    section = config.get(stage.config, {}) if stage.config else {}
+    fields = {k: (py_type(v), Field(default_factory=lambda v=v: copy.deepcopy(v))) for k, v in section.items()}
+    fields["force"] = (bool, Field(False, description="Recompute even if an identical version exists"))
+    return create_model(f"{stage.name}_config", __base__=dg.Config, **fields)
+
+
+def stage_asset(stage: Stage, config: dict = CONFIG):
+    Cfg = config_class(stage, config)
+
+    @dg.asset(name=stage.name, deps=[dg.AssetKey(a) for a in stage.inputs], description=stage.description,
+              group_name=stage.group, kinds={"python"})
+    def _asset(context: dg.AssetExecutionContext, config: Cfg) -> dg.MaterializeResult:
+        return run_stage(stage, context, config.model_dump())
+
+    return _asset
+
+
+def source_spec(src: Source) -> dg.AssetSpec:
+    how = "refresh_" + src.name if src.refresh else "register_dataset"
+    return dg.AssetSpec(src.name, group_name=src.group, kinds={"s3"},
+                        description=f"{src.description}\n\nNew versions come only from the `{how}` job.")

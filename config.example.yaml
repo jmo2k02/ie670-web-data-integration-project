@@ -1,10 +1,9 @@
-# Parameters of the pipeline (`docker compose up`, `uv run wdi-pipeline` and the single commands).
+# Parameters of the pipeline stages (Dagster UI: `docker compose up -d`; the single `uv run` commands too).
 # Template: copy to config.yaml (git-ignored) and edit there. Without config.yaml, `uv run` uses this file.
 #
-# Each stage stores its section of this file in its fingerprint (manifests/<stage>.json in the bucket):
-# change a value and the next run reruns that stage and the stages after it; everything else is skipped.
-# The outputs in the bucket are shared: to try other values without overwriting the team's results,
-# set your own S3_PREFIX in .env (e.g. ie670-wdi-yourname).
+# Each section is the config of one stage. The Dagster launchpad opens with these values and can change
+# them for one run; every version stores the complete config it was made with. A stage whose code, config
+# and input versions equal an existing version reuses it instead of running again.
 # S3 credentials are not here but in .env (see .env.example).
 
 dblp:
@@ -50,10 +49,6 @@ dblp:
       widm: WIREs Data Mining and Knowledge Discovery
 
 openalex:
-  # The team export to convert: a file in openalex/ of the bucket (or data/openalex/ locally, from where
-  # the next run uploads it). All team exports share the same fields.
-  export: high_profile_ai_authors.json
-
   # Keep authors with at least this share of their topic counts in ai_subfields (0 = keep all;
   # the seed of the abstract uses 0.2 on all_authors_by_subfield.json).
   min_ai_share: 0.0
