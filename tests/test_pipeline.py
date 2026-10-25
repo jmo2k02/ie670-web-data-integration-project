@@ -111,24 +111,28 @@ def test_overlap_by_doi(tmp_path):
             unified("dblp", "carl", "Carl C", "0000-0000-0003-0003", dois=["10.1/c1", "10.1/c2"]),  # below the minimum
             unified("dblp", "dora", "Dora D", dois=[f"10.1/d{i}" for i in range(5)]),  # two records share them all
             unified("dblp", "emil", "Emil E", dois=["10.1/elsewhere"]),
-            unified("dblp", "finn", "Finn F")]
+            unified("dblp", "finn", "Finn F"),
+            # Gina, a student of Hans, who is in OpenAlex only: Hans's own DBLP record is his partner, not Gina
+            unified("dblp", "gina", "Gina G", dois=[f"10.1/h{i}" for i in range(6)]),
+            unified("dblp", "hans", "Hans H", dois=[f"10.1/h{i}" for i in range(20)])]
     right = [unified("openalex", "A1", "A. Alice", "0000-0000-0001-0001", dois=[*joint, "10.1/a1", "10.1/a2"]),
              unified("openalex", "B1", "B. Bob", "0000-0000-0009-0009", dois=[*joint, *(f"10.1/b{i}" for i in range(9))]),
              unified("openalex", "C1", "C. Carl", dois=["10.1/c1", "10.1/c2"]),
              unified("openalex", "D1", "D. Dora", dois=[f"10.1/d{i}" for i in range(5)]),
-             unified("openalex", "D2", "D. Dora", dois=[f"10.1/d{i}" for i in range(5)])]
+             unified("openalex", "D2", "D. Dora", dois=[f"10.1/d{i}" for i in range(5)]),
+             unified("openalex", "H1", "H. Hans", dois=[f"10.1/h{i}" for i in range(20)])]
     for name, rows in (("l.jsonl", left), ("r.jsonl", right)):
         (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
 
     res = overlap.overlap(tmp_path / "l.jsonl", tmp_path / "r.jsonl", min_shared_dois=5)
     dm = res["doi_matching"]
     # Alice shares 10 DOIs with her own record and 8 with Bob's: her own record is the DOI partner
-    assert res["confirmed_by_doi"] == 2
-    assert dm["status"] == {"doi_partner": 2, "below_min": 1, "tied": 1, "none": 1, "no_dois": 1}
-    assert dm["orcid_check"] == {"correct": 1, "wrong": 1, "unverified": 0} and dm["precision"] == 0.5
+    assert res["confirmed_by_doi"] == 3
+    assert dm["status"] == {"doi_partner": 3, "below_min": 1, "tied": 1, "not_mutual": 1, "none": 1, "no_dois": 1}
+    assert dm["orcid_check"] == {"correct": 1, "wrong": 1, "unverified": 1} and dm["precision"] == 0.5
     assert [(p["left"]["source_id"], p["right"]["source_id"], p["shared_dois"]) for p in res["sample_doi_correct"]] \
         == [("alice", "A1", 10)]
     assert res["sample_doi_wrong"][0]["right"]["source_id"] == "B1"  # Bob's iDs differ on purpose
 
     # the minimum is configurable: at 2, Carl is confirmed too
-    assert overlap.overlap(tmp_path / "l.jsonl", tmp_path / "r.jsonl", min_shared_dois=2)["confirmed_by_doi"] == 3
+    assert overlap.overlap(tmp_path / "l.jsonl", tmp_path / "r.jsonl", min_shared_dois=2)["confirmed_by_doi"] == 4

@@ -93,7 +93,8 @@ overlap:
                           department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
 
   # Confirmed by DOI: a record's DOI partner (the one record of the other set with the most DOIs in common,
-  # no tie) needs at least this many shared DOIs.
+  # no tie, and mutual: the partner has the most in common with this record too) needs at least this many
+  # shared DOIs.
   min_shared_dois: 5
 
   # Random correct and wrong name matches and DOI partners saved in overlap/<left>__<right>.json for manual inspection.

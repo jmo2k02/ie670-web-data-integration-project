@@ -4,10 +4,11 @@ Three measurements (the ORCID iD is never a matching attribute):
 
 1. Confirmed overlap: researchers whose ORCID iD occurs in both data sets.
 2. Confirmed by DOI: every record of the left set is compared with the right records it shares DOIs with
-   (DOIs in the works of both). The one right record with the most shared DOIs is its DOI partner; with at
-   least min_shared_dois (config.yaml) the record is confirmed by DOI. A tie for the most means no partner:
-   co-authors share DOIs too, the person's own record usually shares the most. Each DOI partner is checked
-   with the ORCID iDs like a name match (precision).
+   (DOIs in the works of both). Co-authors share DOIs too, so the DOI partner is the one right record with
+   the most shared DOIs, and that right record must share the most with this left record as well (mutual):
+   a student whose advisor is on the other side only is no partner of the advisor. A tie for the most means
+   no partner. With at least min_shared_dois (config.yaml) the record is confirmed by DOI. Each DOI partner is
+   checked with the ORCID iDs like a name match (precision).
 3. Name matching, ORCID removed. Every record of the left set is looked up in the right set:
      exact normalised name (name or any name variant), one candidate -> "name_unique"
      several candidates, current affiliation picks one                 -> "name_affiliation"
@@ -88,21 +89,38 @@ class DoiIndex:
             for d in dois(r):
                 self.by_doi[d].append(i)
 
-    def match(self, rec: dict, min_shared: int) -> tuple[str, dict | None, int]:
-        """(status, DOI partner or None, its shared DOIs); status as in overlap_schema.DoiStatus."""
-        mine = dois(rec)
-        if not mine:
+    def best(self, rec: dict) -> tuple[int | None, int, bool]:
+        """(index of the record with the most DOIs shared with rec or None, that number, tied for the most)."""
+        top = Counter(i for d in dois(rec) for i in self.by_doi.get(d, ())).most_common(2)
+        if not top:
+            return None, 0, False
+        return top[0][0], top[0][1], len(top) > 1 and top[1][1] == top[0][1]
+
+
+class DoiMatcher:
+    """DOI partners: the right record with the most shared DOIs, if the left record is also the one with the
+    most shared DOIs from the right record's side (mutual), so a co-author present on one side only is no
+    partner."""
+
+    def __init__(self, left: list[dict], right: list[dict]):
+        self.left, self.right = DoiIndex(left), DoiIndex(right)
+
+    def match(self, i: int, min_shared: int) -> tuple[str, dict | None, int]:
+        """(status, DOI partner or None, shared DOIs) of left record i; status as in overlap_schema.DoiStatus."""
+        a = self.left.records[i]
+        if not dois(a):
             return "no_dois", None, 0
-        shared = Counter(i for d in mine for i in self.by_doi.get(d, ()))
-        if not shared:
+        j, n, tied = self.right.best(a)
+        if j is None:
             return "none", None, 0
-        top = shared.most_common(2)
-        n = top[0][1]
         if n < min_shared:
             return "below_min", None, n
-        if len(top) > 1 and top[1][1] == n:
+        if tied:
             return "tied", None, n
-        return "doi_partner", self.records[top[0][0]], n
+        back, _, back_tied = self.left.best(self.right.records[j])
+        if back != i or back_tied:
+            return "not_mutual", None, n
+        return "doi_partner", self.right.records[j], n
 
 
 KEEP = ("source_id", "name", "orcid", "current_affiliation", "paper_count")
@@ -132,18 +150,18 @@ def overlap(left_path: Path, right_path: Path, affiliation_stopwords=None, sampl
     min_shared = OVERLAP["min_shared_dois"] if min_shared_dois is None else min_shared_dois
     left, right = list(read(left_path)), list(read(right_path))
     lo, ro = {r["orcid"] for r in left if r["orcid"]}, {r["orcid"] for r in right if r["orcid"]}
-    idx, didx = NameIndex(right, stop), DoiIndex(right)
+    idx, didx = NameIndex(right, stop), DoiMatcher(left, right)
 
     status, check, doi_status, doi_check = Counter(), Counter(), Counter(), Counter()
     samples, doi_samples = defaultdict(list), defaultdict(list)
-    for a in left:
+    for i, a in enumerate(left):
         s, b = idx.match(a)
         status[s] += 1
         if b is not None:
             verdict = orcid_verdict(a, b)
             check[verdict] += 1
             samples[verdict].append(pair(a, b, s))
-        s, b, shared = didx.match(a, min_shared)
+        s, b, shared = didx.match(i, min_shared)
         doi_status[s] += 1
         if b is not None:
             verdict = orcid_verdict(a, b)

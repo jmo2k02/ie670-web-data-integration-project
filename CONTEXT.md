@@ -15,7 +15,7 @@ The DOIs that occur in the works of both records of a pair.
 _Avoid_: common works, DOI matches
 
 **DOI partner**:
-The one record of the other data set that has the most shared DOIs with a record, with no other record tied for most.
+The one record of the other data set that has the most shared DOIs with a record, with no tie, and that has the most shared DOIs with this record in turn (mutual).
 _Avoid_: best match, DOI candidate
 
 **Confirmed by DOI**:

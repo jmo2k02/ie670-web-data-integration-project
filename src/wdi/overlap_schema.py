@@ -75,6 +75,8 @@ class DoiStatus(_Model):
     """The right record with the most shared DOIs has fewer than min_shared_dois."""
     tied: int = 0
     """At least min_shared_dois shared DOIs, but two or more right records have the same, highest number."""
+    not_mutual: int = 0
+    """The right record with the most shared DOIs shares more (or as many) with another left record."""
     none: int = 0
     """No right record shares a DOI with the record."""
     no_dois: int = 0
@@ -82,7 +84,8 @@ class DoiStatus(_Model):
 
 
 class DoiMatching(_Model):
-    """DOI matching: the DOI partner of a record is the one right record with the most shared DOIs."""
+    """DOI matching: the DOI partner of a record is the one right record with the most shared DOIs, which in
+    turn shares the most with this record (mutual)."""
 
     min_shared_dois: int
     """Shared DOIs a DOI partner needs at least (overlap.min_shared_dois in config.yaml)."""
