@@ -39,6 +39,17 @@ def test_dblp(tmp_path):
     assert r["citation_count"] is None and r["country"] is None
 
 
+def test_dblp_journals(tmp_path):
+    # Bob has 1 NeurIPS paper; two TPAMI articles lift him to 3 AI papers, a non-AI journal does not count
+    extra = "".join(f'<article key="journals/{j}/B{i}"><author>Bob Byron</author><title>T{i}</title><year>2023</year>'
+                    f'<journal>J</journal></article>\n' for i, j in enumerate(["pami", "pami", "jacm"]))
+    dump = tmp_path / "dblp.xml"
+    dump.write_text(DBLP_XML.replace("</dblp>", extra + "</dblp>"))
+    assert dblp.convert(dump, out_dir=tmp_path)["records"] == 2
+    bob = next(r for r in read(tmp_path / "dblp.jsonl") if r["name"] == "Bob Byron")
+    assert bob["paper_count"] == 4  # NeurIPS paper + all three articles: works are not limited to AI venues
+
+
 def oa(id_, name, share_ai=True, **kw):
     sub = "Artificial Intelligence" if share_ai else "Geophysics"
     return {"id": f"https://openalex.org/{id_}", "display_name": name, "orcid": kw.get("orcid"),

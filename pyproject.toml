@@ -14,7 +14,11 @@ openalex-to-unified = "wdi.openalex:main"
 overlap = "wdi.overlap:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "pytest>=8",
+]
 
 [build-system]
 requires = ["hatchling"]

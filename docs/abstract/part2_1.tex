@@ -1,0 +1,183 @@
+% Project abstract, part 2.1: schema and basic profile of each data set (slide 13).
+% Include with \input{part2_1} inside the section on the data sets.
+% Needs \usepackage{booktabs,tabularx,array} in the preamble.
+% Table 1 follows the layout required on slide 14 of the project introduction.
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\subsection{Schema and Basic Profile of each Data Set}
+
+Every data set describes one class, \emph{Researcher}. Papers are not a class of their own; they
+appear in list attributes such as papers, coauthors and venues. Table~\ref{tab:datasets} profiles
+the data sets and Table~\ref{tab:attributes} compares their attributes. Name, paper count, papers
+and venues are filled almost everywhere, while affiliation, ORCID and homepage differ most between
+the data sets. We select AI researchers by their papers at the main AI venues\footnote{AAAI, IJCAI,
+NeurIPS, ICML, ICLR, KDD, CVPR, ICCV, ECCV, ACL, EMNLP, NAACL.} and, in OpenAlex, by research topic.
+
+\begin{table}
+\caption{Datasets}\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}L{1.55cm}L{2.0cm}L{1.0cm}R{1.05cm}R{1.4cm}Y@{}}
+\toprule
+\textbf{Dataset} & \textbf{Source(*)} & \textbf{Format} & \textbf{\# of entities} & \textbf{\# of \mbox{attributes}} & \textbf{List of attributes (**)} \\
+\midrule
+OpenAlex & OpenAlex API, author export by a team member & json & 89,400 & 14 &
+  id, name, name variants, ORCID, affiliation history (list), last known institution, country,
+  works count, citation count, h-index, i10-index, topics (list), works per year, first year \\
+DBLP & XML dump dblp.org/xml/ dblp.xml.gz & xml & 72,528 & 15 &
+  name, DBLP id, name variants (MV), affiliation (MV), affiliation history (MV), homepage (MV),
+  ORCID (MV), Google Scholar id (MV), Wikidata id (MV), awards (MV), paper count,
+  first/last year, papers (list), coauthors (list), research areas (list) \\
+CSRankings & CSV files from GitHub (emeryberger/ CSrankings) & csv & 12,140 & 12 &
+  name, affiliation, homepage, country, region, Google Scholar id, ORCID, name variants (MV),
+  research areas (list), AI paper count, first/last year, awards (MV) \\
+ACL Anthology & XML and JSON files from GitHub (acl-org/ acl-anthology) & xml & 47,520 & 14 &
+  person id, name, given name, family name, name variants (MV), ORCID (MV), OpenReview id (MV),
+  affiliation (MV), affiliation history (MV), education (MV), paper count, papers (list),
+  coauthors (list), venues (list) \\
+Semantic Scholar & Graph API (paper/ search/bulk, author/batch) & json & 30,645 & 10 &
+  author id, name, DBLP id, ORCID (MV), affiliations (MV), homepage (MV), paper count,
+  citation count, h-index, papers (list) \\
+Conference proceedings & Scraped HTML index pages (PMLR, NeurIPS, CVF) & html & 53,388 & 9 &
+  name, given name, family name, name variants (MV), paper count, papers (list),
+  coauthors (list), venues (list), first/last year \\
+AMiner 2014 & AMiner-Author file, AMiner open data & txt & 111,237 & 9 &
+  id, name, affiliation (MV), paper count, citation count, h-index, P-index, UP-index,
+  research interests (list) \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\raggedright
+(*) Access method. All sources were accessed
+in October 2026 without login.\\
+(**) (MV) marks attributes with more than 30\,\% missing values.
+\end{table}
+
+\begin{table}
+\caption{Attribute overview: share of records with a value}\label{tab:attributes}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}Yrrrrrrr@{}}
+\toprule
+\textbf{Attribute} & \textbf{OpenAlex} & \textbf{DBLP} & \textbf{CSRank.} & \textbf{ACL} & \textbf{S2} & \textbf{Proc.} & \textbf{AMiner} \\
+\midrule
+name                       & 100 & 100 & 100 & 100 & 100 & 100 & 100 \\
+given / family name        & -- & -- & -- & 100 & -- & der. & -- \\
+name variants (list)       & 100 & \textit{8} & \textit{18} & \textit{4} & -- & \textit{1} & -- \\
+ORCID                      & 78 & \textit{58} & 73 & \textit{43} & \textit{5} & -- & -- \\
+DBLP id                    & -- & 100 & 100 & -- & 89 & -- & -- \\
+other ids (Scholar, OpenReview, Wikidata) & -- & \textit{8--12} & 90 & \textit{63} & -- & -- & -- \\
+affiliation (current)      & 82 & \textit{22} & 100 & \textit{64} & \textit{8} & -- & \textit{63} \\
+affiliation history (list) & 95 & \textit{7} & -- & \textit{64} & -- & -- & -- \\
+country                    & 81 & der. & 100 & -- & -- & -- & -- \\
+homepage                   & -- & \textit{13} & 100 & -- & \textit{6} & -- & -- \\
+education                  & -- & -- & -- & \textit{2} & -- & -- & -- \\
+paper count                & 100 & 100 & 100\rlap{$^a$} & 100\rlap{$^a$} & 100 & 100\rlap{$^a$} & 100\rlap{$^b$} \\
+papers, coauthors (lists)  & -- & 100 & -- & 100 & avail. & 100 & -- \\
+venues, areas, topics (list) & 100 & 100 & 100 & 100 & -- & 100 & 99 \\
+citation count             & 100 & -- & -- & -- & 100 & -- & 100\rlap{$^b$} \\
+h-index                    & 100 & -- & -- & -- & 100 & -- & 100\rlap{$^b$} \\
+first / last year          & 100 & 100 & 100 & 100 & -- & 100 & -- \\
+awards (list)              & -- & \textit{0.1} & \textit{4} & -- & -- & -- & -- \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\raggedright
+Values in \%. \textit{Italic}: more than 30\,\% missing (MV). --: attribute not in the data set;
+der.: derived from other fields; avail.: available, fill rate not measured. $^a$ counted only within that source (AI venues, ACL venues,
+crawled volumes); $^b$ values from about 2014. Measured on all records, except DBLP, the ACL
+Anthology and Semantic Scholar (random samples of 938, 1,000 and 1,000 researchers).
+\end{table}
+
+\subsubsection{OpenAlex.}
+OpenAlex is an open scholarly graph run by OurResearch. It combines Crossref, ORCID, ROR,
+publisher and repository metadata and the former Microsoft Academic Graph, and it builds author
+profiles by automatic disambiguation. A team member exported the authors through the OpenAlex API
+as one JSON file of 2\,GB. The file is not valid JSON: the array closes after 299\,MB and the
+remaining records follow without an opening bracket, so we read the file as a stream and repair
+this boundary while reading. The data is licensed CC0.
+
+The export has 89,400 researchers. Only 44,902 of them have at least 20\,\% of their topics in AI
+or Computer Vision; the others work in fields such as physics and geophysics. No attribute is more
+than 30\,\% empty (ORCID 78\,\%, last known institution 82\,\%, affiliation history 95\,\%). The
+export holds only prolific authors, with a median of 136 works, and some records merge several
+people: 1,841 records list 20 or more name variants.
+
+\subsubsection{DBLP.}
+DBLP is a computer science bibliography that staff at Schloss Dagstuhl curate by hand from
+publisher and venue tables of contents and from arXiv. The staff also add affiliations and
+homepages to person records. We downloaded the full XML dump (dblp.xml.gz, 1.1\,GB) and parsed it
+as a stream. The search API and the person pages sit behind a bot check, which leaves the dump as
+the only access path. The data is licensed CC0.
+
+In the dump, 72,528 researchers have at least three papers at the AI venues and 42,919 have at
+least five; we exclude the disambiguation pages that DBLP keeps for ambiguous names. Attributes
+derived from publications are complete. Descriptive attributes are sparse: affiliation is filled
+for 22\,\%, homepage for 13\,\%, Wikidata id for 12\,\%, and Google Scholar id and name variants
+for 8\,\% each. ORCID reaches 58\,\% if we also take the ORCIDs on a person's publications.
+
+\subsubsection{CSRankings.}
+CSRankings ranks computer science departments by the publications of their faculty. Contributors
+maintain its faculty list through reviewed pull requests on GitHub, while names and paper counts
+come from DBLP. We downloaded four CSV files (26\,MB) from the GitHub repository
+\mbox{emeryberger}/\allowbreak\mbox{CSrankings}, among them csrankings.csv with the faculty list. The licence is
+CC BY-NC-ND 4.0.
+
+Of the 34,655 faculty members, 12,140 have papers at the AI venues. Students and industry
+researchers are not included. Name, affiliation, homepage and country are complete, Google Scholar
+id is filled for 90\,\% and ORCID for 73\,\% after removing placeholder values. Name variants
+(18\,\%) and awards (4\,\%) are mostly missing, and there is no affiliation history.
+
+\subsubsection{ACL Anthology.}
+The ACL Anthology is the official archive of the Association for Computational Linguistics.
+Conference organisers deliver their proceedings from the submission systems (START, OpenReview),
+where authors enter their names, affiliations and ORCIDs, and editors curate the name variants.
+We downloaded the GitHub repository \mbox{acl-org}/\allowbreak\mbox{acl-anthology} (58\,MB), which has one XML file
+per volume and a people.json file. The metadata is licensed CC BY 4.0.
+
+Between 2023 and 2025, 47,520 researchers published at the main ACL venues (134,460 over all
+years). Of these, 26,868 have no verified Anthology id and are identified only by name.
+Affiliation is filled for 64\,\%, because only papers from 2022 on carry it. OpenReview id is
+filled for 63\,\%, ORCID for 43\,\%, name variants for 4\,\% and education for 2\,\%.
+
+\subsubsection{Semantic Scholar.}
+Semantic Scholar is the scholarly search engine of the Allen Institute for AI. Its data comes from
+publisher feeds, arXiv, DBLP, the ACL Anthology, its own PDF crawl and formerly the Microsoft
+Academic Graph. Author profiles are built by automatic disambiguation, and authors can correct
+their own profile. We used the Graph API: paper/search/bulk returned the 8,346 papers of the three
+venues and author/batch the author records. No key is needed, but anonymous requests share one
+rate limit; in a test, 12 of 42 requests were rejected with HTTP 429. A free key gives one request
+per second.
+
+The papers of NeurIPS 2023, ICLR 2024 and ICML 2023 have 30,645 distinct authors. Name, paper
+count, citation count and h-index are complete and the DBLP id is filled for 89\,\%. Affiliation
+(8\,\%), homepage (6\,\%) and ORCID (5\,\%) are mostly missing. Some people are split over several
+profiles, while others share one.
+
+\subsubsection{Conference proceedings.}
+The proceedings websites publish the accepted-paper lists that the organisers export from their
+submission systems. We scraped nine static HTML index pages: PMLR volumes 202, 235 and 267 for
+ICML, proceedings.neurips.cc for NeurIPS and openaccess.thecvf.com for CVPR, each for 2023 to 2025.
+Together they list 23,805 papers. Copyright stays with the authors and publishers.
+
+Without identifiers, a researcher is a normalised name string, and the pages contain 53,388 of
+them. NeurIPS 2025 is nearly missing, with only 64 papers online. There are no identifiers,
+affiliations or homepages; all attributes come from the paper lists, and only 1\,\% of the names
+have spelling variants.
+
+\subsubsection{AMiner 2014.}
+AMiner is an academic search system of Tsinghua University. It extracted researcher profiles
+automatically from crawled homepages and from bibliographic databases, mainly DBLP and ACM. We
+downloaded the AMiner-Author file (175\,MB zip, 1,712,433 persons) from the AMiner open data page;
+the current AMiner API needs a paid token. The licence is ODC-BY.
+
+The file lists AI keywords among the research interests of 111,237 researchers. Affiliation is
+filled for 63\,\%. Paper count, citation count, h-index and interests are complete but date from
+about 2014. There is no ORCID or country, and some people are split over several records.

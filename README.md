@@ -3,6 +3,18 @@
 AI researchers from DBLP and OpenAlex in one integrated schema (project abstract, Table 3),
 plus the overlap between the two data sets.
 
+## Layout
+
+| Path | Content |
+|---|---|
+| `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex) and the overlap check |
+| `tests/` | pipeline tests (`uv run pytest`) |
+| `notebooks/` | walk-throughs: 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
+| `samples/dblp/` | 7.8 MB raw-XML sample of the dump (300 AI persons and their papers) |
+| `report/` | final report (LNCS LaTeX) |
+| `docs/` | course slides, submitted abstract (`abstract.pdf`, LaTeX in `abstract/`), evaluation of the candidate sources (`source-evaluation/`) |
+| `data/` | dumps, exports and pipeline outputs (git-ignored) |
+
 ## Setup
 
 Needs [uv](https://docs.astral.sh/uv/). From the repo root:
@@ -27,8 +39,10 @@ uv run overlap
 
 Options:
 
-- `dblp-to-unified --min-ai-papers 5` selects DBLP persons with at least 5 papers at the 12 AI
-  conferences (AAAI, IJCAI, CVPR, ECCV, ICCV, ICML, ICLR, KDD, NeurIPS, ACL, EMNLP, NAACL). Default 3.
+- `dblp-to-unified --min-ai-papers 5` selects DBLP persons with at least 5 AI papers. Default 3. AI papers
+  are papers at the 12 AI conferences of CSRankings (AAAI, IJCAI, CVPR, ECCV, ICCV, ICML, ICLR, KDD,
+  NeurIPS, ACL, EMNLP, NAACL) and articles in 12 AI journals (the top 3 journals of four Google Scholar
+  Metrics subcategories, `AI_JOURNALS` in `src/wdi/dblp.py`).
 - `openalex-to-unified --min-ai-share 0.2` keeps authors with at least 20 % of their topics in AI or
   Computer Vision. Default: keep all. Every team export works as input (they share the same fields);
   the broken JSON of `all_authors_by_subfield.json` is repaired while reading.
@@ -68,5 +82,6 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
   Each name match is checked against the iDs (correct / wrong / unverified) to get its precision.
 - **Estimated overlap** = confirmed + unverified name matches × precision.
 
-Result for DBLP (16 Oct 2026 dump, 73,499) vs. the OpenAlex seed (44,902): 9,303 confirmed by ORCID,
-13,748 name matches with a precision of 70 %, estimated overlap 10,653.
+Result for DBLP (17 Oct 2026 dump, 95,143) vs. the high-profile OpenAlex export
+(`data/high_profile_ai_authors.json`, 32,649): 11,362 confirmed by ORCID, 15,541 name matches with a precision
+of 73 %, estimated overlap 12,181.
