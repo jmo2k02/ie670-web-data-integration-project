@@ -52,6 +52,7 @@ test('a dataset page shows the version, who made it and its metrics', async ({ p
   await expect(page.getByText(/^prod\/overlap@\d{8}-\d{6}-[0-9a-f]{8}$/).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'made by', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'confirmed_by_orcid', exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'confirmed_by_doi', exact: true })).toBeVisible();
 });
 
 // tests/stack/seed.py makes the fixture's prod stages official, so dev has prod data to sample.
@@ -73,6 +74,12 @@ test('the dev lineage runs the stages on samples of the official prod data', asy
   await page.goto('/assets/dev/overlap?view=events');
   await expect(page.getByText(/^dev\/overlap@\d{8}-\d{6}-[0-9a-f]{8}$/).first()).toBeVisible();
   await expect(page.getByRole('cell', { name: 'confirmed_by_orcid', exact: true })).toBeVisible();
+});
+
+test('the overlap dataset describes the DOI confirmation', async ({ page }) => {
+  await page.goto('/assets/prod/overlap');
+  await expect(page.getByText(/by DOI \(a DOI partner with at least min_shared_dois shared DOIs\)/).first())
+    .toBeVisible();
 });
 
 test('the works refresh picks works by publication date', async ({ page }) => {

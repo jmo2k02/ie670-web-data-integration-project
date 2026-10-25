@@ -143,12 +143,14 @@ def overlap_stage(run: StageRun) -> dict:
     right = run.input("openalex_unified", "openalex.jsonl")
     c = run.config
     res, out = overlap.write(left, right, run.out_dir, affiliation_stopwords=c["affiliation_stopwords"],
-                             sample_size=c["sample_size"], seed=c["seed"])
+                             sample_size=c["sample_size"], seed=c["seed"], min_shared_dois=c["min_shared_dois"])
     out.rename(run.output("overlap.json"))
     nm = res["name_matching"]
     return {"confirmed_by_orcid": res["confirmed_by_orcid"], "name_matches": nm["matches"],
             "name_match_precision": nm["precision"], "estimated_overlap": res["estimated_overlap"],
-            **{f"orcid_check.{k}": v for k, v in nm["orcid_check"].items()}}
+            **{f"orcid_check.{k}": v for k, v in nm["orcid_check"].items()},
+            "confirmed_by_doi": res["confirmed_by_doi"], "doi_match_precision": res["doi_matching"]["precision"],
+            **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
 
 STAGES = [
@@ -165,11 +167,11 @@ STAGES = [
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics; works "
                       "from openalex_works (null while it has no official version)."),
     Stage("overlap", overlap_stage, inputs=["dblp_unified", "openalex_unified"],
-          outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py"], config="overlap",
+          outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py", "overlap_schema.py"], config="overlap",
           group=REPORTS,
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
-                      "confirmed by ORCID iD, and by name matching checked against the iDs (precision, "
-                      "estimated overlap)."),
+                      "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
+                      "and by name matching, both checked against the iDs (precision, estimated overlap)."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------

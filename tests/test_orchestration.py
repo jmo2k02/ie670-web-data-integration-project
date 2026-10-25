@@ -137,6 +137,7 @@ def test_lifecycle(stack, pipeline):
     m1 = materialize(p, all3)
     assert all(m1[n]["status"] == "computed" for n in all3)
     assert m1["prod/overlap"]["confirmed_by_orcid"] == 1 and m1["prod/dblp_unified"]["records"] == 1
+    assert m1["prod/overlap"]["confirmed_by_doi"] == 0  # the OpenAlex export has no works
     v1 = {n: m1[n]["version"] for n in all3}
     assert reg.get(v1["prod/overlap"]).inputs == {"prod/dblp_unified": v1["prod/dblp_unified"],
                                                   "prod/openalex_unified": v1["prod/openalex_unified"]}

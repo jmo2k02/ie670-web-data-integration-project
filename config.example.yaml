@@ -92,7 +92,11 @@ overlap:
   affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
                           department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
 
-  # Random correct and wrong name matches saved in overlap/<left>__<right>.json for manual inspection.
+  # Confirmed by DOI: a record's DOI partner (the one record of the other set with the most DOIs in common,
+  # no tie) needs at least this many shared DOIs.
+  min_shared_dois: 5
+
+  # Random correct and wrong name matches and DOI partners saved in overlap/<left>__<right>.json for manual inspection.
   sample_size: 50
   seed: 42
 
