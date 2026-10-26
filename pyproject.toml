@@ -1,31 +1,42 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "openalex-orcid-overlap"
+name = "wdi"
 version = "0.1.0"
-description = "A reproducible recent-publication overlap pilot for OpenAlex and ORCID"
-readme = "README.md"
-requires-python = ">=3.11"
-dependencies = ["ijson>=3.2,<4", "requests>=2.31,<3"]
-
-[project.optional-dependencies]
-dev = ["pytest>=8,<10", "ruff>=0.8"]
+description = "AI researchers: DBLP and OpenAlex to the integrated schema, plus their overlap"
+requires-python = ">=3.12"
+dependencies = [
+    "boto3>=1.43.118",
+    "dagster==1.13.26",
+    "dagster-aws==0.29.26",
+    "dagster-postgres==0.29.26",
+    "dagster-webserver==1.13.26",
+    "ijson>=3.5.1",
+    "lxml>=6.1.3",
+    "pandas>=3.1.0",
+    "psycopg[binary]>=3.3",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.3",
+]
 
 [project.scripts]
-openalex-orcid-overlap = "overlap_analysis.cli:main"
+dblp-to-unified = "wdi.dblp:main"
+openalex-to-unified = "wdi.openalex:main"
+overlap = "wdi.overlap:main"
+wdi-pull = "wdi.pipeline.jobs:pull_main"
 
-[tool.setuptools.packages.find]
-include = ["overlap_analysis*"]
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wdi"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
-
-[tool.ruff]
-target-version = "py311"
-line-length = 100
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+pythonpath = [".", "src"]

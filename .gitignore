@@ -26,3 +26,33 @@ htmlcov/
 .DS_Store
 .idea/
 .vscode/
+
+# Shared pipeline files and local test services
+# Large data files (keep out of git)
+all_authors_by_subfield.json
+openalex_ai_authors*.json
+dblp_ai_persons.json
+
+# pipeline inputs and outputs (DBLP dump, unified records, overlap results); the folder itself stays,
+# so Docker does not create it as root
+data/*
+!data/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# local credentials and parameters (.env.example and config.example.yaml are the templates)
+.env
+config.yaml
+
+# local test stack data
+data-test/*
+!data-test/.gitkeep
+
+# end-to-end tests
+node_modules/
+test-results/
+playwright-report/

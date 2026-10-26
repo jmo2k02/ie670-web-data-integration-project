@@ -1,0 +1,6 @@
+# only pyproject.toml, uv.lock and src/ go into the image; the repo is mounted at runtime
+*
+!pyproject.toml
+!uv.lock
+!src/
+src/**/__pycache__

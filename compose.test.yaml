@@ -1,0 +1,39 @@
+# Local test stack: SeaweedFS (S3) + Postgres with made-up credentials; never touches the real bucket or database.
+#   docker compose -p wdi-test -f compose.yaml -f compose.test.yaml --env-file .env.test up -d --build --wait
+# UI on http://127.0.0.1:3001; pytest uses S3 on 127.0.0.1:59000 and Postgres on 127.0.0.1:55432.
+services:
+  dagster:
+    env_file: !override [.env.test]
+    ports: !override ["127.0.0.1:3001:3000"]
+    volumes: !override
+      - .:/app:ro
+      - ./data-test:/app/data
+      - /dev/null:/app/.env:ro   # Dagster loads /app/.env and it would override .env.test: hide the real one
+    depends_on:
+      s3-init: {condition: service_completed_successfully}
+      testdb: {condition: service_healthy}
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/s3.json -master.volumeSizeLimitMB=1024
+    volumes: ["./tests/stack/s3.json:/etc/s3.json:ro"]
+    ports: ["127.0.0.1:59000:9000"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/status || wget -q -S -O /dev/null http://127.0.0.1:9000/ 2>&1 | grep -q HTTP"]
+      interval: 2s
+      retries: 60
+
+  s3-init:
+    build: .
+    depends_on: {s3: {condition: service_healthy}}
+    env_file: [.env.test]
+    command: ["python", "-c", "import boto3, os; c = boto3.client('s3', endpoint_url='http://s3:9000', region_name='us-east-1', aws_access_key_id='wdi-test', aws_secret_access_key='wdi-test-secret'); [c.create_bucket(Bucket='wdi-test') for _ in [0] if 'wdi-test' not in [b['Name'] for b in c.list_buckets()['Buckets']]]"]
+
+  testdb:
+    image: postgres:17-alpine
+    environment: {POSTGRES_PASSWORD: wdi-test}
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30

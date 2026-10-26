@@ -1,12 +1,14 @@
 # OpenAlex–ORCID overlap analysis
 
-This folder contains the overlap-analysis Python package: the original sampled
-pilot and the full-collection Markdown report mode.
+This folder is an independently installable Python 3.11+ project containing the
+sampled pilot and full-collection Markdown report mode. Its packaging settings
+are in `overlap_analysis/pyproject.toml`.
 
 **Run the commands below from the repository's main folder**, which contains
-`run.py`, `pyproject.toml`, `tests/`, and `datasets/`. This package uses that parent
-project's installation and test configuration; do not run `pip install -e .`
-from inside `overlap_analysis/`.
+`run.py`, `tests/`, and `datasets/`. Install this analysis package with
+`python -m pip install -e ./overlap_analysis`. The shared Dagster/S3 pipeline has
+its own root project configuration and requires Python 3.12+; the standalone
+analysis and recent-works collector can still use Python 3.11.
 
 For task 1 (collect recent works for the full author dataset with resumable batches
 and teammate handoff), use the separate [recent-works collector](../recent_works_collector/README.md).
@@ -66,7 +68,7 @@ or Conda installation is required.
 From the project folder, install it into your active environment and run:
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ./overlap_analysis
 python run.py
 ```
 
@@ -96,7 +98,7 @@ python run.py --sample-size 200 --seed 42 --as-of 2026-10-25 \
 ```
 
 Installation reads the dependencies (`requests` and `ijson`) and the minimum
-Python version from `pyproject.toml`. Always use `python -m pip` so packages are
+Python version from `overlap_analysis/pyproject.toml`. Always use `python -m pip` so packages are
 installed for the same interpreter that runs the script.
 
 ## Optional: create a virtual environment
@@ -306,9 +308,15 @@ openalex-orcid-overlap --help
 ## Tests
 
 ```bash
-python -m pip install -e ".[dev]"
-python -m pytest
+python -m pip install -e "./overlap_analysis[dev]"
+python -m pytest -c overlap_analysis/pyproject.toml \
+  tests/test_client.py tests/test_collection_report.py \
+  tests/test_core.py tests/test_overlap_pipeline.py
 ```
+
+The analysis test configuration selects only the four overlap-analysis test
+modules, including `tests/test_overlap_pipeline.py`. To run the separate shared
+pipeline tests, follow the root README's Python 3.12/uv and local test-stack setup.
 
 Tests use small controlled datasets and fake HTTP responses; they do not consume
 the OpenAlex allowance. They cover normalization, sampling, missing-data

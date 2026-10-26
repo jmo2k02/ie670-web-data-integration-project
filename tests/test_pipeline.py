@@ -1,180 +1,103 @@
-import csv
 import json
-import runpy
-from datetime import date
-from pathlib import Path
 
-import pytest
+from wdi import dblp, openalex, overlap
+from wdi.schema import FIELDS, problems, read
 
-from overlap_analysis import cli
-from overlap_analysis.client import AuthenticationError, CollectionError, FetchResult
-
-
-def inputs(tmp_path):
-    first, second = "0000-0002-9322-3515", "0000-0001-7703-9315"
-    oa = tmp_path / "oa.json"
-    oc = tmp_path / "oc.json"
-    oa.write_text(json.dumps([
-        {"id": "https://openalex.org/A1", "display_name": "Alex Smith", "orcid": first},
-        {"id": "https://openalex.org/A2", "display_name": "No Works", "orcid": second},
-    ]), encoding="utf-8")
-    oc.write_text(json.dumps([
-        {"orcid": first, "name": "Alex Smith", "works": [
-            {"title": "The shared paper", "doi": "https://doi.org/10.1234/shared"}]},
-        {"orcid": second, "name": "No Works", "works": []},
-        {"orcid": "0000-0002-5867-8231", "name": "Alex J Smith", "works": [
-            {"title": "The shared paper", "doi": "10.1234/shared"}]},
-    ]), encoding="utf-8")
-    return oa, oc
+DBLP_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<dblp>
+<inproceedings key="conf/nips/A1"><author orcid="0000-0002-1825-0097">Ada Lovelace 0001</author>
+  <author>Bob Byron</author><title>Engines <i>and</i> Numbers.</title><year>2020</year>
+  <booktitle>NeurIPS</booktitle><ee>https://doi.org/10.1000/ABC</ee></inproceedings>
+<inproceedings key="conf/icml/A2"><author>Ada Lovelace 0001</author><title>Bernoulli</title><year>2021</year>
+  <booktitle>ICML</booktitle></inproceedings>
+<article key="journals/x/A3"><author>A. Lovelace</author><title>Notes</title><year>2018</year>
+  <journal>J. Engines</journal></article>
+<inproceedings key="conf/aaai/A4"><author>A. Lovelace</author><title>Loops</title><year>2022</year>
+  <booktitle>AAAI</booktitle></inproceedings>
+<www key="homepages/12/345"><author>Ada Lovelace 0001</author><author>A. Lovelace</author>
+  <note type="affiliation">University of London</note><note type="affiliation" label="former">Cambridge</note>
+  <url>https://orcid.org/0000-0002-1825-0097</url><url>https://ada.example.org</url></www>
+<www key="homepages/99/1"><author>Bob Byron</author></www>
+<www key="homepages/l/Lovelace" publtype="disambiguation"><author>Ada Lovelace</author></www>
+</dblp>
+"""
 
 
-class PilotClient:
-    def fetch(self, author_id):
-        works = [{
-            "id": f"https://openalex.org/W{author_id[1:]}",
-            "title": "The shared paper", "doi": "10.1234/shared", "type": "article",
-            "publication_year": 2026, "publication_date": "2026-10-01",
-        }]
-        return FetchResult(works, False, 1, "2026-10-25T00:00:00+00:00")
+def test_dblp(tmp_path):
+    dump = tmp_path / "dblp.xml"
+    dump.write_text(DBLP_XML)
+    prof = dblp.convert(dump, min_ai_papers=3, out_dir=tmp_path)
+    recs = list(read(tmp_path / "dblp.jsonl"))
+    assert prof["records"] == 1 and prof["schema_problems"] == {}
+    r = recs[0]
+    assert list(r) == FIELDS and problems(r) == []
+    assert r["source_id"] == "12/345" and r["name"] == "Ada Lovelace" and r["name_variants"] == ["A. Lovelace"]
+    assert r["orcid"] == "0000-0002-1825-0097"  # from the publication, not a homepage
+    assert r["current_affiliation"] == "University of London" and r["homepage"] == "https://ada.example.org"
+    assert (r["paper_count"], r["first_publication_year"], r["last_publication_year"]) == (4, 2018, 2022)
+    assert r["works"][1] == {"title": "Engines and Numbers", "doi": "10.1000/abc", "year": 2020, "venue": "NeurIPS"}
+    assert r["citation_count"] is None and r["country"] is None
 
 
-def options(tmp_path):
-    oa, oc = inputs(tmp_path)
-    return cli.Options(
-        openalex_path=oa, orcid_path=oc, output_dir=tmp_path / "out",
-        cache_dir=tmp_path / "cache", env_file=tmp_path / ".env",
-        sample_size=2, seed=42, as_of=date(2026, 10, 25), limits=(5, 10, 20),
-    )
+def test_dblp_journals(tmp_path):
+    # Bob has 1 NeurIPS paper; two TPAMI articles lift him to 3 AI papers, a non-AI journal does not count
+    extra = "".join(f'<article key="journals/{j}/B{i}"><author>Bob Byron</author><title>T{i}</title><year>2023</year>'
+                    f'<journal>J</journal></article>\n' for i, j in enumerate(["pami", "pami", "jacm"]))
+    dump = tmp_path / "dblp.xml"
+    dump.write_text(DBLP_XML.replace("</dblp>", extra + "</dblp>"))
+    assert dblp.convert(dump, out_dir=tmp_path)["records"] == 2
+    bob = next(r for r in read(tmp_path / "dblp.jsonl") if r["name"] == "Bob Byron")
+    assert bob["paper_count"] == 4  # NeurIPS paper + all three articles: works are not limited to AI venues
 
 
-def test_pipeline_writes_reproducible_evidence_and_detects_shared_paper_ambiguity(tmp_path):
-    config = options(tmp_path)
-    result = cli.run_experiment(config, api=PilotClient())
-    assert result["complete"] is True
-    assert result["metrics"]["20"]["at_least_one_shared_doi"] == 1
-    assert result["metrics"]["20"]["pairs_without_orcid_works"] == 1
-    assert result["metrics"]["20"]["pairs_with_similar_name_competitors"] == 1
-    assert result["population"]["eligible_unique_pairs"] == 2
-    assert (config.output_dir / "report.md").is_file()
-    with (config.output_dir / "per_author.csv").open() as stream:
-        rows = list(csv.DictReader(stream))
-    assert len(rows) == 6  # Two authors, three k values; no repeated DOI inflation.
-    with (config.output_dir / "candidate_pairs.csv").open() as stream:
-        candidates = list(csv.DictReader(stream))
-    assert any(row["candidate_name"] == "Alex J Smith" and row["same_orcid"] == "False"
-               for row in candidates)
-    manifest = json.loads((config.output_dir / "manifest.json").read_text())
-    assert manifest["seed"] == 42
-    assert len(manifest["inputs"]["openalex"]["sha256"]) == 64
-    assert manifest["as_of"] == "2026-10-25"
-    assert len(manifest["sample"]) == 2
+def oa(id_, name, share_ai=True, **kw):
+    sub = "Artificial Intelligence" if share_ai else "Geophysics"
+    return {"id": f"https://openalex.org/{id_}", "display_name": name, "orcid": kw.get("orcid"),
+            "display_name_alternatives": kw.get("alts", []), "works_count": 10, "cited_by_count": 5,
+            "summary_stats": {"h_index": 2},
+            "last_known_institutions": [{"display_name": "Uni Mannheim", "country_code": "de"}],
+            "counts_by_year": [{"year": 2019, "works_count": 0}, {"year": 2020, "works_count": 3}, {"year": 2024, "works_count": 1}],
+            "topics": [{"count": 5, "subfield": {"display_name": sub}}]}
 
 
-def test_individual_fetch_failure_produces_partial_results_without_counting_zero_overlap(tmp_path):
-    class FailingClient(PilotClient):
-        def fetch(self, author_id):
-            if author_id == "A1":
-                raise CollectionError("Network request failed")
-            return super().fetch(author_id)
+def test_openalex_repairs_broken_join_and_dedupes(tmp_path):
+    a = oa("A1", "Ada Lovelace", orcid="https://orcid.org/0000-0002-1825-0097",
+           alts=["Lovelace, Ada", "Lovelace, A.", "Ada Lovelace; Bob Byron"])
+    b, c = oa("A2", "Bob Byron", share_ai=False), oa("A1", "Ada Lovelace")
+    src = tmp_path / "export.json"  # array closes, records continue without "[" (as in the team's 2 GB export)
+    src.write_text(f"[\n{json.dumps(a)},\n{json.dumps(b)}\n]    {json.dumps(c)}\n]")
 
-    config = options(tmp_path)
-    result = cli.run_experiment(config, api=FailingClient())
-    assert result["complete"] is False
-    assert result["metrics"]["20"]["failed_fetches"] == 1
-    assert result["metrics"]["20"]["zero_shared_doi"] == 1
-    assert result["metrics"]["20"]["successful_fetches"] == 1
-    with (config.output_dir / "per_author.csv").open() as stream:
-        failed = [r for r in csv.DictReader(stream) if r["status"] == "fetch_error"]
-    assert all(row["shared_doi_count"] == "" for row in failed)
-    assert (config.output_dir / "summary.json").exists()
+    prof = openalex.convert(src, out_dir=tmp_path)
+    assert prof["read"] == 3 and prof["records"] == 2 and prof["skipped"] == {"duplicate id": 1}
+    r = next(read(tmp_path / "openalex.jsonl"))
+    assert problems(r) == [] and r["source_id"] == "A1" and r["orcid"] == "0000-0002-1825-0097"
+    assert r["name_variants"] == ["A. Lovelace"]  # flipped, duplicate of the name and author list dropped
+    assert (r["country"], r["first_publication_year"], r["last_publication_year"]) == ("DE", 2020, 2024)
+    assert (r["paper_count"], r["citation_count"], r["h_index"], r["works"]) == (10, 5, 2, None)
 
-
-def test_authentication_failure_stops_collection_and_saves_unattempted_pairs(tmp_path):
-    class Unauthorized:
-        calls = 0
-
-        def fetch(self, author_id):
-            self.calls += 1
-            raise AuthenticationError("OpenAlex authentication failed")
-
-    api = Unauthorized()
-    config = options(tmp_path)
-    result = cli.run_experiment(config, api=api)
-    assert not result["complete"]
-    assert api.calls == 1
-    assert result["metrics"]["20"]["failed_fetches"] == 1
-    assert result["metrics"]["20"]["not_attempted_pairs"] == 1
-    assert result["metrics"]["20"]["zero_shared_doi"] == 0
+    assert openalex.convert(src, min_ai_share=0.2, name="seed", out_dir=tmp_path)["records"] == 1
 
 
-def test_cli_can_be_run_from_another_directory_and_rejects_invalid_limits(tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
-    assert cli.main(["--limits", "0"]) == 2
+def unified(source, sid, name, orcid=None, aff=None, variants=()):
+    return {"source": source, "source_id": sid, "name": name, "name_variants": list(variants), "orcid": orcid,
+            "current_affiliation": aff, "paper_count": 1}
 
 
-def test_installed_cli_resolves_default_paths_from_the_working_directory(tmp_path, monkeypatch):
-    captured = []
+def test_overlap(tmp_path):
+    left = [unified("dblp", "1", "Ada Lovelace", "0000-0000-0001-0001"),           # correct name match
+            unified("dblp", "2", "Wei Wang", "0000-0000-0002-0002", "Fudan University"),  # picked by affiliation, wrong
+            unified("dblp", "3", "Bob Byron"),                                      # unverified
+            unified("dblp", "4", "Zed Nobody")]
+    right = [unified("openalex", "A", "Ada Lovelace", "0000-0000-0001-0001"),
+             unified("openalex", "B", "Wei Wang", "0000-0000-0009-0009", "Fudan University"),
+             unified("openalex", "C", "Wei Wang", None, "Peking University"),
+             unified("openalex", "D", "B. Byron", variants=["Bob Byron"])]
+    for name, rows in (("l.jsonl", left), ("r.jsonl", right)):
+        (tmp_path / name).write_text("".join(json.dumps(r) + "\n" for r in rows))
 
-    def inspect_options(config):
-        captured.append(config)
-        return {"complete": True}
-
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(cli, "run_experiment", inspect_options)
-    assert cli.main([]) == 0
-    config = captured[0]
-    assert config.openalex_path == tmp_path / "datasets/high_profile_ai_authors.json"
-    assert config.orcid_path == tmp_path / "datasets/orcid_ai_researchers_dataset.json"
-    assert config.env_file == tmp_path / ".env"
-    assert config.cache_dir == tmp_path / "cache/openalex"
-    assert config.output_dir == tmp_path / "outputs/orcid_openalex_overlap_10y_50"
-    assert config.years == 10
-    assert config.limits == (5, 10, 20, 50)
-
-
-def test_launcher_keeps_its_checkout_as_the_workspace_from_another_directory(tmp_path, monkeypatch):
-    launcher = Path(__file__).resolve().parents[1] / "run.py"
-    captured = []
-
-    def inspect_main(argv=None, *, project_dir=None):
-        captured.append(project_dir)
-        return 0
-
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(cli, "main", inspect_main)
-    with pytest.raises(SystemExit) as stopped:
-        runpy.run_path(str(launcher), run_name="__main__")
-    assert stopped.value.code == 0
-    assert captured == [launcher.parent]
-
-
-def test_explicit_dataset_paths_override_the_workspace_defaults(tmp_path, monkeypatch):
-    captured = []
-
-    def inspect_options(config):
-        captured.append(config)
-        return {"complete": True}
-
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(cli, "run_experiment", inspect_options)
-    assert cli.main(["--openalex", "shared/authors.json", "--orcid", "shared/orcid.json",
-                     "--env-file", "private/credentials.env"]) == 0
-    config = captured[0]
-    assert config.openalex_path == Path("shared/authors.json")
-    assert config.orcid_path == Path("shared/orcid.json")
-    assert config.env_file == Path("private/credentials.env")
-
-
-def test_launcher_workspace_overrides_the_callers_working_directory(tmp_path, monkeypatch):
-    captured = []
-
-    def inspect_options(config):
-        captured.append(config)
-        return {"complete": True}
-
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(cli, "run_experiment", inspect_options)
-    checkout = tmp_path / "another-checkout"
-    assert cli.main([], project_dir=checkout) == 0
-    assert captured[0].env_file == checkout / ".env"
-    assert captured[0].openalex_path == checkout / "datasets/high_profile_ai_authors.json"
+    res = overlap.overlap(tmp_path / "l.jsonl", tmp_path / "r.jsonl")
+    assert res["confirmed_by_orcid"] == 1
+    assert res["name_matching"]["status"] == {"name_unique": 2, "name_affiliation": 1, "none": 1}
+    assert res["name_matching"]["orcid_check"] == {"correct": 1, "wrong": 1, "unverified": 1}
+    assert res["name_matching"]["precision"] == 0.5
+    assert res["estimated_overlap"] == 2  # 1 confirmed + 1 unverified x 0.5, rounded

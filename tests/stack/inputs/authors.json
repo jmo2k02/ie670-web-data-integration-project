@@ -1,0 +1,80 @@
+[
+ {
+  "id": "https://openalex.org/A1",
+  "display_name": "Ada Lovelace",
+  "orcid": "https://orcid.org/0000-0002-1825-0097",
+  "display_name_alternatives": [],
+  "works_count": 10,
+  "cited_by_count": 5,
+  "summary_stats": {
+   "h_index": 2
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Uni Mannheim",
+    "country_code": "de"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2019,
+    "works_count": 0
+   },
+   {
+    "year": 2020,
+    "works_count": 3
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 5,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A2",
+  "display_name": "Bob Byron",
+  "orcid": null,
+  "display_name_alternatives": [],
+  "works_count": 10,
+  "cited_by_count": 5,
+  "summary_stats": {
+   "h_index": 2
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Uni Mannheim",
+    "country_code": "de"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2019,
+    "works_count": 0
+   },
+   {
+    "year": 2020,
+    "works_count": 3
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 5,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ }
+]
