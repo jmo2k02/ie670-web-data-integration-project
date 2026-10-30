@@ -167,3 +167,116 @@ def test_doi_index_includes_coauthors_and_collapses_duplicate_profiles(tmp_path)
 def test_name_similarity_handles_reordered_names_without_using_identifiers():
     assert normalization.name_similarity(("Yoshua Bengio",), ("Bengio, Yoshua",)) == 1.0
     assert normalization.name_similarity(("Alice Smith",), ("Bob Jones",)) < 0.8
+
+
+def test_title_evidence_is_independent_and_doi_agreement_uses_the_same_publication(tmp_path):
+    oid = "0000-0002-9322-3515"
+    path = write_json(tmp_path / "titles.json", [profile(oid, works=[
+        {"doi": "10.1234/a", "title": "Alpha!"},
+        {"doi": "10.1234/a", "title": "Alpha"},
+        {"doi": "10.1234/b", "title": "Beta"},
+        {"doi": "10.1234/c", "title": None},
+        {"doi": "10.1234/d", "title": "Delta"},
+        {"doi": "10.1234/e", "title": "!!!"},
+        {"doi": None, "title": "Title only"},
+    ])])
+    stored = data.load_selected_profiles(path, {oid})[oid]
+    works = [
+        {"doi": "10.1234/a", "title": "ALPHA"},
+        {"doi": "https://doi.org/10.1234/A", "title": "Alpha."},
+        {"doi": "10.1234/b", "title": "Alpha"},  # Overlap elsewhere is not DOI agreement.
+        {"doi": "10.1234/c", "title": "Gamma"},
+        {"doi": "10.1234/d", "title": " "},
+        {"doi": "10.1234/e", "title": None},
+        {"doi": None, "title": "Title only!"},
+        {"doi": None, "title": "???"},
+    ]
+    result = metrics.compare_works(works, stored, 50)
+    assert result["shared_doi_count"] == 5
+    assert result["shared_title_count"] == 2
+    assert result["title_matches_without_shared_doi"] == 1
+    assert result["openalex_valid_title_entries"] == 5
+    assert result["openalex_missing_title_entries"] == 3
+    assert result["openalex_blank_title_entries"] == 2
+    assert result["openalex_duplicate_title_entries"] == 2
+    assert result["orcid_missing_title_entries"] == 2
+    assert result["orcid_blank_title_entries"] == 1
+    assert result["orcid_duplicate_title_entries"] == 1
+    assert result["doi_title_comparable_count"] == 2
+    assert result["doi_title_agree_count"] == 1
+    assert result["doi_title_disagree_count"] == 1
+    assert result["doi_title_missing_openalex_count"] == 1
+    assert result["doi_title_missing_orcid_count"] == 1
+    assert result["doi_title_missing_both_count"] == 1
+    # The prefix is selected before title filtering, with no backfill.
+    assert metrics.compare_works(works, stored, 6)["shared_title_count"] == 1
+
+
+def test_title_summary_separates_coverage_contingency_and_name_evidence(tmp_path):
+    oid = "0000-0002-9322-3515"
+    path = write_json(tmp_path / "titles.json", [profile(oid, works=[
+        {"doi": "10.1234/a", "title": "Alpha"},
+    ])])
+    stored = data.load_selected_profiles(path, {oid})[oid]
+    empty_path = write_json(tmp_path / "empty.json", [profile(oid)])
+    empty = data.load_selected_profiles(empty_path, {oid})[oid]
+    cases = [
+        ([{"doi": "10.1234/a", "title": "Alpha"}], stored, True),
+        ([{"doi": "10.1234/a", "title": "Different"}], stored, True),
+        ([{"doi": None, "title": "Alpha"}], stored, False),
+        ([{"doi": None, "title": None}], stored, True),
+        ([], empty, False),
+    ]
+    rows = [{**metrics.compare_works(works, p, 5), "k": 5, "status": "ok",
+             "orcid_work_entries": p.work_entries, "orcid_unique_dois": len(p.dois),
+             "similar_name_competitors": 0, "reference_name_pass": name_pass}
+            for works, p, name_pass in cases]
+    result = metrics.summarize(rows)["5"]
+    assert result["title_usable_pairs"] == 3
+    assert result["pairs_with_exact_title_overlap"] == 2
+    assert result["title_at_least_one_pct_successful"] == 40.0
+    assert result["title_at_least_one_pct_usable"] == 66.67
+    assert result["pairs_with_both_doi_and_title_overlap"] == 1
+    assert result["pairs_with_doi_only_overlap"] == 1
+    assert result["pairs_with_title_only_overlap"] == 1
+    assert result["pairs_with_neither_overlap"] == 2
+    assert result["doi_overlap_pairs_with_title_overlap_pct"] == 50.0
+    assert result["pairs_with_name_and_title_overlap"] == 1
+    assert result["pairs_without_orcid_works"] == 1
+    assert result["orcid_has_titles_openalex_does_not"] == 1
+    assert result["doi_title_agreement_pct_comparable"] == 50.0
+    assert result["openalex_title_fill_pct"] == 75.0
+
+    failed = {"k": 5, "status": "fetch_error", "orcid_work_entries": 0,
+              "orcid_unique_dois": 0, "shared_doi_count": None, "shared_title_count": None}
+    partial = metrics.summarize([*rows, failed])["5"]
+    assert partial["successful_pairs_without_orcid_works"] == 1
+    assert partial["title_at_least_one_pct_successful"] == 40.0
+
+
+def test_empty_title_comparison_reports_undefined_rates_not_perfect_agreement(tmp_path):
+    oid = "0000-0002-9322-3515"
+    path = write_json(tmp_path / "empty.json", [profile(oid)])
+    stored = data.load_selected_profiles(path, {oid})[oid]
+    row = {**metrics.compare_works([], stored, 5), "k": 5, "status": "ok",
+           "orcid_work_entries": 0, "orcid_unique_dois": 0, "similar_name_competitors": 0}
+    result = metrics.summarize([row])["5"]
+    assert result["title_at_least_one_pct_usable"] is None
+    assert result["doi_title_agreement_pct_comparable"] is None
+    assert result["openalex_title_fill_pct"] is None
+
+
+def test_doi_title_agreement_accepts_any_duplicate_variant_without_inflation(tmp_path):
+    oid = "0000-0002-9322-3515"
+    path = write_json(tmp_path / "variants.json", [profile(oid, works=[
+        {"doi": "10.1234/a", "title": "Early draft"},
+        {"doi": "10.1234/a", "title": "Final title"},
+    ])])
+    stored = data.load_selected_profiles(path, {oid})[oid]
+    result = metrics.compare_works([
+        {"doi": "10.1234/a", "title": "FINAL TITLE!"},
+        {"doi": "10.1234/a", "title": "Different variant"},
+    ], stored, 5)
+    assert result["doi_title_agree_count"] == 1
+    assert result["doi_title_disagree_count"] == 0
+    assert result["doi_title_comparable_count"] == 1

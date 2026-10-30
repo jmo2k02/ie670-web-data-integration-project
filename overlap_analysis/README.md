@@ -41,12 +41,49 @@ reads one saved author record at a time from `authors/`, streams the original
 OpenAlex and ORCID exports, and keeps compact metrics and a DOI index in memory.
 The combined multi-gigabyte `authors_with_recent_works.json` is not needed.
 
-The report includes the 5/10/20/50 prefix comparison, DOI and exact normalized
-title overlap, all-pair and DOI-usable denominators, missing-works/DOI breakdowns,
-similar-name publication-sharing competitors, a few review examples, collection
-settings, fetch timestamps, and source checksums. It uses the same reference-pair,
-normalization and competitor rules as the pilot. ORCID is an evaluation label,
-not a matching feature; this is evidence coverage, not identity-matching accuracy.
+The report includes the 5/10/20/50 prefix comparison and detailed title analysis:
+
+- Independent exact normalized title overlap: at least one/two shared titles,
+  rates among all compared pairs and among pairs with usable titles in both sources.
+- Author pairs with both DOI and title overlap, DOI overlap only, title overlap
+  only, or neither. Among DOI-overlap pairs, how many also share titles somewhere
+  in their publication lists.
+- Title agreement for **the same DOI**: agree, differ, or missing titles in
+  OpenAlex, ORCID, or both. Duplicated DOI records are grouped, and any shared
+  normalized title variant counts as agreement. The denominator is shared
+  author–DOI groups, not globally distinct publications or author pairs.
+- Missing/unusable titles, null/blank values, duplicate title entries, unique
+  titles per author, title fill rates, and authors without usable title evidence.
+- Name similarity combined with one/two shared titles. The default name threshold
+  is 0.8 and can be changed with `--name-threshold`; no DOI equality is required.
+- Existing DOI metrics, missing-works/DOI breakdowns, DOI-sharing similar-name
+  competitors, bounded title/disagreement examples, collection settings, fetch
+  timestamps, and source checksums.
+
+The same title metrics also appear in pilot reports and their CSV/JSON outputs.
+Title normalization decodes HTML entities, applies Unicode NFKC and case folding,
+replaces non-alphanumeric characters with spaces, and collapses whitespace.
+Accents and word order are preserved. This is **exact normalized matching**, not
+fuzzy title similarity; missing titles never match. The first k works are selected
+before filtering missing titles, without replacement by older works.
+
+DOI and ORCID are identifiers used for evaluation. They are **not features** in
+the name-plus-title evidence counts. Reference pairs still use unambiguous shared
+ORCID IDs as weak evaluation labels, so results describe that subset. This is
+evidence coverage, not a complete author matcher or a precision/recall evaluation.
+Legacy competitor counts use DOI sharing and do not measure title-based ambiguity.
+
+To keep the earlier report and generate the extended version separately:
+
+```bash
+conda run --no-capture-output -n env3.11 python run.py \
+  --works-collection outputs/recent_works_collection \
+  --limits 5 10 20 50 \
+  --output-dir outputs/orcid_openalex_title_overlap_full
+```
+
+The output is `outputs/orcid_openalex_title_overlap_full/report.md`. Using `python`
+from any environment with this package installed works too; Conda is optional.
 
 The dates and publication scope come from the saved collection. Omit
 `--sample-size`, `--as-of`, and `--years`; an explicitly conflicting date/window or

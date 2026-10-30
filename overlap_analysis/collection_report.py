@@ -11,6 +11,7 @@ from .client import PUBLICATION_TYPES, publication_start_date
 from .data import build_doi_index, load_population, load_selected_profiles
 from .metrics import compare_works, summarize
 from .normalization import name_similarity, normalize_doi
+from .reports import title_report_lines
 
 
 def _digest(path: Path) -> str:
@@ -130,12 +131,13 @@ def run_collection_report(
     print("Scanning all local ORCID profiles for publication-sharing competitors...", flush=True)
     doi_index = build_doi_index(orcid, targets)
     del targets
-    rows, examples = [], {}
+    rows, examples, title_disagreements = [], {}, []
     # Only small scalar metric rows and bounded examples are retained; works stay on disk.
     for number, pair in enumerate(pairs, 1):
         author = indexed["https://openalex.org/" + pair.openalex_id]
         works = _read_saved(collection, author, manifest)["works"]
         stored = profiles[pair.orcid]
+        reference_similarity = name_similarity(pair.openalex_aliases, pair.orcid_aliases)
         similarities = {}
         for k in limits:
             compared = compare_works(works, stored, k)
@@ -150,17 +152,23 @@ def run_collection_report(
                     similar.append(candidate)
             row = {key: value for key, value in compared.items() if not isinstance(value, list)}
             row.update({"k": k, "status": "ok", "orcid_work_entries": stored.work_entries,
-                        "orcid_unique_dois": len(stored.dois), "similar_name_competitors": len(similar)})
+                        "orcid_unique_dois": len(stored.dois), "similar_name_competitors": len(similar),
+                        "reference_name_pass": reference_similarity >= name_threshold})
             rows.append(row)
             if k == max(limits):
                 example = {"author": pair.openalex_name, "openalex_id": pair.openalex_id,
                            "orcid": pair.orcid, "shared_dois": row["shared_doi_count"],
                            "shared_titles": row["shared_title_count"],
+                           "title_examples": "; ".join(compared["shared_titles"][:3]),
                            "competitors": "; ".join(
                                f"{candidate} ({(population.orcid_names.get(candidate) or ('',))[0]})"
                                for candidate in similar[:3])}
                 categories = []
                 if row["shared_doi_count"]: categories.append("Shared DOI")
+                if row["shared_doi_count"] and not row["shared_title_count"]:
+                    categories.append("DOI overlap without any title overlap")
+                if row["doi_title_disagree_count"]:
+                    categories.append("Same DOI but different normalized titles")
                 if stored.dois and row["openalex_unique_dois"] and not row["shared_doi_count"]:
                     categories.append("Zero DOI overlap despite usable DOIs")
                 if not stored.work_entries: categories.append("ORCID has no saved works")
@@ -170,6 +178,9 @@ def run_collection_report(
                 for category in categories:
                     if len(examples.setdefault(category, [])) < 5:
                         examples[category].append(example)
+                for mismatch in compared["doi_title_disagreements"]:
+                    if len(title_disagreements) < 5:
+                        title_disagreements.append({"openalex_id": pair.openalex_id, **mismatch})
         if number % 5000 == 0:
             print(f"Compared {number:,}/{len(pairs):,} reference pairs...", flush=True)
 
@@ -184,6 +195,7 @@ def run_collection_report(
                "collection_work_records": total_works, "collection_id": manifest["collection_id"],
                "population": population.statistics, "metrics": metrics, "policy": policy,
                "name_threshold": name_threshold, "examples": examples,
+               "title_disagreements": title_disagreements,
                "multiple_observed_orcid_pairs": sum(p.observed_orcid_count > 1 for p in pairs),
                "source_sha256": manifest["source_sha256"], "orcid_sha256": orcid_hash,
                "collection_path": str(collection.resolve()), "openalex_path": str(openalex.resolve()),
@@ -213,16 +225,12 @@ def _write_report(path: Path, summary: dict) -> None:
         "This run used local files only: **zero API requests**, no credentials required. "
         "Only this Markdown report was written; no publication data, caches, CSVs or JSON datasets were copied.",
         "", "## Results", "",
-        "| Latest works | Compared pairs | DOI-usable pairs | ≥1 shared DOI | ≥2 shared DOIs | ≥1 / all pairs | ≥1 / DOI-usable | ≥2 / DOI-usable | Zero DOI overlap / usable | Similar-name competitors |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Latest works | Compared pairs | DOI-usable pairs | ≥1 shared DOI | ≥2 shared DOIs | ≥1 / all pairs | ≥1 / DOI-usable | ≥2 / DOI-usable | Zero DOI overlap / usable | Similar-name competitors | DOI fill |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for k, r in metrics.items():
-        lines.append(f"| {k} | {r['successful_fetches']:,} | {r['doi_usable_pairs']:,} | {r['at_least_one_shared_doi']:,} | {r['at_least_two_shared_dois']:,} | {pct(r['at_least_one_pct_successful'])} | {pct(r['at_least_one_pct_usable'])} | {pct(r['at_least_two_pct_usable'])} | {r['zero_shared_doi_among_usable']:,} | {r['pairs_with_similar_name_competitors']:,} |")
-    lines += ["", "### Title evidence", "",
-              "| Latest works | Exact normalized title overlap | DOI or title overlap | DOI fill among saved work entries |",
-              "|---|---|---|---|"]
-    for k, r in metrics.items():
-        lines.append(f"| {k} | {r['pairs_with_exact_title_overlap']:,} | {r['pairs_with_doi_or_title_overlap']:,} | {pct(r['recent_publication_doi_fill_pct'])} |")
+        lines.append(f"| {k} | {r['successful_fetches']:,} | {r['doi_usable_pairs']:,} | {r['at_least_one_shared_doi']:,} | {r['at_least_two_shared_dois']:,} | {pct(r['at_least_one_pct_successful'])} | {pct(r['at_least_one_pct_usable'])} | {pct(r['at_least_two_pct_usable'])} | {r['zero_shared_doi_among_usable']:,} | {r['pairs_with_similar_name_competitors']:,} | {pct(r['recent_publication_doi_fill_pct'])} |")
+    lines += title_report_lines(metrics, summary["name_threshold"])
     lines += ["", "## Coverage and denominators", "",
         f"The local ORCID export has {population['orcid_records']:,} records and {population['orcid_unique_ids']:,} unique valid IDs. "
         f"There are {population['shared_primary_orcid_ids']:,} shared primary ORCID IDs; "
@@ -243,7 +251,7 @@ def _write_report(path: Path, summary: dict) -> None:
         f"{largest['pairs_without_openalex_works']:,} reference authors have no eligible recent OpenAlex works.",
         "", "## Method and interpretation", "",
         "- The same normalization, publication-prefix comparison, reference-pair rules and name-similarity functions as the 200-author pilot are used. This run covers all eligible pairs.",
-        "- Reference pairs agree on normalized primary ORCID; duplicate-ID groups are excluded. ORCID is an evaluation label, not a similarity feature or manually verified ground truth.",
+        "- Reference pairs agree on normalized primary ORCID; duplicate-ID groups are excluded. ORCID is an evaluation label, not a similarity feature or manually verified ground truth. DOI is also an identifier: its overlap and title-agreement checks are evaluation diagnostics, not input features for author matching by names and publication titles.",
         "- Publication types: " + ", ".join(policy["types"]) + ". Works are newest first across all venues and topics. The saved collection policy is used without changing dates or fetching more works.",
         "- The first k records are selected before DOI filtering. DOI resolver URLs and letter case are normalized; duplicate DOI values are counted once per author. Missing DOIs are not replaced by older publications.",
         "- Each prefix is compared against the entire saved ORCID works list. The ORCID export lacks per-publication years and work-type labels. Title overlap uses exact normalized titles, not fuzzy title similarity.",
@@ -256,9 +264,18 @@ def _write_report(path: Path, summary: dict) -> None:
         "At most five reference pairs per category, using the largest requested prefix. These are review aids, not classified identity matches.",
     ]
     for category, examples in summary["examples"].items():
-        lines += ["", "### " + category, "", "| OpenAlex ID | Name | Reference ORCID | Shared DOIs | Shared titles | Example competitors |", "|---|---|---|---|---|---|"]
+        lines += ["", "### " + category, "", "| OpenAlex ID | Name | Reference ORCID | Shared DOIs | Shared titles | Example normalized titles | Example competitors |", "|---|---|---|---|---|---|---|"]
         for e in examples:
-            lines.append("| " + " | ".join(cell(e[key]) for key in ("openalex_id", "author", "orcid", "shared_dois", "shared_titles", "competitors")) + " |")
+            lines.append("| " + " | ".join(cell(e[key]) for key in ("openalex_id", "author", "orcid", "shared_dois", "shared_titles", "title_examples", "competitors")) + " |")
+    if summary["title_disagreements"]:
+        lines += ["", "### DOI-aligned title disagreement examples", "",
+                  "Up to five author–DOI groups; titles shown after normalization (up to three variants per source).",
+                  "", "| OpenAlex author | DOI | OpenAlex normalized titles | ORCID normalized titles |",
+                  "|---|---|---|---|"]
+        for e in summary["title_disagreements"]:
+            lines.append("| " + " | ".join(cell(value) for value in (
+                e["openalex_id"], e["doi"], "; ".join(e["openalex_titles"]),
+                "; ".join(e["orcid_titles"]))) + " |")
     lines += ["", "## Reproducibility", "",
         f"- Collection folder: `{summary['collection_path']}`",
         f"- Collection ID: `{summary['collection_id']}`",

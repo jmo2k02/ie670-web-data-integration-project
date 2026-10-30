@@ -126,6 +126,7 @@ def run_experiment(options: Options, api: OpenAlexClient | None = None) -> dict:
     rows, candidates, publication_rows = [], [], []
     for pair in sample:
         stored = profiles[pair.orcid]
+        reference_similarity = name_similarity(pair.openalex_aliases, pair.orcid_aliases)
         result = fetched.get(pair.openalex_id)
         status = "ok" if result else (
             "fetch_error" if pair.openalex_id in errors else "not_attempted"
@@ -141,9 +142,8 @@ def run_experiment(options: Options, api: OpenAlexClient | None = None) -> dict:
             "orcid_invalid_doi_entries": stored.invalid_doi_entries,
             "observed_orcid_count": pair.observed_orcid_count,
             "label_review_needed": pair.observed_orcid_count > 1,
-            "reference_name_similarity": round(name_similarity(
-                pair.openalex_aliases, pair.orcid_aliases,
-            ), 4),
+            "reference_name_similarity": round(reference_similarity, 4),
+            "reference_name_pass": reference_similarity >= options.name_threshold,
             "from_cache": result.from_cache if result else None,
             "derived_from_unbounded_cache": result.derived_from_unbounded if result else None,
             "fetched_at": result.fetched_at if result else "",

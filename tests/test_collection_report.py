@@ -93,6 +93,11 @@ def test_cli_all_pairs_writes_only_markdown_without_api_or_combined_dataset(tmp_
     assert "Title Evidence" in report
     assert "Alex J Smith" in report
     assert "manifest.json" not in {p.name for p in out.iterdir()}
+    assert "Title availability" in report
+    assert "Title agreement for DOI-matched publications" in report
+    assert "Both DOI and title overlap" in report
+    assert "Name and title evidence" in report
+    assert "Missing/unusable title entries" in report
 
 
 def test_local_metrics_match_the_existing_pilot_including_competitors(tmp_path):
@@ -113,6 +118,20 @@ def test_local_metrics_match_the_existing_pilot_including_competitors(tmp_path):
     assert result["collection_authors"] == 5
     assert result["metrics"]["50"]["pairs_with_similar_name_competitors"] == 1
     assert result["metrics"]["50"]["pairs_with_doi_or_title_overlap"] == 2
+    assert result["metrics"]["50"]["title_usable_pairs"] == 2
+    assert result["metrics"]["50"]["doi_title_agree_count"] == 1
+    assert result["metrics"]["50"]["pairs_with_name_and_title_overlap"] == 2
+
+
+def test_name_and_title_evidence_requires_the_reference_names_to_pass(tmp_path):
+    from overlap_analysis.collection_report import run_collection_report
+    root, oa, oc = fixture(tmp_path)
+    records = json.loads(oc.read_text())
+    records[0]["name"] = "Completely Different Person"
+    dump(oc, records)
+    result = run_collection_report(root, oa, oc, tmp_path / "local", limits=(50,))
+    assert result["metrics"]["50"]["pairs_with_exact_title_overlap"] == 2
+    assert result["metrics"]["50"]["pairs_with_name_and_title_overlap"] == 1
 
 
 @pytest.mark.parametrize("extra", [["--limits", "100"], ["--years", "5"],

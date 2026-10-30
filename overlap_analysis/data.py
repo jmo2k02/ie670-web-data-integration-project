@@ -4,7 +4,7 @@ import random
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import ijson
@@ -42,6 +42,9 @@ class OrcidWorks:
     duplicate_doi_entries: int
     missing_doi_entries: int
     invalid_doi_entries: int
+    valid_title_entries: int = 0
+    blank_title_entries: int = 0
+    doi_titles: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 def iter_records(path: Path) -> Iterator[dict]:
@@ -135,6 +138,8 @@ def load_selected_profiles(path: Path, selected_ids: set[str]) -> dict[str, Orci
             raise ValueError("Selected ORCID IDs must refer to unique profile records")
         works = record.get("works") or []
         dois, titles = set(), set()
+        doi_titles = defaultdict(set)
+        valid_titles = blank_titles = 0
         duplicates = missing = invalid = 0
         for work in works:
             raw = work.get("doi")
@@ -147,11 +152,18 @@ def load_selected_profiles(path: Path, selected_ids: set[str]) -> dict[str, Orci
                 duplicates += doi in dois
                 dois.add(doi)
             title = normalize_title(work.get("title"))
+            raw_title = work.get("title")
+            blank_titles += raw_title is None or (isinstance(raw_title, str) and not raw_title.strip())
             if title:
+                valid_titles += 1
                 titles.add(title)
+                if doi:
+                    doi_titles[doi].add(title)
         result[orcid] = OrcidWorks(
             orcid, record.get("name") or "", _names(record, "name", "name_variants"),
             len(works), frozenset(dois), frozenset(titles), duplicates, missing, invalid,
+            valid_titles, blank_titles,
+            {doi: frozenset(values) for doi, values in doi_titles.items()},
         )
     if result.keys() != selected_ids:
         raise ValueError("Some sampled ORCID profiles are missing from the input")
