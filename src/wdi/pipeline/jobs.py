@@ -166,8 +166,22 @@ def register_job(sources: dict[str, Source]):
                     if not p.exists():
                         raise dg.Failure(f"{where} does not exist (paths are relative to the repo root).")
                     paths[name] = p
+            validated = {}
+            if src.validate:
+                if set(config.inputs) != set(src.inputs):
+                    raise dg.Failure(f"'{src.name}' requires input version ids for {', '.join(src.inputs)}")
+                input_paths = {}
+                for asset, vid in config.inputs.items():
+                    version = reg.get(vid)
+                    if version is None or version.asset != asset:
+                        raise dg.Failure(f"Input version {vid} of {asset} does not exist.")
+                    input_paths[asset] = {name: store.fetch(version, name) for name in version.files}
+                try:
+                    validated = src.validate(paths, input_paths)
+                except (ValueError, KeyError, TypeError) as error:
+                    raise dg.Failure(f"Cannot register {src.name}: {error}") from error
             v, reused = add_source_version(store, reg, src, paths, origin, config.inputs, config.note, context.log,
-                                           in_bucket)
+                                           in_bucket, config=validated.get('config'), metrics=validated.get('metrics'))
         finally:
             shutil.rmtree(folder, ignore_errors=True)
         context.log.info(f"{'Existing' if reused else 'New'} version {v.id}. Promote it to make it official.")
