@@ -10,7 +10,10 @@
 Version files are cached in data/.versions/<asset>/<version>/ (immutable, so a cached file is valid).
 """
 
+import hashlib
 import json
+import shutil
+import tempfile
 from pathlib import Path
 
 import boto3
@@ -71,6 +74,35 @@ class Store:
                 self.client.delete_objects(Bucket=self.bucket, Delete={"Objects": keys})
                 n += len(keys)
         return n
+
+    def concat(self, keys: list[str], dst_key: str) -> int:
+        """Join objects into one, in order (e.g. gzip files, which stay one valid gzip file); returns its size.
+        Server-side when S3 allows it (every part but the last at least 5 MiB), else through a local file."""
+        sizes = [self.head(k)["ContentLength"] for k in keys]
+        dst = self._key(dst_key)
+        if len(keys) > 1 and min(sizes[:-1]) >= 5 * 2 ** 20:
+            up = self.client.create_multipart_upload(Bucket=self.bucket, Key=dst)["UploadId"]
+            parts = []
+            for n, k in enumerate(keys, 1):
+                r = self.client.upload_part_copy(Bucket=self.bucket, Key=dst, UploadId=up, PartNumber=n,
+                                                 CopySource={"Bucket": self.bucket, "Key": self._key(k)})
+                parts.append({"PartNumber": n, "ETag": r["CopyPartResult"]["ETag"]})
+            self.client.complete_multipart_upload(Bucket=self.bucket, Key=dst, UploadId=up,
+                                                  MultipartUpload={"Parts": parts})
+        else:
+            with tempfile.NamedTemporaryFile() as f:
+                for k in keys:  # not download_fileobj: it writes at offsets from the start of the file
+                    shutil.copyfileobj(self.client.get_object(Bucket=self.bucket, Key=self._key(k))["Body"], f)
+                f.flush()
+                self.client.upload_file(f.name, self.bucket, dst)
+        return sum(sizes)
+
+    def sha256(self, key: str) -> str:
+        """SHA-256 of an object, streamed (for files too big to keep locally)."""
+        h = hashlib.sha256()
+        for chunk in self.client.get_object(Bucket=self.bucket, Key=self._key(key))["Body"].iter_chunks(2 ** 20):
+            h.update(chunk)
+        return h.hexdigest()
 
     def put_text(self, key: str, text: str, content_type: str = "text/plain; charset=utf-8") -> None:
         self.client.put_object(Bucket=self.bucket, Key=self._key(key), Body=text.encode(), ContentType=content_type)

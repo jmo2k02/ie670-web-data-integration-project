@@ -73,6 +73,7 @@ class Stage:
     skip_without: list[str] = field(default_factory=list)
     env: str = ""  # set by in_env()
     short: str = ""  # the name without the environment
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -89,6 +90,9 @@ class Source:
     group: str = "1_data_collection_and_profiling"
     env: str = ""
     short: str = ""
+    # Optional boundary validation for files registered outside the pipeline; returns config/metrics.
+    validate: Callable[[dict[str, Path], dict[str, dict[str, Path]]], dict] | None = None
+    metadata: dict = field(default_factory=dict)
 
 
 def in_env(ds: "Stage | Source", env: str):
@@ -137,6 +141,13 @@ class StageRun:
             return None
         return self.store.download(key, self.out_dir / ".saved" / name)
 
+    def join_saved(self, names: list[str], name: str) -> dict:
+        """Join saved parts in the bucket into one file there, without downloading them (for outputs too big
+        for the disk); the refresh returns it in origin["remote_files"][name]."""
+        key = f"{self.state_prefix}/{name}"
+        size = self.store.concat([f"{self.state_prefix}/{n}" for n in names], key)
+        return {"key": key, "sha256": self.store.sha256(key), "size": size}
+
 
 @cache
 def env() -> tuple[Store, Registry]:
@@ -176,10 +187,15 @@ def resolve(reg: Registry, asset: str, run_id: str, optional: bool = False) -> V
 
 
 def upload_version(store: Store, v: Version, paths: dict[str, Path], diff: str = "",
-                   in_bucket: dict[str, str] | None = None) -> None:
+                   in_bucket: dict[str, str] | None = None, remote: dict[str, dict] | None = None) -> None:
     """Upload the files of a new version, then its record (version.json, config.yaml, code.diff).
-    in_bucket: {file name: full key} of files already in the bucket, copied server-side instead of uploaded."""
+    in_bucket: {file name: full key} of files already in the bucket, copied server-side instead of uploaded.
+    remote: {file name: {"key", "size"}} of files only in the bucket (key below the prefix), copied server-side."""
     d = v.dir
+    for name, f in (remote or {}).items():
+        key = version_key(v.asset, d, name)
+        store.copy(f["key"], key)
+        v.files[name] = {"key": key, "size": f["size"]}
     for name, path in paths.items():
         key = version_key(v.asset, d, name)
         if in_bucket and name in in_bucket:
@@ -207,6 +223,8 @@ def metadata(store: Store, v: Version, reused: bool = False) -> dict:
     for k, val in v.metrics.items():
         if isinstance(val, (int, float)) and not isinstance(val, bool):
             md[k] = val
+    if 'record_preview' in v.metrics:
+        md['record preview'] = dg.MetadataValue.json(v.metrics['record_preview'])
     md["config"] = dg.MetadataValue.json(v.config)
     md["location"] = dg.MetadataValue.text(store.url(f"versions/{v.asset}/{v.dir}/"))
     return md
@@ -286,7 +304,7 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
     Cfg = config_class(stage, config)
 
     @dg.asset(key=asset_key(stage.name), deps=[asset_key(a) for a in stage.inputs], description=stage.description,
-              group_name=stage.group, kinds={"python"}, tags={"env": stage.env})
+              group_name=stage.group, kinds={"python"}, tags={"env": stage.env}, metadata=stage.metadata)
     def _asset(context: dg.AssetExecutionContext, config: Cfg) -> dg.MaterializeResult:
         return run_stage(stage, context, config.model_dump())
 
@@ -296,5 +314,5 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
 def source_spec(src: Source) -> dg.AssetSpec:
     how = "refresh_" + src.short if src.refresh else "register_dataset"
     return dg.AssetSpec(asset_key(src.name), group_name=src.group, kinds={"s3"}, tags={"env": src.env},
-                        deps=[asset_key(a) for a in src.inputs],
+                        deps=[asset_key(a) for a in src.inputs], metadata=src.metadata,
                         description=f"{src.description}\n\nNew versions come only from the `{how}` job.")

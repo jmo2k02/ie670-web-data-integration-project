@@ -6,6 +6,7 @@ S3 (SeaweedFS) on 127.0.0.1:59000, Postgres on 127.0.0.1:55432.
 """
 
 import gzip
+import hashlib
 import json
 import subprocess
 import uuid
@@ -136,6 +137,7 @@ def test_lifecycle(stack, pipeline):
     m1 = materialize(p, all3)
     assert all(m1[n]["status"] == "computed" for n in all3)
     assert m1["prod/overlap"]["confirmed_by_orcid"] == 1 and m1["prod/dblp_unified"]["records"] == 1
+    assert m1["prod/overlap"]["confirmed_by_doi"] == 0  # the OpenAlex export has no works
     v1 = {n: m1[n]["version"] for n in all3}
     assert reg.get(v1["prod/overlap"]).inputs == {"prod/dblp_unified": v1["prod/dblp_unified"],
                                                   "prod/openalex_unified": v1["prod/openalex_unified"]}
@@ -311,7 +313,12 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     assert v.metrics["authors"] == 2 and v.metrics["works"] == 6 and v.origin["parts_resumed"] == 1
     assert v.origin["api_query"]["params"]["filter"] == "author.id:<author id>|<author id>"
     lines = [json.loads(line) for line in open(store.fetch(v, "works.jsonl"))]
-    assert [line["author_id"] for line in lines] == ["A1", "A2"]
+    assert [line["author_id"] for line in lines] == ["A1", "A2"] and lines[0]["works"][0]["date"] == "2000-03-01"
+    with gzip.open(store.fetch(v, "works_detail.jsonl.gz"), "rt") as f:  # joined from both saved detail parts
+        raw = [json.loads(line) for line in f]
+    assert [w["id"] for w in raw] == [f"https://openalex.org/WA{a}x{i}" for a in (1, 2) for i in range(4)]
+    assert v.origin["sha256"]["works_detail.jsonl.gz"] == hashlib.sha256(
+        store.fetch(v, "works_detail.jsonl.gz").read_bytes()).hexdigest()
     assert store.delete_prefix("refresh-state/prod/openalex_works") == 0  # saved parts are removed when done
 
     # openalex_unified runs without works until a works version is official, then again with them
@@ -330,3 +337,67 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     run_job(pipeline["promote"], {"version": reg.versions("prod/openalex_export")[0].id})
     res = dg.materialize([pipeline["assets"]["prod/openalex_unified"]], raise_on_error=False)
     assert not res.success
+
+
+def test_store_joins_big_parts_in_the_bucket(stack, pipeline, tmp_path):
+    store = pipeline["store"]
+    parts = [gzip.compress(b"a\n") + bytes(6 * 2 ** 20), gzip.compress(b"b\n")]  # S3: all but the last >= 5 MiB
+    for i, data in enumerate(parts):
+        (tmp_path / f"p{i}").write_bytes(data)
+        store.upload(tmp_path / f"p{i}", f"concat-test/p{i}")
+    assert store.concat(["concat-test/p0", "concat-test/p1"], "concat-test/all") == sum(map(len, parts))
+    joined = store.download("concat-test/all", tmp_path / "all").read_bytes()
+    assert joined == b"".join(parts) and store.sha256("concat-test/all") == hashlib.sha256(joined).hexdigest()
+    store.delete_prefix("concat-test")
+
+
+def test_recent_works_register_sample_and_translate_without_replacing_existing_assets(stack, pipeline):
+    from test_recent_works import bundle
+    reg, store = pipeline['reg'], pipeline['store']
+    folder = stack['root'] / 'recent'
+    folder.mkdir()
+    authors, works, manifest = bundle(folder)
+    # Set up a matching author source inside the isolated test registry.
+    run_job(pipeline['register'], {'dataset': 'openalex_export', 'origin': 'recent test authors',
+                                  'files': {'authors.json': str(authors)}})
+    export = reg.versions('prod/openalex_export')[0]
+    run_job(pipeline['promote'], {'version': export.id})
+    before = {a: r['version_id'] for a, r in reg.all_official().items()}
+    files = {'works.jsonl': str(works), 'manifest.json': str(manifest)}
+    config = {'dataset': 'openalex_recent_works', 'origin': 'offline 10-year/50-work collection', 'files': files}
+    assert 'requires input version ids' in failure(run_job(pipeline['register'], config, ok=False))
+    bad = {**config, 'inputs': {'prod/openalex_export': 'prod/openalex_export@missing'}}
+    assert 'does not exist' in failure(run_job(pipeline['register'], bad, ok=False))
+    assert not reg.versions('prod/openalex_recent_works')
+    config['inputs'] = {'prod/openalex_export': export.id}
+    run_job(pipeline['register'], config)
+    recent = reg.versions('prod/openalex_recent_works')[0]
+    assert recent.inputs == {'prod/openalex_export': export.id}
+    assert recent.metrics['authors'] == 2 and recent.metrics['works'] == 1
+    assert recent.config['max_works'] == 50
+    assert {a: r['version_id'] for a, r in reg.all_official().items()} == before
+
+    # No new source is read until it is explicitly made official.
+    skipped = materialize(pipeline, ['prod/openalex_recent_unified'])['prod/openalex_recent_unified']
+    assert skipped['status'].startswith('skipped')
+    run_job(pipeline['promote'], {'version': recent.id, 'with_inputs': False})
+    made = materialize(pipeline, ['prod/openalex_recent_unified'])['prod/openalex_recent_unified']
+    output = reg.get(made['version'])
+    rows = list(map(json.loads, store.fetch(output, 'openalex_recent.jsonl').read_text().splitlines()))
+    assert rows[0]['paper_count'] == 10 and len(rows[0]['works']) == 1
+    assert rows[1]['works'] == []
+    assert output.metrics['record_preview'][0]['recent_work_count'] == 1
+    assert output.metrics['record_preview'][1]['works'] == []
+    run_job(pipeline['promote'], {'version': output.id, 'with_inputs': False})
+    assert store.head('unified/openalex_recent.jsonl')
+    assert store.head('unified/openalex_recent_schema.json')
+    assert {a: r['version_id'] for a, r in reg.all_official().items() if a in before} == before
+
+    dev = materialize(pipeline, ['dev/openalex_export', 'dev/openalex_recent_works', 'dev/openalex_recent_unified'])
+    assert dev['dev/openalex_recent_works']['authors'] == 2
+    assert dev['dev/openalex_recent_unified']['records'] == 2
+    assert dev['dev/openalex_recent_unified']['authors_without_recent_works'] == 1
+    assert reg.get(dev['dev/openalex_recent_unified']['version']).inputs == {
+        'dev/openalex_export': dev['dev/openalex_export']['version'],
+        'dev/openalex_recent_works': dev['dev/openalex_recent_works']['version'],
+    }
