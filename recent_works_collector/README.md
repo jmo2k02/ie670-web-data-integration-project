@@ -237,6 +237,123 @@ The same functionality is available after installation with
 All explicit paths are relative to the current directory. Exit codes are `0` for
 success, `2` for errors and `130` for Ctrl+C.
 
+## Add the collection alongside the existing Dagster works dataset
+
+This integration adds `prod/openalex_recent_works` and
+`prod/openalex_recent_unified`, and their `dev/` counterparts. It reuses the
+**same `openalex_export`**, checks its exact checksum and version, and uses
+separate published paths. Existing `openalex_works`, `openalex_unified`, and
+`overlap` inputs/outputs are unchanged. Until the new source is official, the new
+stages skip automatically; existing pipeline runs can continue.
+
+### 1. Export locally, without API calls or shared-service writes
+
+From the repository root, using Python 3.11+ (your `env3.11` works):
+
+```bash
+conda run --no-capture-output -n env3.11 python recent_works_collector/export_pipeline.py \
+  --authors datasets/high_profile_ai_authors.json \
+  --collection outputs/recent_works_collection \
+  --output-dir data/openalex_recent
+```
+
+The new folder contains:
+
+- `works.jsonl`: one line per author, with short `author_id` and a `works` list.
+  Empty lists are retained. Works contain `id`, `title`, bare `doi`, `year`,
+  `venue`, `publication_date`, `type`, and `coauthors: null` (not collected).
+- `manifest.json`: original collection manifest, fixed policy, source/JSONL
+  checksums, and author/work/empty-list counts.
+- `register_dataset.yaml`: a Launchpad configuration template (JSON syntax,
+  which is also valid YAML). It contains **one version-ID placeholder to replace**.
+
+The exporter reads individual saved results, validates the complete collection,
+and publishes the folder only after success. It needs neither the combined
+multi-gigabyte JSON nor the merged author JSON. No keys are loaded. It refuses
+existing output folders; choose a new directory to make another export.
+`data/` is git-ignored. Keep this folder inside the project so Docker can read it.
+
+### 2. Register the new source in Dagster
+
+The standalone exporter needs Python 3.11+, while the shared Dagster project needs
+Python 3.12+ or the existing Docker setup. Start your normal Dagster instance and
+click **Reload definitions**. The two new assets appear in both locations.
+
+1. Open `prod/openalex_export` and copy the **official version ID**, for example
+   `prod/openalex_export@<timestamp>-<suffix>`. The original author file must be
+   byte-for-byte the same file as this version; registration checks the SHA-256.
+2. In `data/openalex_recent/register_dataset.yaml`, replace
+   `prod/openalex_export@REPLACE_WITH_OFFICIAL_VERSION_ID` with that exact ID.
+   Do not register another author export or change the existing official one.
+3. Open **Jobs → prod → register_dataset → Launchpad**. Paste the prepared config.
+   It targets **`prod/openalex_recent_works`**, not `prod/openalex_works`.
+   Relative paths are resolved from the project root inside Docker.
+4. Launch. The job validates the input version, source checksum, complete author
+   coverage, publication dates/types/order/cap, empty results, and JSONL counts
+   **before uploading a new source version**. A mismatch fails instead of silently
+   attaching works to the wrong author export.
+5. Copy the resulting exact new version ID from the materialization metadata.
+
+Registration uploads files to the configured S3 bucket and records the version
+in Postgres. It does **not** make the source official or replace any existing
+source. Registration has no OpenAlex API calls and no refresh job.
+
+### 3. Make only the new source official
+
+In **Jobs → prod → promote_version → Launchpad**, use:
+
+```yaml
+ops:
+  promote_version_op:
+    config:
+      version: "prod/openalex_recent_works@<exact-new-version-id>"
+      with_inputs: false
+```
+
+The referenced author export must already be official. `with_inputs: false`
+prevents this action from promoting any other input version. The new source is
+published as `openalex/recent_works.jsonl` and
+`openalex/recent_works_manifest.json`, below the configured bucket prefix.
+
+### 4. Inspect translation in development, then on the full collection
+
+Materialize **`dev/openalex_recent_works` and `dev/openalex_recent_unified`
+together**, so the unified stage reads the sample made in that same run. They use
+the existing `dev/openalex_export` sample. If that sample has no official version
+or refers to an older prod export, include **`dev/openalex_export`** in the same
+selection. Its existing DBLP-sample prerequisites must already be official.
+No new OpenAlex API collection occurs; the first sample scans the full local
+source files to verify them before selecting development authors.
+
+Open `dev/openalex_recent_unified`:
+
+- The column schema documents the mapping from original fields.
+- Materialization metadata includes record/work/empty-list counts and a
+  **record preview** (up to three researchers, up to three works each).
+  `recent_work_count` in that preview is the full collected-list length;
+  it is preview metadata, not an extra integrated-schema field.
+- Full data and the profile remain available as versioned files. The profile
+  includes fill rates, schema problems, and the original collection policy.
+
+After inspection, materialize **only `prod/openalex_recent_unified`** for the
+full translation. It uses the existing author mapping without another AI-share
+filter, preserves lifetime `paper_count`, publication years and impact metrics,
+and attaches the restricted recent works. A collected `[]` stays `[]`; missing
+author results fail validation instead of becoming an unknown works value.
+
+The separate output files are `openalex_recent.jsonl`,
+`openalex_recent_profile.json`, and `schema.json`. When promoted, their published
+paths are `unified/openalex_recent.jsonl`, `unified/openalex_recent_profile.json`,
+and `unified/openalex_recent_schema.json` (development paths start with `dev/`).
+
+You can register/promote the **source** and inspect computed results with
+uncommitted code. The project's existing promotion policy prevents making
+**computed** dev/full translation versions official until their code is committed
+and pushed to an origin branch. This integration does not bypass that policy.
+After that later code publication, rerun the computed stages before promoting
+their clean versions; uploading again is unnecessary if the source is unchanged.
+No GitHub actions are performed by the exporter or these new assets.
+
 ## Development
 
 From this standalone project directory:
