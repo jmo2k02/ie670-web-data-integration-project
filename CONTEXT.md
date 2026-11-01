@@ -21,3 +21,17 @@ _Avoid_: best match, DOI candidate
 **Confirmed by DOI**:
 A record whose DOI partner has at least the configured minimum of shared DOIs.
 _Avoid_: DOI overlap, DOI match
+
+### Identity resolution
+
+**Seed**:
+The authors of the official OpenAlex export. The fused data set holds one record for each of them.
+_Avoid_: population, candidates
+
+**Candidate**:
+A DBLP or ORCID record that enters the fused data set only if it has a correspondence with a seed author.
+_Avoid_: seed, match
+
+**Correspondence**:
+A decision that one record of one data set and one record of another describe the same researcher.
+_Avoid_: match, link, pair
