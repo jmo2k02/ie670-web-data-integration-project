@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+/datasets/
+/outputs/
+/collection/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.DS_Store

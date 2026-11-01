@@ -19,8 +19,31 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap, sample
+from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
+
+RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
+    dg.TableColumn('author_id', 'string', description='Short OpenAlex author ID; joins to the original export'),
+    dg.TableColumn('works', 'array<object>', description='At most 50 works in the saved 10-year window; [] means successfully collected with none. Coauthors unknown.'),
+])
+RECENT_UNIFIED_SCHEMA = dg.TableSchema(columns=[
+    dg.TableColumn(name, kind, description=description) for name, kind, description in [
+        ('source', 'string', 'Constant: openalex'),
+        ('source_id', 'string', 'Short original author id'),
+        ('name', 'string', 'display_name; collapsed whitespace'),
+        ('name_variants', 'array<string>', 'display_name_alternatives; normalized by the existing converter'),
+        ('orcid', 'string|null', 'orcid; bare identifier'),
+        ('current_affiliation', 'string|null', 'First last_known_institutions[].display_name'),
+        ('country', 'string|null', 'First institution country_code, uppercase'),
+        ('homepage', 'string|null', 'Unknown in this source'),
+        ('paper_count', 'integer|null', 'works_count (lifetime; not the recent-list length)'),
+        ('first_publication_year', 'integer|null', 'Minimum nonzero counts_by_year year; lifetime'),
+        ('last_publication_year', 'integer|null', 'Maximum nonzero counts_by_year year; lifetime'),
+        ('citation_count', 'integer|null', 'cited_by_count; lifetime'),
+        ('h_index', 'integer|null', 'summary_stats.h_index; lifetime'),
+        ('works', 'array<{title,doi,year,venue}>', 'Recent works joined by author_id; publication_year → year and primary_location.source.display_name → venue'),
+    ]
+])
 
 # --- sources ---------------------------------------------------------------------------------------
 
@@ -102,6 +125,14 @@ SOURCES = [
            "works_request() in src/wdi/openalex_works.py.",
            refresh=fetch_openalex_works, inputs=["openalex_export"], code=["openalex_works.py"],
            config="openalex_works", records=("works.jsonl", "author_id"), group=COLLECTION),
+    Source("openalex_recent_works", {"works.jsonl": "openalex/recent_works.jsonl",
+                                      "manifest.json": "openalex/recent_works_manifest.json"},
+           "Separately collected OpenAlex core publications: inclusive last 10 years, newest 50 eligible "
+           "works per author. Register an offline export_pipeline.py bundle; no API refresh. Empty works "
+           "lists are preserved; coauthors were not collected. The manifest records dates, types and hashes.",
+           inputs=["openalex_export"], records=("works.jsonl", "author_id"), group=COLLECTION,
+           validate=recent_works.registration_validation,
+           metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA}),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -138,6 +169,25 @@ def openalex_unified(run: StageRun) -> dict:
     return unified_metrics(profile)
 
 
+def openalex_recent_unified(run: StageRun) -> dict:
+    export, works = run.version('openalex_export'), run.version('openalex_recent_works')
+    if works.inputs.get(export.asset) != export.id:
+        raise dg.Failure('Recent works and author export are different versions; register/sample matching versions first.')
+    profile = recent_works.translate(
+        run.input('openalex_export', 'authors.json'), run.input('openalex_recent_works', 'works.jsonl'),
+        run.input('openalex_recent_works', 'manifest.json'), run.out_dir,
+        scope='sample' if run.env == 'dev' else 'collection')
+    preview = []
+    with run.output('openalex_recent.jsonl').open(encoding='utf-8') as stream:
+        for line in stream:
+            record = json.loads(line)
+            preview.append({**record, 'works': record['works'][:3], 'recent_work_count': len(record['works'])})
+            if len(preview) == 3:
+                break
+    return {**unified_metrics(profile), 'authors_without_recent_works': profile['authors_without_recent_works'],
+            'record_preview': preview}
+
+
 def overlap_stage(run: StageRun) -> dict:
     left = run.input("dblp_unified", "dblp.jsonl")
     right = run.input("openalex_unified", "openalex.jsonl")
@@ -166,6 +216,16 @@ STAGES = [
           code=["openalex.py", "schema.py"], config="openalex", records=("openalex.jsonl", "source_id"),
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics; works "
                       "from openalex_works (null while it has no official version)."),
+    Stage("openalex_recent_unified", openalex_recent_unified,
+          inputs=["openalex_export", "openalex_recent_works"], skip_without=["openalex_recent_works"],
+          outputs={"openalex_recent.jsonl": "unified/openalex_recent.jsonl",
+                   "openalex_recent_profile.json": "unified/openalex_recent_profile.json",
+                   "schema.json": "unified/openalex_recent_schema.json"},
+          code=["recent_works.py", "openalex.py", "schema.py"], records=("openalex_recent.jsonl", "source_id"),
+          group=TRANSLATION, metadata={'dagster/column_schema': RECENT_UNIFIED_SCHEMA},
+          description="The same original author export in the integrated schema with the separate 10-year/50-work "
+                      "collection. Lifetime paper_count/years/impact stay from the author export; works are a "
+                      "restricted subset. Separate paths; the existing OpenAlex/overlap assets are unchanged."),
     Stage("overlap", overlap_stage, inputs=["dblp_unified", "openalex_unified"],
           outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py", "overlap_schema.py"], config="overlap",
           group=REPORTS,
@@ -207,6 +267,18 @@ def sample_openalex_works(run: StageRun) -> dict:
                         sample.author_ids(run.input("openalex_export", "authors.json")), run.output("works.jsonl"))
 
 
+def sample_openalex_recent_works(run: StageRun) -> dict:
+    export, works, original = (run.version(name) for name in (
+        'openalex_export', 'prod/openalex_recent_works', 'prod/openalex_export'))
+    if (works.inputs.get(original.asset) != original.id
+            or export.inputs.get(original.asset) != original.id):
+        raise dg.Failure('Recent works and development authors must refer to the same official prod author export.')
+    return recent_works.sample_bundle(
+        run.input('prod/openalex_export', 'authors.json'), run.input('prod/openalex_recent_works', 'works.jsonl'),
+        run.input('prod/openalex_recent_works', 'manifest.json'),
+        run.input('openalex_export', 'authors.json'), run.out_dir)
+
+
 SAMPLES = [
     Stage("dblp_dump", sample_dblp_dump, inputs=["prod/dblp_unified", "prod/dblp_dump"], group=COLLECTION,
           outputs={"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd",
@@ -224,6 +296,14 @@ SAMPLES = [
           code=["sample.py"], records=("works.jsonl", "author_id"),
           description="The works of the sampled OpenAlex authors, from prod/openalex_works (no version while "
                       "that has none)."),
+    Stage("openalex_recent_works", sample_openalex_recent_works,
+          inputs=["openalex_export", "prod/openalex_export", "prod/openalex_recent_works"],
+          skip_without=["prod/openalex_recent_works"], group=COLLECTION,
+          outputs={"works.jsonl": "openalex/recent_works.jsonl", "manifest.json": "openalex/recent_works_manifest.json"},
+          code=["recent_works.py", "sample.py"], records=("works.jsonl", "author_id"),
+          metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA},
+          description="Recent works of the existing development author sample, including empty results. "
+                      "Checks source versions and preserves the original collection policy in the sample manifest."),
 ]
 
 # every dataset of both lineages by full name: prod/<name> and dev/<name>

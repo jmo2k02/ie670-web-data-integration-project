@@ -1,3 +1,33 @@
+# Credentials and local environment files
+.env
+.env.*
+!.env.example
+
+# Large source data and reproducible generated data
+/datasets/
+/cache/
+/outputs/
+
+# Python environments, build products and test caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Shared pipeline files and local test services
 # Large data files (keep out of git)
 all_authors_by_subfield.json
 openalex_ai_authors*.json

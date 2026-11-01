@@ -73,6 +73,7 @@ class Stage:
     skip_without: list[str] = field(default_factory=list)
     env: str = ""  # set by in_env()
     short: str = ""  # the name without the environment
+    metadata: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -89,6 +90,9 @@ class Source:
     group: str = "1_data_collection_and_profiling"
     env: str = ""
     short: str = ""
+    # Optional boundary validation for files registered outside the pipeline; returns config/metrics.
+    validate: Callable[[dict[str, Path], dict[str, dict[str, Path]]], dict] | None = None
+    metadata: dict = field(default_factory=dict)
 
 
 def in_env(ds: "Stage | Source", env: str):
@@ -219,6 +223,8 @@ def metadata(store: Store, v: Version, reused: bool = False) -> dict:
     for k, val in v.metrics.items():
         if isinstance(val, (int, float)) and not isinstance(val, bool):
             md[k] = val
+    if 'record_preview' in v.metrics:
+        md['record preview'] = dg.MetadataValue.json(v.metrics['record_preview'])
     md["config"] = dg.MetadataValue.json(v.config)
     md["location"] = dg.MetadataValue.text(store.url(f"versions/{v.asset}/{v.dir}/"))
     return md
@@ -298,7 +304,7 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
     Cfg = config_class(stage, config)
 
     @dg.asset(key=asset_key(stage.name), deps=[asset_key(a) for a in stage.inputs], description=stage.description,
-              group_name=stage.group, kinds={"python"}, tags={"env": stage.env})
+              group_name=stage.group, kinds={"python"}, tags={"env": stage.env}, metadata=stage.metadata)
     def _asset(context: dg.AssetExecutionContext, config: Cfg) -> dg.MaterializeResult:
         return run_stage(stage, context, config.model_dump())
 
@@ -308,5 +314,5 @@ def stage_asset(stage: Stage, config: dict = CONFIG):
 def source_spec(src: Source) -> dg.AssetSpec:
     how = "refresh_" + src.short if src.refresh else "register_dataset"
     return dg.AssetSpec(asset_key(src.name), group_name=src.group, kinds={"s3"}, tags={"env": src.env},
-                        deps=[asset_key(a) for a in src.inputs],
+                        deps=[asset_key(a) for a in src.inputs], metadata=src.metadata,
                         description=f"{src.description}\n\nNew versions come only from the `{how}` job.")
