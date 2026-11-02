@@ -1,11 +1,13 @@
 import json
 import random
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 from wdi import matching as m
 from wdi.config import CONFIG
+from wdi.pipeline import assets
 from wdi.schema import FIELDS
 
 C = CONFIG["correspondences"]
@@ -160,3 +162,16 @@ def test_run_needs_works(tmp_path):
     right.write_text(json.dumps(rec("openalex", "a", "Anna B")) + "\n")
     with pytest.raises(ValueError, match="has no works"):
         m.run(left, right, tmp_path, small_config())
+
+
+def test_stage_without_works_writes_no_correspondences(tmp_path):
+    left, right = world_of_researchers(tmp_path)
+    right.write_text(json.dumps(rec("openalex", "a", "Anna B")) + "\n")
+    out = tmp_path / "out"
+    out.mkdir()
+    run = SimpleNamespace(input=lambda asset, name: {"dblp.jsonl": left, "openalex.jsonl": right}[name], out_dir=out,
+                          output=lambda name: out / name, config=small_config(), log=None)
+    metrics = assets.correspondences(run)
+    assert metrics["correspondences"] == 0 and "has no works" in metrics["skipped"]
+    assert "skipped" in json.loads((out / "evaluation.json").read_text())
+    assert (out / "correspondences.jsonl").read_text() == ""

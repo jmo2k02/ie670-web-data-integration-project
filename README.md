@@ -140,6 +140,21 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 `null` means the source has no value. Fill rates per attribute are written to
 `data/unified/<name>_profile.json`.
 
+## Identity resolution
+
+`prod/correspondences` (`src/wdi/matching.py`, provisional) decides which DBLP and OpenAlex records describe the same
+researcher, and compares the alternatives of each step in one run: blockers, feature sets, matchers (a weighted rule,
+logistic regression, random forest, XGBoost) and 1:1 selection. The options are in the `correspondences` section of
+`config.yaml`. The ORCID iD is never a matching attribute, only the label:
+
+- **gold standard** (`gold.jsonl`): labelled pairs, 20 % random matches, 50 % corner cases, 30 % random non-matches,
+  split into train, validation and test without a shared record;
+- **all pairs**: every prediction against every known pair, on DBLP records kept out of all choices (`held_out`).
+
+`evaluation.json` holds every result, `correspondences.jsonl` the final pairs, `hand_check.jsonl` predictions without
+an iD to check by hand (`same_person`). It needs an `openalex_unified` with works: while the official version has none,
+select `prod/openalex_unified` and `prod/correspondences` together. Without works the stage writes no correspondences.
+
 ## Overlap
 
 `overlap` measures what the abstract describes, with the ORCID iD used only for checking:
