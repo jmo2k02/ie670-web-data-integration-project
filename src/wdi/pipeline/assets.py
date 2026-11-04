@@ -237,7 +237,8 @@ def test_set_stage(run: StageRun) -> dict:
              "openalex": run.input("openalex_unified", "openalex.jsonl"),
              "orcid": run.input("orcid_unified", "orcid.jsonl")}
     c = run.config
-    return test_set_generation.build(paths, run.out_dir, n_persons=c["n_persons"], seed=c["seed"])
+    return test_set_generation.build(paths, run.out_dir, size=c["size"], share_match=c["share_match"],
+                                     share_corner=c["share_corner"], seed=c["seed"])
 
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
