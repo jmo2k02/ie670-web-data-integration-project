@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample
+from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -133,6 +133,10 @@ SOURCES = [
            inputs=["openalex_export"], records=("works.jsonl", "author_id"), group=COLLECTION,
            validate=recent_works.registration_validation,
            metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA}),
+    Source("orcid_export", {"orcid.json": "orcid/orcid.json"},
+           "An ORCID researcher export made by Lars (JSON array, one object per researcher: name, name_variants, "
+           "orcid, current_affiliation, keywords, education, works with title, DOI and year). Register a new "
+           "export with the register_dataset job.", group=COLLECTION),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -188,6 +192,11 @@ def openalex_recent_unified(run: StageRun) -> dict:
             'record_preview': preview}
 
 
+def orcid_unified(run: StageRun) -> dict:
+    profile = orcid.convert(run.input("orcid_export", "orcid.json"), name="orcid", out_dir=run.out_dir)
+    return unified_metrics(profile)
+
+
 def overlap_stage(run: StageRun) -> dict:
     left = run.input("dblp_unified", "dblp.jsonl")
     right = run.input("openalex_unified", "openalex.jsonl")
@@ -202,7 +211,6 @@ def overlap_stage(run: StageRun) -> dict:
             "confirmed_by_doi": res["confirmed_by_doi"], "doi_match_precision": res["doi_matching"]["precision"],
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
-
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
           outputs={"dblp.jsonl": "unified/dblp.jsonl", "dblp_profile.json": "unified/dblp_profile.json",
@@ -216,6 +224,12 @@ STAGES = [
           code=["openalex.py", "schema.py"], config="openalex", records=("openalex.jsonl", "source_id"),
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics; works "
                       "from openalex_works (null while it has no official version)."),
+    Stage("orcid_unified", orcid_unified, inputs=["orcid_export"], skip_without=["orcid_export"],
+        group=TRANSLATION,
+        outputs={"orcid.jsonl": "unified/orcid.jsonl", "orcid_profile.json": "unified/orcid_profile.json"},
+        code=["orcid.py", "schema.py"], records=("orcid.jsonl", "source_id"),
+        description="The ORCID researcher export in the integrated schema."),
+
     Stage("openalex_recent_unified", openalex_recent_unified,
           inputs=["openalex_export", "openalex_recent_works"], skip_without=["openalex_recent_works"],
           outputs={"openalex_recent.jsonl": "unified/openalex_recent.jsonl",
