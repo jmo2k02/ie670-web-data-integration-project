@@ -19,7 +19,11 @@ import urllib.request
 
 import dagster as dg
 
+<<<<<<< HEAD
 from wdi import blocking, dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
+=======
+from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid, test_set_generation 
+>>>>>>> 160c53f (Added Test set generation for dev and prod)
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -228,6 +232,13 @@ def overlap_stage(run: StageRun) -> dict:
             "confirmed_by_doi": res["confirmed_by_doi"], "doi_match_precision": res["doi_matching"]["precision"],
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
+def test_set_stage(run: StageRun) -> dict:
+    paths = {"dblp": run.input("dblp_unified", "dblp.jsonl"),
+             "openalex": run.input("openalex_unified", "openalex.jsonl"),
+             "orcid": run.input("orcid_unified", "orcid.jsonl")}
+    c = run.config
+    return test_set_generation.build(paths, run.out_dir, n_persons=c["n_persons"], seed=c["seed"])
+
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
           outputs={"dblp.jsonl": "unified/dblp.jsonl", "dblp_profile.json": "unified/dblp_profile.json",
@@ -242,11 +253,10 @@ STAGES = [
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics; works "
                       "from openalex_works (null while it has no official version)."),
     Stage("orcid_unified", orcid_unified, inputs=["orcid_export"], skip_without=["orcid_export"],
-        group=TRANSLATION,
-        outputs={"orcid.jsonl": "unified/orcid.jsonl", "orcid_profile.json": "unified/orcid_profile.json"},
-        code=["orcid.py", "schema.py"], records=("orcid.jsonl", "source_id"),
-        description="The ORCID researcher export in the integrated schema."),
-
+          group=TRANSLATION,
+          outputs={"orcid.jsonl": "unified/orcid.jsonl", "orcid_profile.json": "unified/orcid_profile.json"},
+          code=["orcid.py", "schema.py"], records=("orcid.jsonl", "source_id"),
+          description="The ORCID researcher export in the integrated schema."),
     Stage("openalex_recent_unified", openalex_recent_unified,
           inputs=["openalex_export", "openalex_recent_works"], skip_without=["openalex_recent_works"],
           outputs={"openalex_recent.jsonl": "unified/openalex_recent.jsonl",
@@ -275,6 +285,17 @@ STAGES = [
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
                       "and by name matching, both checked against the iDs (precision, estimated overlap)."),
+    Stage("test_set_generation", test_set_stage,
+          inputs=["dblp_unified", "openalex_unified", "orcid_unified"], skip_without=["orcid_unified"],
+          group=IDENTITY_RESOLUTION,
+          outputs={"correspondences.jsonl": "test_set/correspondences.jsonl",
+                   "dblp.jsonl": "test_set/dblp.jsonl",
+                   "openalex.jsonl": "test_set/openalex.jsonl",
+                   "orcid.jsonl": "test_set/orcid.jsonl"},
+          code=["test_set_generation.py", "overlap.py", "schema.py"], config="test_set_generation",
+          description="Test set for identity resolution, labelled by ORCID iD: pairs of records with the same "
+                      "name key (last name + first initial); same iD = match, different iD = no match. Split "
+                      "into train and test."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------
@@ -321,6 +342,13 @@ def sample_openalex_recent_works(run: StageRun) -> dict:
         run.input('prod/openalex_recent_works', 'manifest.json'),
         run.input('openalex_export', 'authors.json'), run.out_dir)
 
+def sample_orcid_export(run: StageRun) -> dict:
+    c = run.config
+    persons = json.loads(run.input("dblp_dump", "persons.json").read_text(encoding="utf-8"))
+    return sample.orcid_researchers(run.input("prod/orcid_export", "orcid.json"),
+                                    {p["orcid"] for p in persons if p["orcid"]}, c["orcid_random_researchers"],
+                                    c["seed"], run.output("orcid.json"))
+
 
 SAMPLES = [
     Stage("dblp_dump", sample_dblp_dump, inputs=["prod/dblp_unified", "prod/dblp_dump"], group=COLLECTION,
@@ -347,6 +375,12 @@ SAMPLES = [
           metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA},
           description="Recent works of the existing development author sample, including empty results. "
                       "Checks source versions and preserves the original collection policy in the sample manifest."),
+    Stage("orcid_export", sample_orcid_export, inputs=["dblp_dump", "prod/orcid_export"],
+          group=COLLECTION, outputs={"orcid.json": "orcid/orcid.json"}, code=["sample.py"],
+          config="dev_sample",
+          description="Sample of the ORCID export: its researchers with the ORCID iD of a sampled DBLP person, "
+                      "plus orcid_random_researchers random others."),
+
 ]
 
 # every dataset of both lineages by full name: prod/<name> and dev/<name>

@@ -124,3 +124,10 @@ dev_sample:
   # this many random others.
   openalex_random_authors: 300
   seed: 42
+  orcid_random_researchers: 300
+  
+test_set_generation:
+  # Persons (ORCID iDs in at least two sources) whose records are paired with every record of the other
+  # sources that has the same name key (last name + first initial). At most this many.
+  n_persons: 500
+  seed: 42

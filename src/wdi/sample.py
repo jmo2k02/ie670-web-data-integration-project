@@ -137,3 +137,13 @@ def works(works_file: Path, ids: set[str], out: Path) -> dict:
                 authors += 1
                 n += len(r["works"])
     return {"authors": authors, "works": n}
+
+def orcid_researchers(export: Path, orcids: set[str], extra: int, seed: int, out: Path) -> dict:
+    """Write the researchers of the ORCID export with one of the iDs, plus `extra` random others, as a JSON array."""
+    rng = random.Random(seed)
+    with open(export, "rb") as f:
+        recs = list(ijson.items(f, "item"))
+    matched = [r for r in recs if r.get("orcid") in orcids]
+    others = rng.sample([r for r in recs if r.get("orcid") not in orcids], extra)
+    out.write_text(json.dumps(matched + others, ensure_ascii=False, default=str), encoding="utf-8")
+    return {"researchers": len(matched) + len(others), "matched_by_orcid": len(matched)}
