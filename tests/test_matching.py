@@ -12,11 +12,13 @@ from wdi.schema import FIELDS
 
 C = CONFIG["correspondences"]
 STOP = set(C["affiliation_stopwords"])
+LETTERS = str.maketrans("0123456789./", "abcdefghijkl")  # normalize() drops digits: titles must differ by letters
 
 
-def rec(source, id_, name, dois=(), titles=(), orcid=None, variants=(), affiliation=None, first=2010, last=2020):
-    works = [{"title": t, "doi": None, "year": 2015, "venue": None} for t in titles]
-    works += [{"title": f"Paper about number {d} and other things", "doi": d, "year": 2015, "venue": None} for d in dois]
+def rec(source, id_, name, works=(), titles=(), orcid=None, variants=(), affiliation=None, first=2010, last=2020):
+    """works: ids of works with a DOI and a title derived from the id; titles: works with a title only."""
+    works = [{"title": f"Paper about {w.translate(LETTERS)} and other things", "doi": f"10.9/{w}", "year": 2015,
+              "venue": None} for w in works] + [{"title": t, "doi": None, "year": 2015, "venue": None} for t in titles]
     values = {"source": source, "source_id": id_, "name": name, "name_variants": list(variants), "orcid": orcid,
               "current_affiliation": affiliation, "country": None, "homepage": None, "paper_count": len(works),
               "first_publication_year": first, "last_publication_year": last, "citation_count": None, "h_index": None,
@@ -38,44 +40,59 @@ def test_blocking_keys():
 
 
 def test_blocked_gives_each_pair_once():
-    left = [person("1", "Wei Wang", dois=["a", "b"]), person("2", "Ada Lovelace", dois=["c"])]
-    right = [person("x", "W. Wang", dois=["a", "b"]), person("y", "Bob Byron", dois=["z"])]
-    assert list(m.blocked(left, right, m.shared_work)) == [0]  # two shared DOIs, one pair
-    table = m.candidates(left, right, ["name_key", "shared_work"])
-    assert table.to_dict("records") == [{"l": 0, "r": 0, "name_key": True, "shared_work": True}]
+    left = [person("1", "Wei Wang", works=["a", "b"]), person("2", "Ada Lovelace", works=["c"])]
+    right = [person("x", "W. Wang", works=["a", "b"]), person("y", "Bob Byron", works=["z"])]
+    assert list(m.blocked(left, right, m.shared_title)) == [0]  # two shared titles, one pair
+    table = m.candidates(left, right, ["name_key", "shared_title"])
+    assert table.to_dict("records") == [{"l": 0, "r": 0, "name_key": True, "shared_title": True}]
 
 
 def test_year_and_pair_features():
     assert m.year_sim(2010, 2015) == 0.5 and m.year_sim(2000, 2020) == 0
-    a = person("1", "Ada Lovelace", dois=["a", "b", "c"], affiliation="University of London")
-    b = person("x", "Ada Lovelace", dois=["a", "b"], affiliation="London School of Economics")
-    f = dict(zip(["jw", "lev", "tok", "dois", "titles", "works", "doi_overlap", "title_overlap", *m.OTHER], m.pair_features(a, b)))
-    assert f["jw"] == f["lev"] == f["tok"] == 1 and f["dois"] == 2 and f["doi_overlap"] == 1
+    a = person("1", "Ada Lovelace", works=["a", "b", "c"], affiliation="University of London")
+    b = person("x", "Ada Lovelace", works=["a", "b"], affiliation="London School of Economics")
+    f = dict(zip(["jw", "lev", "tok", "titles", "title_overlap", *m.OTHER], m.pair_features(a, b)))
+    assert f["jw"] == f["lev"] == f["tok"] == 1 and f["titles"] == 2 and f["title_overlap"] == 1
     assert f["affiliation_overlap"] == 1  # 'london' of one token against the shorter side
 
 
 def test_co_authors_are_not_mutual_best():
     # the student's works are all also the advisor's; only the advisor's DBLP record is the true partner
-    left = [person("advisor", "Ann Smith", dois=list("abcdefgh")), person("student", "Bob Jones", dois=list("abc"))]
-    right = [person("a", "Ann Smith", dois=list("abcdefgh"))]
-    table = m.features(left, right, m.candidates(left, right, ["shared_work"]))
+    left = [person("advisor", "Ann Smith", works=list("abcdefgh")), person("student", "Bob Jones", works=list("abc"))]
+    right = [person("a", "Ann Smith", works=list("abcdefgh"))]
+    table = m.features(left, right, m.candidates(left, right, ["shared_title"]))
     assert list(table.mutual_best) == [True, False] and list(table.best_left) == [True, True]
-    assert list(m.doi_partners(table, 5)) == [True, False]
+    assert list(m.title_partners(table, 5)) == [True, False]
 
 
-def test_doi_partners_same_as_overlap_rule(tmp_path):
+def test_title_partners_same_as_overlap_rule(tmp_path):
     # a tie has no partner
-    left = [person("1", "A B", dois=list("abcde"))]
-    right = [person("x", "A B", dois=list("abcde")), person("y", "C D", dois=list("abcde"))]
-    table = m.features(left, right, m.candidates(left, right, ["shared_work"]))
-    assert not m.doi_partners(table, 5).any()
+    left = [person("1", "A B", works=list("abcde"))]
+    right = [person("x", "A B", works=list("abcde")), person("y", "C D", works=list("abcde"))]
+    table = m.features(left, right, m.candidates(left, right, ["shared_title"]))
+    assert not m.title_partners(table, 5).any()
 
 
 def test_orcid_is_no_feature():
     assert not [c for c in m.FEATURE_SETS["all"] if "orcid" in c]
-    a, b = person("1", "Ada Lovelace", dois=["a"], orcid="1"), person("x", "Ada Lovelace", dois=["a"], orcid="2")
-    without = [m.person(rec("dblp", i, "Ada Lovelace", dois=["a"]), STOP) for i in "1x"]
+    a, b = person("1", "Ada Lovelace", works=["a"], orcid="1"), person("x", "Ada Lovelace", works=["a"], orcid="2")
+    without = [m.person(rec("dblp", i, "Ada Lovelace", works=["a"]), STOP) for i in "1x"]
     assert repr(m.pair_features(a, b)) == repr(m.pair_features(*without))  # NaN != NaN
+
+
+def test_dois_are_no_matching_attribute():
+    def with_dois(id_, dois, topic):
+        r = rec("dblp", id_, "Ada Lovelace")
+        r["works"] = [{"title": f"A long paper {k} about {topic}", "doi": d, "year": 2015, "venue": None}
+                      for k, d in zip(("one", "two"), dois)]
+        return m.person(r, STOP)
+
+    assert not [c for c in m.FEATURE_SETS["all"] if "doi" in c]
+    same_dois = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.1/a", "10.1/b"], "looms")
+    assert m.pair_features(*same_dois)[3] == 0 and not len(m.blocked(*([p] for p in same_dois), m.shared_title))
+    same_titles = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.1/a", "10.1/b"], "engines")
+    other_dois = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.2/y", "10.2/z"], "engines")
+    assert repr(m.pair_features(*same_titles)) == repr(m.pair_features(*other_dois))
 
 
 def test_labels():
@@ -111,12 +128,12 @@ def world_of_researchers(tmp_path, n=150):
         family = f"family{chr(97 + i % 26)}{chr(97 + i // 26)}"
         name = f"Anna {family}"
         works = [f"10.1/{i}.{k}" for k in range(rng.randint(4, 30))]
-        left.append(rec("dblp", f"d{i}", name, dois=works, orcid=str(i) if i % 5 else None))
-        right.append(rec("openalex", f"a{i}", name, dois=works[:-1], orcid=str(i)))
+        left.append(rec("dblp", f"d{i}", name, works=works, orcid=str(i) if i % 5 else None))
+        right.append(rec("openalex", f"a{i}", name, works=works[:-1], orcid=str(i)))
         if i % 3 == 0:  # another person with the same name in DBLP
-            left.append(rec("dblp", f"n{i}", name, dois=[f"10.2/{i}.{k}" for k in range(6)], orcid=f"n{i}"))
+            left.append(rec("dblp", f"n{i}", name, works=[f"10.2/{i}.{k}" for k in range(6)], orcid=f"n{i}"))
         if i % 3 == 1:  # a co-author in DBLP only
-            left.append(rec("dblp", f"c{i}", f"Carl {family}x", dois=works[:3], orcid=f"c{i}"))
+            left.append(rec("dblp", f"c{i}", f"Carl {family}x", works=works[:3], orcid=f"c{i}"))
     paths = []
     for name, records in (("dblp.jsonl", left), ("openalex.jsonl", right)):
         path = tmp_path / name

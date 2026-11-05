@@ -32,6 +32,14 @@ _Avoid_: population, candidates
 A DBLP or ORCID record that enters the fused data set only if it has a correspondence with a seed author.
 _Avoid_: seed, match
 
+**Shared titles**:
+The work titles that occur in both records of a pair, ignoring case, punctuation and titles too short to identify a work.
+_Avoid_: shared works, common papers
+
+**Title partner**:
+The one record of the other data set that has the most shared titles with a record, with no tie, and that has the most shared titles with this record in turn (mutual).
+_Avoid_: DOI partner (that is the overlap measure), best match
+
 **Correspondence**:
 A decision that one record of one data set and one record of another describe the same researcher.
 _Avoid_: match, link, pair

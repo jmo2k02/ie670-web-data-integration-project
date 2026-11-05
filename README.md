@@ -145,7 +145,8 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 `prod/correspondences` (`src/wdi/matching.py`, provisional) decides which DBLP and OpenAlex records describe the same
 researcher, and compares the alternatives of each step in one run: blockers, feature sets, matchers (a weighted rule,
 logistic regression, random forest, XGBoost) and 1:1 selection. The options are in the `correspondences` section of
-`config.yaml`. The ORCID iD is never a matching attribute, only the label:
+`config.yaml`. Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching
+attribute, only the label:
 
 - **gold standard** (`gold.jsonl`): labelled pairs, 20 % random matches, 50 % corner cases, 30 % random non-matches,
   split into train, validation and test without a shared record;

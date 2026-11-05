@@ -116,13 +116,14 @@ blocking:
   # the same split.
   split_seed: ie670-blocking-v1
 correspondences:
-  # Identity resolution of DBLP and OpenAlex (src/wdi/matching.py). The ORCID iD is only the label for the evaluation.
+  # Identity resolution of DBLP and OpenAlex (src/wdi/matching.py). The ORCID iD is only the label for the evaluation,
+  # and DOIs are not used at all (course rule): works are compared by title.
   # Blockers to compute: name_key (family name + first initial), name_tokens (two shared name tokens),
-  # shared_work (at least one shared DOI or title). All candidates come from these.
-  blockers: [name_key, name_tokens, shared_work]
+  # shared_title (at least one shared work title). All candidates come from these.
+  blockers: [name_key, name_tokens, shared_title]
   # The candidates the models are compared on, and the alternatives tried on the best model ("a+b": either).
-  default_blocking: name_key+shared_work
-  blockings: [name_key, name_tokens, shared_work, name_key+shared_work, name_key+name_tokens+shared_work]
+  default_blocking: name_key+shared_title
+  blockings: [name_key, name_tokens, shared_title, name_key+shared_title, name_key+name_tokens+shared_title]
 
   # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in src/wdi/matching.py.
   feature_sets: [name, name_works, all]
@@ -130,8 +131,7 @@ correspondences:
   # Weights of the rule matcher (slide 11); only those of the features of the feature set are used, scaled to sum 1.
   rule_weights:
     name_jaro_winkler: 0.3
-    doi_overlap: 0.1
-    title_overlap: 0.1
+    title_overlap: 0.2
     shared_capped: 0.1
     mutual_best: 0.3
     last_year_sim: 0.05
@@ -144,8 +144,8 @@ correspondences:
 
   # Labelled pairs of the gold standard (slide 34: 20 % random matches, 50 % corner cases, 30 % random non-matches).
   gold_pairs: 1500
-  # The baseline to beat: mutual best partner with at least this many shared DOIs (CONTEXT.md: DOI partner).
-  baseline_min_shared_dois: 5
+  # The baseline to beat: mutual best partner with at least this many shared titles (CONTEXT.md: title partner).
+  baseline_min_shared_titles: 5
   # Correspondences without an iD, for checking by hand (hand_check.jsonl).
   hand_check_pairs: 50
   # Words ignored when two affiliations are compared.

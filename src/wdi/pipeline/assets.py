@@ -303,7 +303,7 @@ STAGES = [
           group=IDENTITY_RESOLUTION,
           description="Provisional: which DBLP and OpenAlex records describe the same researcher. Compares blockers, "
                       "feature sets, matchers and 1:1 selection (evaluation.json) on a gold standard labelled by ORCID "
-                      "iD; the iD is never a matching attribute. Needs an openalex_unified with works: select it in "
+                      "iD; the iD is never a matching attribute, and DOIs are not used (works compared by title). Needs an openalex_unified with works: select it in "
                       "the same run if the official version has none."),
 ]
 

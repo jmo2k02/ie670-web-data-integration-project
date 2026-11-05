@@ -3,8 +3,9 @@
 The steps of the lecture (WDI05, slide 21), each with several alternatives so that experiments can compare them:
 
 1. Blocking: only pairs that share a blocking key are compared (BLOCKERS; PyDI's StandardBlocker).
-2. Features: similarity of names, works, years and affiliation of a pair (features()). The ORCID iD is never a
-   feature: Person.orcid is read only by labels(), by the gold standard and by the evaluation.
+2. Features: similarity of names, work titles, years and affiliation of a pair (features()). The ORCID iD is never a
+   feature: Person.orcid is read only by labels(), by the gold standard and by the evaluation. DOIs are not used at
+   all (course rule): Person holds none, so works are compared by their titles only.
 3. Matching: a weighted rule and three learned models turn the features into a score (fit_matcher()).
 4. Selection: which pairs above the threshold become correspondences (SELECTIONS; PyDI's 1:1 algorithms).
 
@@ -41,8 +42,8 @@ MAX_NAMES = 25  # some OpenAlex records merge several people and list dozens of 
 MIN_TITLE = 20  # shorter normalized titles ("introduction") say nothing about the author
 
 NAME = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard"]
-WORKS = ["shared_dois", "shared_titles", "shared_works", "shared_capped", "doi_overlap", "title_overlap",
-         "best_left", "best_right", "mutual_best", "margin_left", "margin_right"]
+WORKS = ["shared_titles", "shared_capped", "title_overlap", "best_left", "best_right", "mutual_best", "margin_left",
+         "margin_right"]
 OTHER = ["first_year_sim", "last_year_sim", "paper_count_ratio", "affiliation_overlap"]
 FEATURE_SETS = {"name": NAME, "name_works": NAME + WORKS, "all": NAME + WORKS + OTHER}
 
@@ -54,8 +55,7 @@ class Person:
     name: str
     names: list[str]
     tokens: frozenset
-    dois: frozenset
-    titles: frozenset
+    titles: frozenset  # hashes of the normalized titles; DOIs are never read
     first: int | None
     last: int | None
     papers: int | None
@@ -68,7 +68,6 @@ def person(r: dict, stop: set) -> Person:
     works = r["works"] or []
     titles = {normalize(w["title"]) for w in works}
     return Person(r["source_id"], r["orcid"], r["name"], names, frozenset(t for n in names for t in n.split()),
-                  frozenset(w["doi"] for w in works if w["doi"]),
                   frozenset(hash(t) for t in titles if len(t) >= MIN_TITLE),
                   r["first_publication_year"], r["last_publication_year"], r["paper_count"],
                   frozenset(tokens(r["current_affiliation"], stop)), r["current_affiliation"])
@@ -96,12 +95,12 @@ def name_tokens(p: Person) -> set[str]:
     return {" ".join(c) for n in p.names for c in itertools.combinations(sorted({*n.split()})[:6], 2)}
 
 
-def shared_work(p: Person) -> set[str]:
-    """The DOIs and titles of the works: a pair is compared if it has a work in common."""
-    return {*p.dois, *map(str, p.titles)}
+def shared_title(p: Person) -> set[str]:
+    """The titles of the works: a pair is compared if it has a title in common."""
+    return set(map(str, p.titles))
 
 
-BLOCKERS = {"name_key": name_key, "name_tokens": name_tokens, "shared_work": shared_work}
+BLOCKERS = {"name_key": name_key, "name_tokens": name_tokens, "shared_title": shared_title}
 
 
 def blocked(left: list[Person], right: list[Person], key) -> np.ndarray:
@@ -141,16 +140,13 @@ def year_sim(a: int | None, b: int | None, dmax: int = 10) -> float:
 
 
 def pair_features(a: Person, b: Person) -> tuple:
-    shared_dois, shared_titles = len(a.dois & b.dois), len(a.titles & b.titles)
-    tiny_dois, tiny_titles = min(len(a.dois), len(b.dois)), min(len(a.titles), len(b.titles))
+    shared_titles, tiny_titles = len(a.titles & b.titles), min(len(a.titles), len(b.titles))
     names = list(itertools.product(a.names, b.names))
     papers = (a.papers, b.papers)
     return (max(JaroWinkler.normalized_similarity(x, y) for x, y in names),
             max(Levenshtein.normalized_similarity(x, y) for x, y in names),
             jaccard(a.tokens, b.tokens),
-            shared_dois, shared_titles, max(shared_dois, shared_titles),
-            shared_dois / tiny_dois if tiny_dois else 0.0,
-            shared_titles / tiny_titles if tiny_titles else 0.0,
+            shared_titles, shared_titles / tiny_titles if tiny_titles else 0.0,
             year_sim(a.first, b.first), year_sim(a.last, b.last),
             min(papers) / max(papers) if all(papers) else float("nan"),
             len(a.affiliation & b.affiliation) / min(len(a.affiliation), len(b.affiliation))
@@ -171,13 +167,12 @@ def ranked(table: pd.DataFrame, side: str, column: str) -> tuple[pd.Series, pd.S
 def features(left: list[Person], right: list[Person], table: pd.DataFrame) -> pd.DataFrame:
     """The table with one column per feature. mutual_best: co-authors share works too, so the same person is the
     best partner of each other; it depends on the candidates, which is why it is computed on all of them."""
-    columns = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard", "shared_dois", "shared_titles",
-               "shared_works", "doi_overlap", "title_overlap", *OTHER]
+    columns = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard", "shared_titles", "title_overlap", *OTHER]
     rows = [pair_features(left[l], right[r]) for l, r in zip(table.l, table.r)]
     table = pd.concat([table, pd.DataFrame(rows, columns=columns, index=table.index)], axis=1)
-    table["shared_capped"] = table.shared_works.clip(upper=20) / 20
-    table["best_left"], table["margin_left"] = ranked(table, "l", "shared_works")
-    table["best_right"], table["margin_right"] = ranked(table, "r", "shared_works")
+    table["shared_capped"] = table.shared_titles.clip(upper=20) / 20
+    table["best_left"], table["margin_left"] = ranked(table, "l", "shared_titles")
+    table["best_right"], table["margin_right"] = ranked(table, "r", "shared_titles")
     table["mutual_best"] = table.best_left & table.best_right
     return table
 
@@ -188,11 +183,9 @@ def labels(left: list[Person], right: list[Person], table: pd.DataFrame) -> pd.S
     return (a == b).astype(float).where(a.notna() & b.notna())
 
 
-def doi_partners(table: pd.DataFrame, min_shared: int) -> pd.Series:
-    """The baseline: the DOI partner of CONTEXT.md, the same rule as overlap.DoiMatcher."""
-    dois = table[table.shared_dois > 0]
-    mutual = ranked(dois, "l", "shared_dois")[0] & ranked(dois, "r", "shared_dois")[0]
-    return (mutual & (dois.shared_dois >= min_shared)).reindex(table.index, fill_value=False)
+def title_partners(table: pd.DataFrame, min_shared: int) -> pd.Series:
+    """The baseline: the title partner of CONTEXT.md, the rule of overlap.DoiMatcher on titles instead of DOIs."""
+    return table.mutual_best & (table.shared_titles >= min_shared)
 
 
 # --- gold standard ----------------------------------------------------------------------------------
@@ -200,7 +193,7 @@ def doi_partners(table: pd.DataFrame, min_shared: int) -> pd.Series:
 
 def gold(table: pd.DataFrame, size: int, seed: int, shares=(0.6, 0.2, 0.2)) -> pd.DataFrame:
     """Labelled pairs in the mix of slide 34, with a split column. Pairs a simple method gets wrong are the corner
-    cases: matches with few shared works or a different name, non-matches with the same name or many shared works."""
+    cases: matches with few shared titles or a different name, non-matches with the same name or many shared titles."""
     rng = np.random.default_rng(seed)
     pos, neg = table[table.label == 1], table[table.label == 0]
     parts, used = [], pd.Index([])
@@ -213,9 +206,9 @@ def gold(table: pd.DataFrame, size: int, seed: int, shares=(0.6, 0.2, 0.2)) -> p
         parts.append(picked.assign(kind=kind))
 
     corner = size // 2
-    take(pos[(pos.shared_works < 5) | (pos.name_jaro_winkler < 0.85)], corner // 3, "corner_match")
+    take(pos[(pos.shared_titles < 5) | (pos.name_jaro_winkler < 0.85)], corner // 3, "corner_match")
     take(neg[neg.name_jaro_winkler >= 0.9], corner // 3, "corner_same_name")
-    take(neg[neg.shared_works >= 5], corner - 2 * (corner // 3), "corner_shared_works")
+    take(neg[neg.shared_titles >= 5], corner - 2 * (corner // 3), "corner_shared_titles")
     take(pos, size // 5, "random_match")
     take(neg, size - corner - size // 5, "random_non_match")
     pairs = pd.concat(parts)
@@ -379,7 +372,7 @@ def blocking_quality(table: pd.DataFrame, truth: set, name: str, n_left: int, n_
 
 
 def mask(table: pd.DataFrame, blocking: str) -> pd.Series:
-    """'name_key+shared_work' -> the pairs of either blocker."""
+    """'name_key+shared_title' -> the pairs of either blocker."""
     return table[blocking.split("+")].any(axis=1)
 
 
@@ -414,7 +407,7 @@ def run(left_path: Path, right_path: Path, out_dir: Path, c: dict, say=lambda m:
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     stop = set(c["affiliation_stopwords"])
     left, right = people(left_path, stop), people(right_path, stop)
-    if not any(p.dois for p in right):
+    if not any(p.titles for p in right):
         raise NotEnoughData(f"{right_path.name} has no works: the matcher compares works. Select openalex_unified in "
                             "the same run (it then reads the official openalex_works), or promote a version with works.")
     say(f"{len(left):,} left and {len(right):,} right records")
@@ -425,7 +418,7 @@ def run(left_path: Path, right_path: Path, out_dir: Path, c: dict, say=lambda m:
         raise NotEnoughData("No candidate pairs.")
     table = features(left, right, table)
     table["label"] = labels(left, right, table)
-    baseline = doi_partners(table, c["baseline_min_shared_dois"])
+    baseline = title_partners(table, c["baseline_min_shared_titles"])
     pairs = gold(table, c["gold_pairs"], c["seed"])
     if not {"train", "validation", "test"} <= set(pairs.split) or pairs.label.nunique() < 2:
         raise NotEnoughData(f"Too few labelled pairs for a gold standard: {len(pairs)}")
@@ -462,7 +455,8 @@ def run(left_path: Path, right_path: Path, out_dir: Path, c: dict, say=lambda m:
         "records": {"left": len(left), "right": len(right), "candidates": len(table), "known_pairs": len(world.truth)},
         "gold": {"pairs": len(pairs), "split": pairs.groupby("split").label.agg(["size", "sum"]).astype(int).to_dict("index"),
                  "kind": pairs.kind.value_counts().to_dict()},
-        "baseline": {"name": "DOI partner", "min_shared_dois": c["baseline_min_shared_dois"], "pairs": int(baseline.sum()),
+        "baseline": {"name": "title partner", "min_shared_titles": c["baseline_min_shared_titles"],
+                     "pairs": int(baseline.sum()),
                      "held_out": world.score(table[baseline], "held_out"),
                      "test": on_gold(test.label.to_numpy(), baseline.loc[test.index].to_numpy()),
                      "all_records": world.score(table[baseline])},
@@ -506,14 +500,15 @@ def errors(table: pd.DataFrame, final: pd.DataFrame, world: ClosedWorld, seed: i
         a, b = world.left[p[0]], world.right[p[1]]
         d = described.loc[p] if p in candidates_ else None
         return {"dblp": a.name, "dblp_id": a.id, "openalex": b.name, "openalex_id": b.id,
-                "shared_works": int(d.shared_works) if d is not None else 0,
+                "shared_titles": int(d.shared_titles) if d is not None else 0,
                 "name_jaro_winkler": round(float(d.name_jaro_winkler), 3) if d is not None else None}
 
     same_name = sum(described.loc[p, "name_jaro_winkler"] >= 0.9 for p in wrong)
     return {"false_positives": len(wrong), "false_positives_same_name": int(same_name),
             "false_positives_other_name": len(wrong) - int(same_name),
             "false_negatives": len(missed), "false_negatives_not_compared": len(missed - candidates_),
-            "false_negatives_no_shared_work": sum(p in candidates_ and described.loc[p, "shared_works"] == 0 for p in missed),
+            "false_negatives_no_shared_title": sum(p in candidates_ and described.loc[p, "shared_titles"] == 0
+                                                   for p in missed),
             "sample_false_positives": [show(p) for p in rng.sample(sorted(wrong), min(n, len(wrong)))],
             "sample_false_negatives": [show(p) for p in rng.sample(sorted(missed), min(n, len(missed)))]}
 
@@ -529,7 +524,7 @@ def write(left, right, table, final, pairs, evaluation, out_dir: Path, c: dict, 
         for p in pairs.itertuples():
             f.write(json.dumps({"dblp_id": left[p.l].id, "openalex_id": right[p.r].id, "label": int(p.label),
                                 "kind": p.kind, "split": p.split, "dblp_name": left[p.l].name,
-                                "openalex_name": right[p.r].name, "shared_works": int(p.shared_works)},
+                                "openalex_name": right[p.r].name, "shared_titles": int(p.shared_titles)},
                                ensure_ascii=False) + "\n")
     rng = np.random.default_rng(c["seed"])
     unchecked = final[[not (left[l].orcid and right[r].orcid) for l, r in zip(final.l, final.r)]]
@@ -539,7 +534,7 @@ def write(left, right, table, final, pairs, evaluation, out_dir: Path, c: dict, 
             a, b = left[p.l], right[p.r]
             f.write(json.dumps({"dblp_id": a.id, "dblp_name": a.name, "dblp_affiliation": a.affiliation_text,
                                 "openalex_id": b.id, "openalex_name": b.name, "openalex_affiliation": b.affiliation_text,
-                                "score": round(float(p.score), 4), "shared_dois": sorted(a.dois & b.dois)[:5],
+                                "score": round(float(p.score), 4), "shared_titles": len(a.titles & b.titles),
                                 "same_person": None}, ensure_ascii=False) + "\n")
     (out_dir / "evaluation.json").write_text(json.dumps(evaluation, indent=2, ensure_ascii=False, default=str) + "\n",
                                              encoding="utf-8")
