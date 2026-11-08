@@ -25,12 +25,16 @@ _Avoid_: DOI overlap, DOI match
 ### Identity resolution
 
 **Seed**:
-The authors of the official OpenAlex export. The fused data set holds one record for each of them.
+The authors of the OpenAlex export, with their recent works. The fused data set holds one record for each of them.
 _Avoid_: population, candidates
 
-**Candidate**:
-A DBLP or ORCID record that enters the fused data set only if it has a correspondence with a seed author.
-_Avoid_: seed, match
+**Target record**:
+A DBLP or ORCID record. It enters the fused data set only through a correspondence with a seed author.
+_Avoid_: candidate, seed
+
+**Candidate pair**:
+A seed author and a target record that blocking puts together to be compared.
+_Avoid_: candidate (alone), match
 
 **Shared titles**:
 The work titles that occur in both records of a pair, ignoring case, punctuation and titles too short to identify a work.

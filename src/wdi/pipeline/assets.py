@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import blocking, dblp, matching, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import blocking, dblp, identity_resolution, openalex, openalex_works, overlap, recent_works, sample, orcid
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -229,24 +229,30 @@ def overlap_stage(run: StageRun) -> dict:
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
 
-def correspondences(run: StageRun) -> dict:
-    try:
-        res = matching.run(run.input("dblp_unified", "dblp.jsonl"), run.input("openalex_unified", "openalex.jsonl"),
-                           run.out_dir, run.config, run.log.info if run.log else lambda m: None)
-    except matching.NotEnoughData as e:  # like the overlap stage on an OpenAlex version without works: no result
-        if run.log:
-            run.log.warning(f"No correspondences: {e}")
-        for name in ("correspondences.jsonl", "gold.jsonl", "hand_check.jsonl"):
-            run.output(name).touch()
-        run.output("evaluation.json").write_text(json.dumps({"skipped": str(e)}) + "\n", encoding="utf-8")
-        return {"correspondences": 0, "skipped": str(e)}
-    final, base = res["final"], res["baseline"]
-    return {"correspondences": final["correspondences"], "matcher": f"{final['matcher']}/{final['features']}",
-            "threshold": final["threshold"], "blocking": final["blocking"], "selection": final["selection"],
-            **{f"held_out.{k}": final["held_out"][k] for k in ("precision", "recall", "f1", "unverified")},
-            **{f"test.{k}": final["test"][k] for k in ("precision", "recall", "f1")},
-            **{f"baseline_held_out.{k}": base["held_out"][k] for k in ("precision", "recall", "f1")},
-            "candidates": res["records"]["candidates"]}
+def identity_resolution_stage(run: StageRun) -> dict:
+    blocked = run.version("blocking")
+    for asset in ("openalex_recent_unified", "dblp_unified", "orcid_unified"):
+        v = run.version(asset)  # the candidate pairs must name the records of the versions read here
+        if v is not None and blocked.inputs.get(v.asset) != v.id:
+            raise dg.Failure(f"blocking read another version of {v.asset} than {v.id}: select blocking in this run.")
+    targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
+                        run.input("blocking", blocking.files(source)["candidates"]))
+               if run.version(f"{source}_unified") else None for source in ("dblp", "orcid")}
+    res = identity_resolution.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                                  run.config, blocked.config["split_seed"], run.log.info if run.log else lambda m: None)
+    metrics = {}
+    for source, ev in res.items():
+        if "skipped" in ev:
+            metrics[f"{source}.skipped"] = ev["skipped"]
+            continue
+        final, base = ev["final"], ev["baseline"]
+        metrics |= {f"{source}.correspondences": final["correspondences"],
+                    f"{source}.matcher": f"{final['matcher']}/{final['features']}",
+                    f"{source}.threshold": final["threshold"], f"{source}.selection": final["selection"],
+                    **{f"{source}.test.{k}": final["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
+                    **{f"{source}.baseline_test.{k}": base["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
+                    f"{source}.candidates": ev["records"]["candidates"]}
+    return metrics
 
 
 STAGES = [
@@ -296,15 +302,17 @@ STAGES = [
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
                       "and by name matching, both checked against the iDs (precision, estimated overlap)."),
-    Stage("correspondences", correspondences, inputs=["dblp_unified", "openalex_unified"],
-          outputs={"correspondences.jsonl": "matching/correspondences.jsonl", "gold.jsonl": "matching/gold.jsonl",
-                   "evaluation.json": "matching/evaluation.json", "hand_check.jsonl": "matching/hand_check.jsonl"},
-          code=["matching.py", "overlap.py"], config="correspondences", records=("correspondences.jsonl", "pair_id"),
-          group=IDENTITY_RESOLUTION,
-          description="Provisional: which DBLP and OpenAlex records describe the same researcher. Compares blockers, "
-                      "feature sets, matchers and 1:1 selection (evaluation.json) on a gold standard labelled by ORCID "
-                      "iD; the iD is never a matching attribute, and DOIs are not used (works compared by title). Needs an openalex_unified with works: select it in "
-                      "the same run if the official version has none."),
+    Stage("identity_resolution", identity_resolution_stage,
+          inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
+          optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
+          outputs={name: f"identity_resolution/{name}" for name in identity_resolution.OUTPUTS},
+          code=["identity_resolution.py", "blocking.py", "overlap.py"], config="identity_resolution",
+          records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
+          description="Provisional: which DBLP and ORCID records describe the same researcher as an OpenAlex seed "
+                      "author, on the candidate pairs of blocking. Compares feature sets, matchers (a weighted rule, "
+                      "logistic regression, random forest, XGBoost) and 1:1 selection (evaluation.json) on a gold "
+                      "standard labelled by ORCID iD, in the train/validation/test split of blocking; the iD is "
+                      "never a matching attribute, and DOIs are not used (works compared by title)."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------
