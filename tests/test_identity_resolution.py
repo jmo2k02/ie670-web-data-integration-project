@@ -124,6 +124,11 @@ def test_closed_world_scores_per_split():
     s = world.score(pairs, "test")
     assert (s["true_positives"], s["false_positives"], s["unverified"], s["known_pairs"]) == (1, 1, 0, len(test))
     assert world.score(pairs)["unverified"] == 1
+    twin = target + [person("twin", "A B", orcid=ids[test[0]])]  # the iD on two records: no known pair
+    world = ir.ClosedWorld(seed, twin, SPLIT)
+    s = world.score(pd.DataFrame({"s": [test[0], test[0]], "t": [test[0], 61]}), "test")
+    assert (s["true_positives"], s["false_positives"], s["known_pairs"]) == (0, 0, len(test) - 1)
+    assert s["recall"] <= 1
 
 
 def world_of_researchers(tmp_path, n=150):

@@ -323,17 +323,20 @@ class ClosedWorld:
                 self.splits[blocking.split_for(p.orcid, split_seed)].add(t)
 
     def score(self, pairs: pd.DataFrame, split: str | None = None) -> dict:
-        """Precision, recall, F1 of the predictions whose target record is in the split (all: every record)."""
+        """Precision, recall, F1 of the predictions whose target record is in the split (all: every record).
+        A pair with the same iD that is no known pair (the iD is on several records) counts as neither."""
         allowed = None if split is None else self.splits[split]
         tp = fp = open_ = 0
         for s, t in zip(pairs.s, pairs.t):
             if allowed is not None and t not in allowed:
                 continue
             a, b = self.seed[s].orcid, self.target[t].orcid
-            if a and b:
-                tp, fp = tp + (a == b), fp + (a != b)
-            else:
+            if not (a and b):
                 open_ += 1
+            elif (s, t) in self.truth:
+                tp += 1
+            elif a != b:
+                fp += 1
         known = sum(allowed is None or t in allowed for _, t in self.truth)
         return {**f1_of(tp, fp, known - tp), "true_positives": tp, "false_positives": fp, "unverified": open_,
                 "known_pairs": known}
@@ -455,8 +458,8 @@ def errors(table: pd.DataFrame, final: pd.DataFrame, world: ClosedWorld, seed: i
     return {"false_positives": len(wrong), "false_positives_same_name": int(same_name),
             "false_positives_other_name": len(wrong) - int(same_name),
             "false_negatives": len(missed), "false_negatives_not_compared": len(missed - compared),
-            "false_negatives_no_shared_title": sum(p in compared and described.loc[p, "shared_titles"] == 0
-                                                   for p in missed),
+            "false_negatives_no_shared_title": int(sum(p in compared and described.loc[p, "shared_titles"] == 0
+                                                       for p in missed)),
             "sample_false_positives": [show(p) for p in rng.sample(sorted(wrong), min(n, len(wrong)))],
             "sample_false_negatives": [show(p) for p in rng.sample(sorted(missed), min(n, len(missed)))]}
 
