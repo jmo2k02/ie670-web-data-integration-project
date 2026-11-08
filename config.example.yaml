@@ -101,6 +101,24 @@ overlap:
   sample_size: 50
   seed: 42
 
+matching:
+  # Identity resolution with a learned model (src/wdi/matching.py): DBLP and ORCID records are matched to the
+  # OpenAlex seed by a random forest trained on pairs labelled with the ORCID iD (never a feature).
+  # Share of the records with an ORCID iD kept out of training to measure precision, recall and F1.
+  test_share: 0.3
+  # Minimum match probability; each record keeps its most probable seed author above it.
+  threshold: 0.5
+  # A seed author keeps only its most probable record per source.
+  one_to_one: true
+  # Random forest size and smallest leaf.
+  n_estimators: 200
+  min_samples_leaf: 5
+  # Name variants per record used for blocking and name similarity (merged OpenAlex profiles list hundreds).
+  max_name_variants: 30
+  # Random correct and wrong test matches saved in matching.json for manual inspection.
+  sample_size: 50
+  seed: 42
+
 dev_sample:
   # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
   # DBLP: this many random persons of prod/dblp_unified, with all their publications.

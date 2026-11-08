@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import dblp, matching, openalex, openalex_works, orcid, overlap, recent_works, sample
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -211,6 +211,19 @@ def overlap_stage(run: StageRun) -> dict:
             "confirmed_by_doi": res["confirmed_by_doi"], "doi_match_precision": res["doi_matching"]["precision"],
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
+
+def matching_stage(run: StageRun) -> dict:
+    sources = {"dblp": run.input("dblp_unified", "dblp.jsonl")}
+    if run.version("orcid_unified"):
+        sources["orcid"] = run.input("orcid_unified", "orcid.jsonl")
+    report = matching.match(run.input("openalex_unified", "openalex.jsonl"), sources, run.out_dir, **run.config)
+    metrics = {}
+    for source, r in report["sources"].items():
+        metrics |= {f"{source}.{k}": r[k] for k in ("matches", "matches_without_orcid", "blocking_recall")}
+        metrics |= {f"{source}.test_{k}": r["test"][k] for k in ("precision", "recall", "f1")}
+    return metrics
+
+
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
           outputs={"dblp.jsonl": "unified/dblp.jsonl", "dblp_profile.json": "unified/dblp_profile.json",
@@ -246,6 +259,12 @@ STAGES = [
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
                       "and by name matching, both checked against the iDs (precision, estimated overlap)."),
+    Stage("matching", matching_stage, inputs=["openalex_unified", "dblp_unified", "orcid_unified"],
+          optional=["orcid_unified"], group=IDENTITY_RESOLUTION,
+          outputs={"matches.jsonl": "matching/matches.jsonl", "matching.json": "matching/matching.json"},
+          code=["matching.py", "overlap.py"], config="matching", records=("matches.jsonl", "pair_id"),
+          description="DBLP and ORCID records matched to the OpenAlex seed by a random forest learned from pairs "
+                      "labelled with the ORCID iD (never a feature); precision, recall and F1 on held-out records."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------

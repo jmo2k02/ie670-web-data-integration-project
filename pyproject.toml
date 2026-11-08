@@ -16,12 +16,15 @@ dependencies = [
     "pydantic>=2.7",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.3",
+    "rapidfuzz>=3.14",
+    "scikit-learn>=1.7",
 ]
 
 [project.scripts]
 dblp-to-unified = "wdi.dblp:main"
 openalex-to-unified = "wdi.openalex:main"
 overlap = "wdi.overlap:main"
+matching = "wdi.matching:main"
 wdi-pull = "wdi.pipeline.jobs:pull_main"
 
 [dependency-groups]
