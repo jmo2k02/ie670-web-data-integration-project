@@ -102,9 +102,9 @@ overlap:
   seed: 42
 
 blocking:
-  # Candidate pairs of the OpenAlex seed with DBLP and ORCID (src/wdi/blocking.py). Routes: surname + first initial
-  # (always), shared titles, rare name tokens; the configuration with the fewest pairs that keeps more than
-  # target_pair_completeness of the validation references is chosen.
+  # Candidate pairs of the OpenAlex seed with DBLP and ORCID (src/wdi/identity_resolution/blocking.py). Routes:
+  # surname + first initial (always), shared titles, rare name tokens; the configuration with the fewest pairs that
+  # keeps more than target_pair_completeness of the validation references is chosen.
   target_pair_completeness: 0.97
   # A title is a key only with at least this many words, and only if at most title_cap records of both sources
   # together have it.

@@ -1,10 +1,10 @@
-"""Matching (WEB-13), the step of identity resolution after blocking (wdi.blocking): which DBLP and ORCID records
+"""Matching (WEB-13), the step of identity resolution after blocking (wdi.identity_resolution.blocking): which DBLP and ORCID records
 describe the same researcher as an OpenAlex seed author.
 
 The steps of the lecture (WDI05, slide 21) after blocking, each with several alternatives so that experiments can
 compare them:
 
-1. Candidate pairs: the pairs of the blocking stage (wdi.blocking), seed author against target record.
+1. Candidate pairs: the pairs of the blocking stage (wdi.identity_resolution.blocking), seed author against target record.
 2. Features: similarity of names, work titles, years and affiliation of a pair (features()). The ORCID iD is never a
    feature: Person.orcid is read only by labels(), by the gold standard and by the evaluation. DOIs are not used at
    all (course rule): Person holds none, so works are compared by their titles only.
@@ -37,7 +37,7 @@ import numpy as np
 import pandas as pd
 from rapidfuzz.distance import JaroWinkler, Levenshtein
 
-from wdi import blocking
+from wdi.identity_resolution import blocking
 from wdi.overlap import normalize, tokens
 from wdi.schema import read
 

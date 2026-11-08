@@ -7,7 +7,7 @@ import dagster as dg
 import pandas as pd
 import pytest
 
-from wdi import blocking
+from wdi.identity_resolution import blocking
 from wdi import matching as ir
 from wdi.config import CONFIG
 from wdi.pipeline import assets

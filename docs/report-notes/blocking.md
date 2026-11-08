@@ -1,7 +1,7 @@
 # Blocking
 
-The `blocking` stage (`src/wdi/blocking.py`) builds candidate pairs for OpenAlex to DBLP and OpenAlex to ORCID from
-the translated Researcher records: `openalex_recent_unified` (the OpenAlex seed) against `dblp_unified` and
+The `blocking` stage (`src/wdi/identity_resolution/blocking.py`) builds candidate pairs for OpenAlex to DBLP and
+OpenAlex to ORCID from the translated Researcher records: `openalex_recent_unified` (the OpenAlex seed) against `dblp_unified` and
 `orcid_unified`. Blocking is the first step of identity resolution; a candidate pair is a record pair to score in the second, matching. Without an `orcid_unified`
 version (it has no official one yet, and dev has no ORCID sample), only DBLP is blocked.
 
@@ -50,7 +50,7 @@ cases and records without independent reference labels where practical.
 - `openalex_dblp_candidate_pairs.csv` and `openalex_orcid_candidate_pairs.csv` each contain one row per distinct
   pair and the routes that retained it. `id1` is the OpenAlex `source_id`, `id2` the target source's `source_id`.
   The `blocking_keys` column is a JSON array of the shared keys from the selected routes, for example `["wang|x"]`.
-  `wdi.blocking.candidate_pairs(path)` reads the pair IDs.
+  `wdi.identity_resolution.blocking.candidate_pairs(path)` reads the pair IDs.
 - `openalex_<target>_reference_pairs.csv` lists weak positive references, splits, and which survived blocking.
 - `openalex_<target>_review_queue.csv` contains sampled reference pairs, missed references, plausible lookalikes,
   and random cases. Empty label cells are ready for manual review. A different ORCID is a cue to inspect a pair.

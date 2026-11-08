@@ -144,8 +144,9 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 
 Identity resolution has two steps, two stages in `3_identity_resolution`, both provisional:
 
-- **`blocking`** (`src/wdi/blocking.py`, [docs/report-notes/blocking.md](docs/report-notes/blocking.md)): candidate
-  pairs of the OpenAlex seed (`openalex_recent_unified`) with DBLP and ORCID.
+- **`blocking`** (`src/wdi/identity_resolution/blocking.py`,
+  [docs/report-notes/blocking.md](docs/report-notes/blocking.md)): candidate pairs of the OpenAlex seed
+  (`openalex_recent_unified`) with DBLP and ORCID.
 - **`matching`** (`src/wdi/matching.py`): decides on those pairs which DBLP and ORCID records
   describe the same researcher as a seed author, and compares the alternatives of each step in one run: feature
   sets, matchers (a weighted rule, logistic regression, random forest, XGBoost) and 1:1 selection. The options are

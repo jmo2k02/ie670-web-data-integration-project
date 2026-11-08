@@ -3,8 +3,8 @@ import json
 import sqlite3
 from types import SimpleNamespace
 
-from wdi import blocking as b
-from wdi.blocking import Record
+from wdi.identity_resolution import blocking as b
+from wdi.identity_resolution.blocking import Record
 from wdi.config import CONFIG
 from wdi.pipeline import assets
 

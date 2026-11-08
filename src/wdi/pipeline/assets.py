@@ -19,7 +19,8 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import blocking, dblp, matching, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import dblp, matching, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi.identity_resolution import blocking
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -289,7 +290,7 @@ STAGES = [
           outputs={**{name: f"blocking/{name}" for target in ("dblp", "orcid")
                                    for name in blocking.files(target).values()},
                    "blocking.json": "blocking/blocking.json"},
-          code=["blocking.py"], config="blocking", group=IDENTITY_RESOLUTION,
+          code=["identity_resolution/blocking.py"], config="blocking", group=IDENTITY_RESOLUTION,
           description="Candidate pairs of the OpenAlex seed with DBLP and with ORCID (PyDI StandardBlocker): "
                       "surname + first initial in both name orders, optionally shared titles and rare name "
                       "tokens. The configuration with the fewest pairs above the target pair completeness on "
@@ -306,7 +307,7 @@ STAGES = [
           inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
           outputs={name: f"matching/{name}" for name in matching.OUTPUTS},
-          code=["matching.py", "blocking.py", "overlap.py"], config="matching",
+          code=["matching.py", "identity_resolution/blocking.py", "overlap.py"], config="matching",
           records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
           description="Provisional: the second step of identity resolution after blocking. Which DBLP and ORCID "
                       "records describe the same researcher as an OpenAlex seed author, on the candidate pairs of blocking. Compares feature sets, matchers (a weighted rule, "
