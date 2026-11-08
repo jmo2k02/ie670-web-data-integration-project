@@ -252,6 +252,10 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     if not git["dirty"] and not force and (old := reg.find_reusable(stage.name, fp)):
         context.log.info(f"Reusing {old.id}: same code, config and inputs (made by {old.created_by}).")
         reg.set_run_output(run_id, stage.name, old.id, reused=True)
+        try:  # versions made before record previews get one now; the preview never fails a run
+            preview.fill(store, reg, old, stage.outputs, stage.records[0] if stage.records else None)
+        except Exception as e:
+            context.log.warning(f"No record preview for {old.id}: {e}")
         return dg.MaterializeResult(metadata=metadata(store, old, reused=True), data_version=dg.DataVersion(old.id))
     if git["dirty"]:
         context.log.info(f"Uncommitted code changes ({', '.join(git['changed_files'][:5])}): computing, and this "

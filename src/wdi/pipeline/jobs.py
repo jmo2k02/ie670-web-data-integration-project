@@ -363,6 +363,34 @@ def pull_job(datasets: dict, env_name: str = "prod"):
     return pull_official
 
 
+def preview_job(datasets: dict, env_name: str = "prod"):
+    """Adds the record preview to the official versions made before previews existed."""
+    mine = {n: d for n, d in datasets.items() if n.startswith(f"{env_name}/")}
+
+    @dg.op
+    def fill_record_previews_op(context: dg.OpExecutionContext) -> None:
+        store, reg = env()
+        for name, d in mine.items():
+            if not (vid := reg.official(name)):
+                continue
+            v = reg.get(vid)
+            try:
+                added = preview.fill(store, reg, v, d.outputs, d.records[0] if d.records else None)
+            except Exception as e:
+                context.log.warning(f"No record preview for {vid}: {e}")
+                continue
+            if added:  # shows the preview on the asset, like a registration of an existing version
+                context.log.info(f"Record preview added to {vid}")
+                context.log_event(dg.AssetMaterialization(asset_key(name), metadata=metadata(store, v, reused=True)))
+
+    @dg.job(description=f"Add the record preview to the official {env_name} versions made before previews existed. "
+                        f"Other versions get theirs when they are reused.")
+    def fill_record_previews():
+        fill_record_previews_op()
+
+    return fill_record_previews
+
+
 def pull_main() -> None:
     from wdi.pipeline.assets import DATASETS
     files = pull(DATASETS)

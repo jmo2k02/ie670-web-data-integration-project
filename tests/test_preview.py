@@ -36,3 +36,30 @@ def test_preview_prefers_the_records_file_and_cuts_long_values(tmp_path):
     broken = tmp_path / "broken.json"
     broken.write_text("[{")
     assert preview.preview({"broken.json": broken}) is None
+
+
+class Bucket:
+    """The bucket and registry of fill(): files by key, metrics written by version id."""
+
+    def __init__(self, files):
+        self.files, self.saved = files, {}
+
+    def read_head(self, key, size):
+        return self.files[key][:size]
+
+    def update_metrics(self, version_id, metrics):
+        self.saved[version_id] = metrics
+
+
+def test_fill_reads_the_start_of_the_files(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(preview, "HEAD_BYTES", 40)  # cuts the second record in half
+    lines = b"".join(json.dumps({"id": i, "pad": "x" * 10}).encode() + b"\n" for i in range(5))
+    bucket = Bucket({"k/empty.jsonl": b"", "k/people.jsonl": lines})
+    v = SimpleNamespace(id="v1", metrics={"records": 5},
+                        files={"empty.jsonl": {"key": "k/empty.jsonl", "size": 0},
+                               "people.jsonl": {"key": "k/people.jsonl", "size": len(lines)}})
+    assert preview.fill(bucket, bucket, v, ["empty.jsonl", "people.jsonl"])
+    assert bucket.saved["v1"] == {"records": 5, "record_preview": [{"id": 0, "pad": "x" * 10}]}
+    assert not preview.fill(bucket, bucket, v, ["people.jsonl"])  # it has one now

@@ -256,6 +256,22 @@ def test_dev_lineage_runs_on_samples_of_the_official_prod_data(stack, pipeline):
     assert reg.official("dev/dblp_dump") == dump.id and store.head("dev/overlap/dblp__openalex.json")
     assert {a: r["version_id"] for a, r in reg.all_official().items() if a.startswith("prod/")} == prod
 
+    # a version made before previews existed gets its preview when it is reused, read from the bucket
+    unified = made["dev/dblp_unified"]
+    reg.update_metrics(unified.id, {k: v for k, v in unified.metrics.items() if k != "record_preview"})
+    again = materialize(p, ["dev/dblp_unified"])["dev/dblp_unified"]
+    assert again["status"].startswith("reused") and again["record preview"][0]["source"] == "dblp"
+    assert reg.get(unified.id).metrics["record_preview"] == unified.metrics["record_preview"]
+
+    # an official version made before previews existed gets its preview with the fill_record_previews job
+    from wdi.pipeline import jobs
+    from wdi.pipeline.stages import asset_key
+    reg.update_metrics(dump.id, {k: v for k, v in dump.metrics.items() if k != "record_preview"})
+    res = jobs.preview_job(p["datasets"], "dev").execute_in_process()
+    assert reg.get(dump.id).metrics["record_preview"] == made["dev/dblp_dump"].metrics["record_preview"]
+    assert asset_key("dev/dblp_dump") in [e.event_specific_data.materialization.asset_key
+                                          for e in res.get_asset_materialization_events()]
+
 
 def test_notebooks_load_any_version(stack, pipeline):
     from wdi import datasets as ds
