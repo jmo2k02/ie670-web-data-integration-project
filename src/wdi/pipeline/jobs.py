@@ -17,6 +17,7 @@ import dagster as dg
 from pydantic import Field
 
 from wdi.config import CONFIG
+from wdi.pipeline import preview
 from wdi.pipeline.compare import compare
 from wdi.pipeline.provenance import file_provenance, on_origin, provenance
 from wdi.pipeline.registry import Registry, Version
@@ -71,6 +72,9 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
                 origin={**origin, "sha256": checksums})
     size = sum(p.stat().st_size for p in paths.values()) + sum(f["size"] for f in remote.values())
     v.metrics = {**(metrics or {}), "size_mb": round(size / 1e6, 1)}
+    if "record_preview" not in v.metrics and (found := preview.preview(
+            {n: paths[n] for n in src.outputs if n in paths}, src.records[0] if src.records else None)):
+        v.metrics["record_preview"] = found
     upload_version(store, v, paths, in_bucket=in_bucket, remote=remote)
     reg.add(v)
     return v, False

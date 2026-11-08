@@ -28,6 +28,10 @@ Name inputs by their short name (`dblp_unified`): in `prod/matches` that means `
 `dev/matches` `dev/dblp_unified`. `run.version("dblp_unified")` gives the input's version record (id, config,
 inputs), `None` for an optional input without a version.
 
+Every version shows a **record preview** in the UI: the first three records of the `records` file (else of the first
+output that is JSON Lines, JSON, CSV or XML), with long lists cut to three items. Return a `record_preview` metric
+to show something else (`openalex_recent_unified` does).
+
 Keep the logic itself in its own module (`src/wdi/matching.py`), like `dblp.py` and `overlap.py`, so it can be
 used and tested without the pipeline. The stage function only connects it to inputs, config and outputs.
 

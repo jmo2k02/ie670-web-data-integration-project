@@ -33,6 +33,7 @@ import dagster as dg
 from pydantic import Field, create_model
 
 from wdi.config import CONFIG
+from wdi.pipeline import preview
 from wdi.pipeline.provenance import provenance
 from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.settings import settings
@@ -269,6 +270,9 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
         missing = [n for n in stage.outputs if not (out_dir / n).exists()]
         if missing:
             raise dg.Failure(f"Stage '{stage.name}' did not write {', '.join(missing)}")
+        if "record_preview" not in v.metrics and (found := preview.preview(
+                {n: out_dir / n for n in stage.outputs}, stage.records[0] if stage.records else None)):
+            v.metrics["record_preview"] = found
         upload_version(store, v, {n: out_dir / n for n in stage.outputs}, diff if git["dirty"] else "")
         reg.add(v)
         reg.set_run_output(run_id, stage.name, v.id, reused=False)

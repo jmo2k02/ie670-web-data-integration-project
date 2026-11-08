@@ -240,6 +240,13 @@ def test_dev_lineage_runs_on_samples_of_the_official_prod_data(stack, pipeline):
     assert reg.get(m["dev/openalex_unified"]["version"]).inputs == {"dev/openalex_export": m["dev/openalex_export"]["version"]}
     assert all(materialize(p, dev)[n]["status"].startswith(("reused", "skipped")) for n in dev)
 
+    # every version has a record preview: of its records file (works cut to 3), else of its first readable file
+    made = {n: reg.get(r["version"]) for n, r in m.items() if "version" in r}
+    assert all("record_preview" in v.metrics for v in made.values()), [n for n, v in made.items()
+                                                                      if "record_preview" not in v.metrics]
+    assert made["dev/dblp_unified"].metrics["record_preview"][0]["source"] == "dblp"
+    assert made["dev/dblp_dump"].metrics["record_preview"][0].startswith("<?xml")
+
     # dev versions are promoted in the dev code location
     assert "is a dev version; use this job in the dev code location" in failure(
         run_job(p["promote"], {"version": m["dev/overlap"]["version"]}, ok=False))

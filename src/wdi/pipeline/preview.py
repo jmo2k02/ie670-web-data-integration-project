@@ -1,0 +1,69 @@
+"""The record preview of a version: its first records, shown in the Dagster UI ("record preview").
+
+A stage may return its own record_preview metric (openalex_recent_unified does); every other stage and source gets
+one from its files: the first records of its records file, else of its first output that can be read. Long lists are
+cut to their first items and long strings shortened, so the preview stays small.
+"""
+
+import csv
+import gzip
+import itertools
+import json
+from pathlib import Path
+
+import ijson
+
+RECORDS = 3  # records per preview
+ITEMS = 3  # items kept of a list, e.g. the works of a researcher
+CHARS = 300  # characters kept of a string
+LINES = 15  # lines kept of a text file without records (the XML dump)
+
+
+def shorten(value):
+    """value cut down for the UI: lists to their first ITEMS items and a note how many follow, strings to CHARS."""
+    if isinstance(value, dict):
+        return {k: shorten(v) for k, v in value.items()}
+    if isinstance(value, list):
+        head = [shorten(v) for v in value[:ITEMS]]
+        return head + [f"... {len(value) - ITEMS} more"] if len(value) > ITEMS else head
+    if isinstance(value, str) and len(value) > CHARS:
+        return value[:CHARS] + "..."
+    return value
+
+
+def records(path: Path) -> list | None:
+    """The first RECORDS records of a JSON Lines, JSON or CSV file (also gzipped), the first LINES lines of an XML
+    file; None for other files or a file that cannot be read."""
+    name = path.name.removesuffix(".gz")
+    opener = gzip.open if path.name.endswith(".gz") else open
+    try:
+        if name.endswith(".jsonl"):
+            with opener(path, "rt", encoding="utf-8") as f:
+                return [json.loads(line) for line in itertools.islice((l for l in f if l.strip()), RECORDS)]
+        if name.endswith(".csv"):
+            with opener(path, "rt", encoding="utf-8", newline="") as f:
+                return list(itertools.islice(csv.DictReader(f), RECORDS))
+        if name.endswith(".json"):
+            with opener(path, "rb") as f:
+                start = f.read(1024).lstrip()[:1]
+            with opener(path, "rb") as f:
+                if start == b"[":  # an export: stream the first records, the rest may be gigabytes
+                    return list(itertools.islice(ijson.items(f, "item", use_float=True), RECORDS))
+                return [json.load(f)]
+        if name.endswith(".xml"):
+            with opener(path, "rt", encoding="utf-8", errors="replace") as f:
+                return [line.rstrip("\n")[:CHARS] for line in itertools.islice(f, LINES)]
+    except (OSError, ValueError, UnicodeDecodeError, ijson.JSONError):
+        return None
+    return None
+
+
+def preview(paths: dict[str, Path], records_file: str | None = None) -> list | None:
+    """The record preview of a version with these files: from records_file if given, else from the first file
+    that can be read."""
+    names = [records_file] if records_file in paths else []
+    for name in [*names, *(n for n in paths if n != records_file)]:
+        found = records(paths[name])
+        if found:
+            return [shorten(r) for r in found]
+    return None
