@@ -9,6 +9,7 @@ plus the overlap between the two data sets.
 |---|---|
 | `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex) and the overlap check |
 | `tests/` | pipeline tests (`uv run pytest`) |
+| [`blocking/`](blocking/README.md) | local PyDI blocking for OpenAlex–DBLP and OpenAlex–ORCID |
 | `notebooks/` | `datasets_prod` / `datasets_dev`: every dataset of a lineage loaded; walk-throughs: 00 loading datasets, 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
 | `samples/dblp/` | 7.8 MB raw-XML sample of the dump (300 AI persons and their papers) |
 | `report/` | final report (LNCS LaTeX) |
