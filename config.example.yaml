@@ -112,17 +112,17 @@ blocking:
   title_cap: 30
   # A single name token is a key only if at most token_cap records of both sources together have it.
   token_cap: 180
-  # The hash seed that puts every ORCID iD into train, validation or test (60/20/20); identity resolution uses
+  # The hash seed that puts every ORCID iD into train, validation or test (60/20/20); matching uses
   # the same split.
   split_seed: ie670-blocking-v1
-identity_resolution:
-  # Which DBLP and ORCID records describe an OpenAlex seed author (src/wdi/identity_resolution.py), on the candidate
-  # pairs of blocking. The ORCID iD is only the label for the evaluation, and DOIs are not used at all (course rule):
+matching:
+  # The step of identity resolution after blocking: which DBLP and ORCID records describe an OpenAlex seed author
+  # (src/wdi/matching.py), on the candidate pairs of blocking. The ORCID iD is only the label for the evaluation, and DOIs are not used at all (course rule):
   # works are compared by title. Train, validation and test are the ORCID split of blocking (its split_seed).
   # A title counts only with at least this many words (as in blocking).
   min_title_tokens: 4
 
-  # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in src/wdi/identity_resolution.py.
+  # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in src/wdi/matching.py.
   feature_sets: [name, name_works, all]
   matchers: [rule, logreg, random_forest, xgboost]
   # Weights of the rule matcher (slide 11); only those of the features of the feature set are used, scaled to sum 1.

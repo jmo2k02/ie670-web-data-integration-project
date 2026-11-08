@@ -2,7 +2,7 @@
 
 The `blocking` stage (`src/wdi/blocking.py`) builds candidate pairs for OpenAlex to DBLP and OpenAlex to ORCID from
 the translated Researcher records: `openalex_recent_unified` (the OpenAlex seed) against `dblp_unified` and
-`orcid_unified`. A candidate pair is a record pair to score in identity resolution. Without an `orcid_unified`
+`orcid_unified`. Blocking is the first step of identity resolution; a candidate pair is a record pair to score in the second, matching. Without an `orcid_unified`
 version (it has no official one yet, and dev has no ORCID sample), only DBLP is blocked.
 
 ## Run
@@ -31,7 +31,7 @@ selected configuration.
 ORCID agreement supplies weak positive reference pairs when the checksum-valid identifier appears once in each
 source. Shared ORCID groups with multiple records are excluded from reference construction. ORCID and DOI values are
 excluded from blocking keys. The deterministic 60/20/20 split uses the ORCID value (`split_seed`) so the same
-labeled person stays in one split across both comparisons, and in identity resolution.
+labeled person stays in one split across both comparisons, and in matching.
 
 Pair completeness is retained positive references divided by all positive references in the split, including
 positives missed by every route. Reduction ratio is one minus the number of distinct candidate pairs divided by all
@@ -57,7 +57,7 @@ cases and records without independent reference labels where practical.
 
 ## Handoff to the next stages
 
-- **Identity resolution.** Joins the candidate pairs to the same input versions this stage read, and uses the same
+- **Matching.** Joins the candidate pairs to the same input versions this stage read, and uses the same
   ORCID split.
 - **Test-set creation.** Combine the review queues with a sample of high-scoring, borderline, and rejected pairs
   from the matcher. Include manually checked matches missed by blocking for end-to-end recall. Label pairs

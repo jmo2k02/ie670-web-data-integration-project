@@ -142,18 +142,17 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 
 ## Identity resolution
 
-Two stages in `3_identity_resolution`, both provisional:
+Identity resolution has two steps, two stages in `3_identity_resolution`, both provisional:
 
 - **`blocking`** (`src/wdi/blocking.py`, [docs/report-notes/blocking.md](docs/report-notes/blocking.md)): candidate
   pairs of the OpenAlex seed (`openalex_recent_unified`) with DBLP and ORCID.
-- **`identity_resolution`** (`src/wdi/identity_resolution.py`): decides on those pairs which DBLP and ORCID records
+- **`matching`** (`src/wdi/matching.py`): decides on those pairs which DBLP and ORCID records
   describe the same researcher as a seed author, and compares the alternatives of each step in one run: feature
   sets, matchers (a weighted rule, logistic regression, random forest, XGBoost) and 1:1 selection. The options are
-  in the `identity_resolution` section of `config.yaml`.
+  in the `matching` section of `config.yaml`.
 
 Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching attribute, only
-the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and identity
-resolution:
+the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching:
 
 - **gold standard** (`gold.jsonl`): labelled candidate pairs, 20 % random matches, 50 % corner cases, 30 % random
   non-matches, each in the split of its two people;
@@ -163,7 +162,7 @@ resolution:
 `evaluation.json` holds every result per source, `correspondences.jsonl` the final pairs, `hand_check.jsonl`
 correspondences of DBLP records without an iD to check by hand (`same_person`). While `openalex_recent_unified` and
 `orcid_unified` have no official version, select them in the same run: `prod/openalex_recent_unified`,
-`prod/orcid_unified`, `prod/blocking`, `prod/identity_resolution`.
+`prod/orcid_unified`, `prod/blocking`, `prod/matching`.
 
 ## Overlap
 

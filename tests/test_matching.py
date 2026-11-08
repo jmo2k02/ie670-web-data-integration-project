@@ -8,12 +8,12 @@ import pandas as pd
 import pytest
 
 from wdi import blocking
-from wdi import identity_resolution as ir
+from wdi import matching as ir
 from wdi.config import CONFIG
 from wdi.pipeline import assets
 from wdi.schema import FIELDS
 
-C = CONFIG["identity_resolution"]
+C = CONFIG["matching"]
 B = CONFIG["blocking"]
 STOP = set(C["affiliation_stopwords"])
 SPLIT = B["split_seed"]
@@ -215,11 +215,11 @@ def stage_run(tmp_path, paths, blocking_inputs):
 def test_stage_reads_candidates_of_the_same_versions(tmp_path):
     paths = world_of_researchers(tmp_path)
     run = stage_run(tmp_path, paths, {"prod/openalex_recent_unified": "oa@1", "prod/dblp_unified": "dblp@1"})
-    metrics = assets.identity_resolution_stage(run)
+    metrics = assets.matching_stage(run)
     assert metrics["dblp.correspondences"] > 0 and metrics["orcid.skipped"]
-    stage = next(s for s in assets.STAGES if s.name == "identity_resolution")
+    stage = next(s for s in assets.STAGES if s.name == "matching")
     assert sorted(p.name for p in run.out_dir.iterdir()) == sorted(stage.outputs)
     (tmp_path / "x").mkdir()
     other = stage_run(tmp_path / "x", paths, {"prod/openalex_recent_unified": "oa@0", "prod/dblp_unified": "dblp@1"})
     with pytest.raises(dg.Failure, match="another version"):
-        assets.identity_resolution_stage(other)
+        assets.matching_stage(other)

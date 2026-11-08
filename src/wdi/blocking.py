@@ -15,7 +15,7 @@ test references are read once, for the chosen configuration only.
 
 References are weak positive labels: a checksum-valid ORCID iD that occurs once in each source. The iD and DOIs are
 never blocking keys. split_for() puts every iD into train, validation or test (60/20/20) by a fixed hash, so the
-same person is in the same split in every comparison and in identity resolution.
+same person is in the same split in every comparison and in matching.
 
 A temporary SQLite database deduplicates the pairs of the PyDI batches, so memory stays small.
 """

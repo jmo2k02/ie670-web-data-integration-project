@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import blocking, dblp, identity_resolution, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import blocking, dblp, matching, openalex, openalex_works, overlap, recent_works, sample, orcid
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -229,7 +229,7 @@ def overlap_stage(run: StageRun) -> dict:
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
 
-def identity_resolution_stage(run: StageRun) -> dict:
+def matching_stage(run: StageRun) -> dict:
     blocked = run.version("blocking")
     for asset in ("openalex_recent_unified", "dblp_unified", "orcid_unified"):
         v = run.version(asset)  # the candidate pairs must name the records of the versions read here
@@ -238,8 +238,8 @@ def identity_resolution_stage(run: StageRun) -> dict:
     targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
                         run.input("blocking", blocking.files(source)["candidates"]))
                if run.version(f"{source}_unified") else None for source in ("dblp", "orcid")}
-    res = identity_resolution.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
-                                  run.config, blocked.config["split_seed"], run.log.info if run.log else lambda m: None)
+    res = matching.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                       run.config, blocked.config["split_seed"], run.log.info if run.log else lambda m: None)
     metrics = {}
     for source, ev in res.items():
         if "skipped" in ev:
@@ -302,14 +302,14 @@ STAGES = [
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
                       "and by name matching, both checked against the iDs (precision, estimated overlap)."),
-    Stage("identity_resolution", identity_resolution_stage,
+    Stage("matching", matching_stage,
           inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
-          outputs={name: f"identity_resolution/{name}" for name in identity_resolution.OUTPUTS},
-          code=["identity_resolution.py", "blocking.py", "overlap.py"], config="identity_resolution",
+          outputs={name: f"matching/{name}" for name in matching.OUTPUTS},
+          code=["matching.py", "blocking.py", "overlap.py"], config="matching",
           records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
-          description="Provisional: which DBLP and ORCID records describe the same researcher as an OpenAlex seed "
-                      "author, on the candidate pairs of blocking. Compares feature sets, matchers (a weighted rule, "
+          description="Provisional: the second step of identity resolution after blocking. Which DBLP and ORCID "
+                      "records describe the same researcher as an OpenAlex seed author, on the candidate pairs of blocking. Compares feature sets, matchers (a weighted rule, "
                       "logistic regression, random forest, XGBoost) and 1:1 selection (evaluation.json) on a gold "
                       "standard labelled by ORCID iD, in the train/validation/test split of blocking; the iD is "
                       "never a matching attribute, and DOIs are not used (works compared by title)."),

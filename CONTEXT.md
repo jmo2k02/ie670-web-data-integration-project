@@ -24,6 +24,18 @@ _Avoid_: DOI overlap, DOI match
 
 ### Identity resolution
 
+**Identity resolution**:
+Finding the records of different data sets that describe the same researcher, in two steps: blocking, then matching.
+_Avoid_: matching (for the whole process)
+
+**Blocking**:
+The step of identity resolution that decides which pairs of records are compared at all.
+_Avoid_: filtering, indexing
+
+**Matching**:
+The step of identity resolution that decides for each candidate pair whether it is a correspondence.
+_Avoid_: identity resolution (for this step alone)
+
 **Seed**:
 The authors of the OpenAlex export, with their recent works. The fused data set holds one record for each of them.
 _Avoid_: population, candidates

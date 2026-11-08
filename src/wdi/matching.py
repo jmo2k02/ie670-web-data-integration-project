@@ -1,4 +1,5 @@
-"""Identity resolution (WEB-13): which DBLP and ORCID records describe the same researcher as an OpenAlex seed author.
+"""Matching (WEB-13), the step of identity resolution after blocking (wdi.blocking): which DBLP and ORCID records
+describe the same researcher as an OpenAlex seed author.
 
 The steps of the lecture (WDI05, slide 21) after blocking, each with several alternatives so that experiments can
 compare them:
@@ -11,7 +12,7 @@ compare them:
 4. Selection: which pairs above the threshold become correspondences (SELECTIONS; PyDI's 1:1 algorithms).
 
 Evaluation, with the ORCID iD as the label. Every person is in train, validation or test by blocking.split_for(), the
-split of blocking, so a person is never in two splits, in blocking or here:
+split of blocking, so a person is never in two splits, in blocking or in matching:
 - gold standard (gold()): about 1,500 labelled candidate pairs, 20 % random matches, 50 % corner cases, 30 % random
   non-matches; a pair belongs to a split if both of its records do. Models are trained on train; models and their
   thresholds are compared on validation; test is read once, for the final matcher.
@@ -469,7 +470,7 @@ OUTPUTS = ("correspondences.jsonl", "gold.jsonl", "hand_check.jsonl", "evaluatio
 
 def run(openalex: Path, targets: dict[str, tuple[Path, Path] | None], out_dir: Path, c: dict, split_seed: str,
         say=lambda m: None) -> dict:
-    """Identity resolution of every target ({'dblp': (records, candidate pairs), 'orcid': ... or None}) against the
+    """Matching of every target ({'dblp': (records, candidate pairs), 'orcid': ... or None}) against the
     OpenAlex seed. Writes OUTPUTS into out_dir and returns the evaluation per target."""
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     stop, tokens_ = set(c["affiliation_stopwords"]), c["min_title_tokens"]
