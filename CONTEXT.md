@@ -33,7 +33,7 @@ The step of identity resolution that decides which pairs of records are compared
 _Avoid_: filtering, indexing
 
 **Matching**:
-The step of identity resolution that decides for each candidate pair whether it is a correspondence.
+The step of identity resolution that decides for each candidate pair whether it is a correspondence, in the stages of the lecture's process: similarity metrics, combined score, decision (with global 1:1 matching), and its evaluation on the gold standard.
 _Avoid_: identity resolution (for this step alone)
 
 **Seed**:
@@ -55,6 +55,18 @@ _Avoid_: shared works, common papers
 **Title partner**:
 The one record of the other data set that has the most shared titles with a record, with no tie, and that has the most shared titles with this record in turn (mutual).
 _Avoid_: DOI partner (that is the overlap measure), best match
+
+**Similarity metric**:
+How similar the two records of a candidate pair are in one attribute, as a number: the Jaro-Winkler similarity of their names, their number of shared titles, the distance of their first publication years.
+_Avoid_: feature (that is a similarity metric a matcher reads), score
+
+**Combined score**:
+One number per candidate pair that a matcher (a weighted rule or a learned model) computes from its similarity metrics. Pairs above the threshold may become correspondences.
+_Avoid_: similarity (alone), probability, confidence
+
+**Gold standard**:
+Candidate pairs with a known label, match or non-match, each in the train, validation or test split of its people: random matches, corner cases and random non-matches. The labels come from the ORCID iD.
+_Avoid_: ground truth, test set (that is one split of it), reference pairs (the iD matches of blocking)
 
 **Correspondence**:
 A decision that one record of one data set and one record of another describe the same researcher.

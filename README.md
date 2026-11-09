@@ -7,7 +7,7 @@ plus the overlap between the two data sets.
 
 | Path | Content |
 |---|---|
-| `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex, ORCID), the overlap check and blocking ([docs/report-notes/blocking.md](docs/report-notes/blocking.md)) |
+| `src/wdi/` | converters into the integrated schema (DBLP, OpenAlex, ORCID), the overlap check, and identity resolution in `identity_resolution/` (blocking: [docs/report-notes/blocking.md](docs/report-notes/blocking.md)) |
 | `tests/` | pipeline tests (`uv run pytest`) |
 | `notebooks/` | `datasets_prod` / `datasets_dev`: every dataset of a lineage loaded; walk-throughs: 00 loading datasets, 01 DBLP parsing and AI filter, 02 overlap, 03 integrated schema |
 | `samples/dblp/` | 7.8 MB raw-XML sample of the dump (300 AI persons and their papers) |
@@ -22,6 +22,10 @@ cp .env.example .env                  # S3 bucket, shared Postgres, your name (a
 cp config.example.yaml config.yaml    # the parameters; the defaults reproduce the results below
 docker compose up -d                  # the pipeline UI on http://127.0.0.1:3000
 ```
+
+Code changes need no rebuild, only **Reload definitions** in the UI. After a change of the dependencies
+(`pyproject.toml`, `uv.lock`), rebuild the image: `docker compose up -d --build`. After a change of
+`config.example.yaml`, copy its new sections into your `config.yaml`.
 
 The UI has two code locations, **prod** and **dev**, each with its own lineage and jobs:
 
@@ -142,28 +146,28 @@ One JSON object per line and researcher (`data/unified/schema.json` has the JSON
 
 ## Identity resolution
 
-Identity resolution has two steps, two stages in `3_identity_resolution`, both provisional:
+Identity resolution has two steps in `3_identity_resolution`, both provisional: blocking, then matching in the
+stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/identity_resolution/`:
 
-- **`blocking`** (`src/wdi/identity_resolution/blocking.py`,
-  [docs/report-notes/blocking.md](docs/report-notes/blocking.md)): candidate pairs of the OpenAlex seed
-  (`openalex_recent_unified`) with DBLP and ORCID.
-- **`matching`** (`src/wdi/matching.py`): decides on those pairs which DBLP and ORCID records
-  describe the same researcher as a seed author, and compares the alternatives of each step in one run: feature
-  sets, matchers (a weighted rule, logistic regression, random forest, XGBoost) and 1:1 selection. The options are
-  in the `matching` section of `config.yaml`.
+- **`blocking`** (`blocking.py`, [docs/report-notes/blocking.md](docs/report-notes/blocking.md)): candidate pairs
+  of the OpenAlex seed (`openalex_recent_unified`) with DBLP and ORCID.
+- **`similarity_metrics`**: the similarity of names, work titles, years and affiliation of every candidate pair
+  (`<target>_similarities.parquet`).
+- **`gold_standard`**: labelled candidate pairs (`gold_standard.jsonl`), 20 % random matches, 50 % corner cases,
+  30 % random non-matches, each in the split of its two people; and the labels and known pairs for the evaluation
+  on all pairs.
+- **`combine_scores`**: every feature set with every matcher (a weighted rule, logistic regression, random forest,
+  XGBoost), trained on train and compared on validation (`models.json`); the winner scores every pair.
+- **`decide_matches`**: the threshold and the 1:1 selection with the best F1 on all pairs of the validation people
+  make the correspondences (`correspondences.jsonl`, `decision.json`).
+- **`matching_evaluation`**: the only reader of the test split. `evaluation.json` holds every result per source,
+  `hand_check.jsonl` correspondences of target records without an iD to check by hand (`same_person`).
 
 Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching attribute, only
-the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching:
-
-- **gold standard** (`gold.jsonl`): labelled candidate pairs, 20 % random matches, 50 % corner cases, 30 % random
-  non-matches, each in the split of its two people;
-- **all pairs**: every prediction against every known pair; threshold and selection are chosen on the validation
-  people, the final numbers are those of the test people.
-
-`evaluation.json` holds every result per source, `correspondences.jsonl` the final pairs, `hand_check.jsonl`
-correspondences of DBLP records without an iD to check by hand (`same_person`). While `openalex_recent_unified` and
-`orcid_unified` have no official version, select them in the same run: `prod/openalex_recent_unified`,
-`prod/orcid_unified`, `prod/blocking`, `prod/matching`.
+the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching. The
+options are in the sections of the same names in `config.yaml`. While `openalex_recent_unified` and `orcid_unified`
+have no official version, select them in the same run: `prod/openalex_recent_unified`, `prod/orcid_unified`,
+`prod/blocking` and the matching stages.
 
 ## Overlap
 

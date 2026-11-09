@@ -29,10 +29,10 @@ Name inputs by their short name (`dblp_unified`): in `prod/matches` that means `
 inputs), `None` for an optional input without a version.
 
 Every version shows a **record preview** in the UI: the first three records of the `records` file (else of the first
-output that is JSON Lines, JSON, CSV or XML), with long lists cut to three items. Return a `record_preview` metric
+output that is JSON Lines, JSON, CSV, Parquet or XML), with long lists cut to three items. Return a `record_preview` metric
 to show something else (`openalex_recent_unified` does).
 
-Keep the logic itself in its own module (`src/wdi/matching.py`), like `dblp.py` and `overlap.py`, so it can be
+Keep the logic itself in its own module (`src/wdi/matches.py`), like `dblp.py` and `overlap.py`, so it can be
 used and tested without the pipeline. The stage function only connects it to inputs, config and outputs.
 
 ## 2. The declaration
@@ -43,8 +43,8 @@ Add it to `STAGES` in `src/wdi/pipeline/assets.py`:
 Stage("matches", matches,
       inputs=["dblp_unified", "openalex_unified"],          # datasets it reads (stages or sources)
       outputs={"matches.jsonl": "matching/matches.jsonl"},   # file -> path in data/ and the bucket when official
-      code=["matching.py"],                                  # files in src/wdi/ whose change means new results
-      config="matching",                                     # section in config.example.yaml
+      code=["matches.py"],                                   # files in src/wdi/ whose change means new results
+      config="matches",                                      # section in config.example.yaml
       records=("matches.jsonl", "pair_id"),                  # JSON Lines file + key, for record-level comparison
       description="Pairs of DBLP and OpenAlex records of the same researcher."),
 ```
@@ -54,7 +54,7 @@ Stage("matches", matches,
 Add a section with documented defaults to `config.example.yaml` (and your own `config.yaml`):
 
 ```yaml
-matching:
+matches:
   # Minimum combined similarity for two records to match.
   threshold: 0.8
 ```
@@ -75,6 +75,21 @@ Every value becomes a field in the Dagster launchpad, prefilled with this defaul
 
 While your code has uncommitted changes, every run computes a fresh version that is never reused or
 promoted. That is fine for experimenting.
+
+## Adding a similarity metric or a matcher
+
+Matching is not one stage but the stages of the lecture's process (WDI05, slide 21), one module each in
+`src/wdi/identity_resolution/`: `similarity_metrics` -> `gold_standard` -> `combine_scores` -> `decide_matches` ->
+`matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version:
+
+- **A similarity metric** (WEB-14): `similarity_metrics.py`. Compute it in `pair_features()` (or `features()` if
+  it depends on the other candidates), add its column to `NAME`, `WORKS` or `OTHER`; the feature sets that contain
+  that list try it. The module docstring has the details.
+- **A matcher** (WEB-29): `combine_scores.py`. Add the model and its hyperparameter grid to `learner()`, then its
+  name to `matchers` in the `combine_scores` section of `config.yaml`.
+- **Hand labels or a hand-made test set** (WEB-30): `gold_standard.py`; its docstring says where they plug in.
+
+The ORCID iD is only the label: only `blocking.py` and `gold_standard.py` read it (a test checks this).
 
 ## Sources and MapForce outputs
 
