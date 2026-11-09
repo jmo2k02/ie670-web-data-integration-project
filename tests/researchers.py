@@ -11,6 +11,7 @@ from wdi.schema import FIELDS
 
 B = CONFIG["blocking"]
 SPLIT = B["split_seed"]
+FIRST_NAMES = [("Anna", "Alex"), ("Bruno", "Bea"), ("Chen", "Carla"), ("Dana", "Dirk"), ("Emil", "Eva")]
 AFFILIATIONS = ["University of Mannheim", "Massachusetts Institute of Technology", "Stanford University",
                 "ETH Zurich", "Tsinghua University", "Max Planck Institute for Informatics", None]
 
@@ -46,31 +47,32 @@ def researchers(n: int = 150, with_orcid: bool = True) -> dict[str, list[dict]]:
     rng = random.Random(1)
     seed, dblp, orc = [], [], []
     for i in range(n):
-        family = f"family{chr(97 + i % 26)}{chr(97 + i // 26)}"
-        name = f"Anna {family}"
+        family = f"{chr(97 + i % 6)}family{chr(97 + i // 6 % 26)}{chr(97 + i // 156)}"
+        first_name, coauthor = FIRST_NAMES[i // 3 % len(FIRST_NAMES)]
+        name = f"{first_name} {family}"
         works = [f"{i} {k}" for k in range(rng.randint(2, 30))]
         first = 2000 + rng.randint(0, 15)
         affiliation = AFFILIATIONS[i % len(AFFILIATIONS)]
         seed.append(rec("openalex", f"A{i}", name, works=works[:-1], orcid=orcid(i) if i % 37 else None,
-                        variants=[f"A. {family}"] if i % 4 == 0 else (), affiliation=affiliation, first=first,
+                        variants=[f"{first_name[0]}. {family}"] if i % 4 == 0 else (), affiliation=affiliation, first=first,
                         last=first + rng.randint(3, 12)))
         if i % 23 == 0:  # another name, other works: blocking does not find the pair
             dblp.append(rec("dblp", f"d{i}", f"Zed Other {chr(97 + i % 26)}", works=[f"z{i} {k}" for k in range(3)],
                             orcid=orcid(i)))
         else:
-            dblp.append(rec("dblp", f"d{i}", name if i % 7 else f"{family}, A.", works=works,
+            dblp.append(rec("dblp", f"d{i}", name if i % 7 else f"{family}, {first_name[0]}.", works=works,
                             orcid=orcid(i) if i % 5 else None, first=first + rng.randint(-2, 2),
                             last=first + rng.randint(3, 12), affiliation=affiliation if i % 2 else None))
         if i % 3 == 0:  # another person with the same name
             dblp.append(rec("dblp", f"n{i}", name, works=[f"other {i} {k}" for k in range(6)], orcid=orcid(f"n{i}"),
                             affiliation=AFFILIATIONS[(i + 1) % len(AFFILIATIONS)]))
         if i % 4 == 1:  # a co-author with the same surname and initial
-            dblp.append(rec("dblp", f"c{i}", f"Alex {family}", works=works[:6] + [f"c{i} {k}" for k in range(4)],
+            dblp.append(rec("dblp", f"c{i}", f"{coauthor} {family}", works=works[:6] + [f"c{i} {k}" for k in range(4)],
                             orcid=orcid(f"c{i}")))
         if i == 10:  # the iD on two records: no known pair
             dblp.append(rec("dblp", "twin10", name, works=works[:3], orcid=orcid(i)))
         if with_orcid and i % 2 == 0:
-            orc.append(rec("orcid", f"o{i}", name if i % 3 else f"A {family}", works=works[:rng.randint(0, len(works))],
+            orc.append(rec("orcid", f"o{i}", name if i % 3 else f"{first_name[0]} {family}", works=works[:rng.randint(0, len(works))],
                            orcid=orcid(i) if i % 6 else None, affiliation=affiliation, first=None, last=None))
             if i % 8 == 0:
                 orc.append(rec("orcid", f"on{i}", name, titles=[f"Something else entirely number {i}"],
@@ -94,3 +96,35 @@ def world_of_researchers(tmp_path, n: int = 150, with_orcid: bool = True) -> dic
     for source in ("dblp", "orcid"):
         paths[f"{source}_candidates"] = blocked / blocking.files(source)["candidates"]
     return paths
+
+
+STAGES = ("similarity_metrics", "gold_standard", "combine_scores", "decide_matches", "matching_evaluation")
+
+
+def config(**changes) -> dict:
+    """The config.yaml sections of the matching stages, with changes to any of their values."""
+    return {stage: {k: changes.get(k, v) for k, v in CONFIG[stage].items()} for stage in STAGES}
+
+
+def match(paths: dict, out_dir, c: dict) -> dict:
+    """The chain of the matching stages on world_of_researchers(): {stage: {file name: path}} in out_dir/<stage>."""
+    from wdi.identity_resolution import combine_scores, decide_matches, evaluation, gold_standard, similarity_metrics
+
+    out = {stage: out_dir / stage for stage in STAGES}
+    for d in out.values():
+        d.mkdir(parents=True)
+    files = {stage: {name: out[stage] / name for name in module.OUTPUTS} for stage, module in zip(
+        STAGES, (similarity_metrics, gold_standard, combine_scores, decide_matches, evaluation))}
+    orcid = paths.get("orcid.jsonl")
+    similarity_metrics.run(paths["openalex_recent.jsonl"],
+                           {"dblp": (paths["dblp.jsonl"], paths["dblp_candidates"]),
+                            "orcid": (orcid, paths["orcid_candidates"]) if orcid else None},
+                           out["similarity_metrics"], c["similarity_metrics"])
+    gold_standard.run(paths["openalex_recent.jsonl"], {"dblp": paths["dblp.jsonl"], "orcid": orcid},
+                      files["similarity_metrics"], out["gold_standard"], c["gold_standard"], SPLIT)
+    before = [files[s] for s in STAGES[:2]]
+    combine_scores.run(*before, out["combine_scores"], c["combine_scores"])
+    decide_matches.run(*before, files["combine_scores"], out["decide_matches"], c["decide_matches"])
+    evaluation.run(*before, files["combine_scores"], files["decide_matches"], out["matching_evaluation"],
+                   c["matching_evaluation"])
+    return files

@@ -63,3 +63,19 @@ def test_fill_reads_the_start_of_the_files(monkeypatch):
     assert preview.fill(bucket, bucket, v, ["empty.jsonl", "people.jsonl"])
     assert bucket.saved["v1"] == {"records": 5, "record_preview": [{"id": 0, "pad": "x" * 10}]}
     assert not preview.fill(bucket, bucket, v, ["people.jsonl"])  # it has one now
+
+
+def test_parquet_preview_reads_the_first_rows_only(tmp_path, monkeypatch):
+    import pandas as pd
+    import pyarrow.parquet as pq
+
+    table = tmp_path / "pairs.parquet"
+    pd.DataFrame({"id": range(1000), "score": [float("nan"), *([0.5] * 999)]}).to_parquet(table, row_group_size=100)
+    batches = []
+    iter_batches = pq.ParquetFile.iter_batches
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", lambda self, **kw: batches.append(kw) or iter_batches(self, **kw))
+    assert preview.records(table) == [{"id": 0, "score": None}, {"id": 1, "score": 0.5}, {"id": 2, "score": 0.5}]
+    assert batches == [{"batch_size": preview.RECORDS}]
+    empty = tmp_path / "empty.parquet"
+    pd.DataFrame(columns=["id"]).to_parquet(empty)
+    assert preview.records(empty) is None and preview.records(tmp_path / "missing.parquet") is None

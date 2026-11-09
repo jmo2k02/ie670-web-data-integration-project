@@ -19,8 +19,10 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, matching, openalex, openalex_works, overlap, recent_works, sample, orcid
-from wdi.identity_resolution import blocking
+from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi.identity_resolution import (blocking, combine_scores, decide_matches, evaluation, gold_standard,
+                                     similarity_metrics)
+from wdi.identity_resolution.records import TARGETS
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -230,30 +232,111 @@ def overlap_stage(run: StageRun) -> dict:
             **{f"doi_orcid_check.{k}": v for k, v in res["doi_matching"]["orcid_check"].items()}}
 
 
-def matching_stage(run: StageRun) -> dict:
-    blocked = run.version("blocking")
-    for asset in ("openalex_recent_unified", "dblp_unified", "orcid_unified"):
-        v = run.version(asset)  # the candidate pairs must name the records of the versions read here
-        if v is not None and blocked.inputs.get(v.asset) != v.id:
-            raise dg.Failure(f"blocking read another version of {v.asset} than {v.id}: select blocking in this run.")
+RECORDS = ["openalex_recent_unified", "dblp_unified", "orcid_unified"]
+
+
+def same_inputs(run: StageRun, made: str, assets: list[str]) -> None:
+    """Fail unless the version of made read the versions of assets that this run reads."""
+    v = run.version(made)
+    for asset in assets:
+        a = run.version(asset)
+        if a is not None and v.inputs.get(a.asset) != a.id:
+            raise dg.Failure(f"{made} read another version of {a.asset} than {a.id}: select {made} in this run.")
+
+
+def outputs_of(run: StageRun, asset: str, names) -> dict:
+    return {name: run.input(asset, name) for name in names}
+
+
+def per_target(result: dict, numbers) -> dict:
+    """The metrics <target>.<name> of numbers(target result), <target>.skipped for a skipped target."""
+    metrics = {}
+    for target, r in result.items():
+        metrics |= ({f"{target}.skipped": r["skipped"]} if "skipped" in r
+                    else {f"{target}.{k}": v for k, v in numbers(r).items()})
+    return metrics
+
+
+def say(run: StageRun):
+    return run.log.info if run.log else lambda m: None
+
+
+def similarity_metrics_stage(run: StageRun) -> dict:
+    same_inputs(run, "blocking", RECORDS)  # the candidate pairs must name the records of the versions read here
     targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
                         run.input("blocking", blocking.files(source)["candidates"]))
-               if run.version(f"{source}_unified") else None for source in ("dblp", "orcid")}
-    res = matching.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
-                       run.config, blocked.config["split_seed"], run.log.info if run.log else lambda m: None)
-    metrics = {}
-    for source, ev in res.items():
-        if "skipped" in ev:
-            metrics[f"{source}.skipped"] = ev["skipped"]
-            continue
+               if run.version(f"{source}_unified") else None for source in TARGETS}
+    res = similarity_metrics.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                                 run.config, say(run))
+    return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"]})
+
+
+def gold_standard_stage(run: StageRun) -> dict:
+    same_inputs(run, "blocking", RECORDS)
+    same_inputs(run, "similarity_metrics", ["blocking", *RECORDS])
+    targets = {source: run.input(f"{source}_unified", f"{source}.jsonl") if run.version(f"{source}_unified") else None
+               for source in TARGETS}
+    res = gold_standard.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets,
+                            outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS), run.out_dir,
+                            run.config, run.version("blocking").config["split_seed"], say(run))
+    preview = {}
+    with run.output(gold_standard.GOLD).open(encoding="utf-8") as stream:
+        for line in stream:
+            pair = json.loads(line)
+            preview.setdefault(pair["kind"], pair)
+    return {**per_target(res, lambda r: {"pairs": r["pairs"], "known_pairs": r["known_pairs"],
+                                         **{f"{s}.{k}": n for s, m in r["split"].items() for k, n in m.items()},
+                                         **{f"kind.{k}": n for k, n in r["kind"].items()}}),
+            "record_preview": list(preview.values())}
+
+
+def combine_scores_stage(run: StageRun) -> dict:
+    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    res = combine_scores.run(outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS),
+                             outputs_of(run, "gold_standard", gold_standard.OUTPUTS), run.out_dir, run.config,
+                             say(run))
+
+    def winner(r: dict) -> dict:
+        w = r["winner"]
+        row = next(m for m in r["models"] if (m["features"], m["matcher"]) == (w["features"], w["matcher"]))
+        return {"matcher": f"{w['matcher']}/{w['features']}", "threshold": w["threshold"],
+                "validation.f1": row["validation"]["f1"], "validation_all_pairs.f1": row["validation_all_pairs"]["f1"]}
+
+    return per_target(res, winner)
+
+
+def decide_matches_stage(run: StageRun) -> dict:
+    same_inputs(run, "combine_scores", ["similarity_metrics", "gold_standard"])
+    res = decide_matches.run(outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS),
+                             outputs_of(run, "gold_standard", gold_standard.OUTPUTS),
+                             outputs_of(run, "combine_scores", combine_scores.OUTPUTS), run.out_dir, run.config,
+                             say(run))
+
+    def chosen(r: dict) -> dict:
+        valid = next(s for s in r["selections"] if s["selection"] == r["selection"])
+        return {"correspondences": r["correspondences"], "threshold": r["threshold"], "selection": r["selection"],
+                **{f"validation_all_pairs.{k}": valid[k] for k in ("precision", "recall", "f1")}}
+
+    return per_target(res, chosen)
+
+
+def matching_evaluation_stage(run: StageRun) -> dict:
+    same_inputs(run, "decide_matches", ["similarity_metrics", "gold_standard", "combine_scores"])
+    same_inputs(run, "combine_scores", ["similarity_metrics", "gold_standard"])
+    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    res = evaluation.run(*(outputs_of(run, asset, module.OUTPUTS) for asset, module in (
+        ("similarity_metrics", similarity_metrics), ("gold_standard", gold_standard),
+        ("combine_scores", combine_scores), ("decide_matches", decide_matches))), run.out_dir, run.config, say(run))
+
+    def numbers(ev: dict) -> dict:
         final, base = ev["final"], ev["baseline"]
-        metrics |= {f"{source}.correspondences": final["correspondences"],
-                    f"{source}.matcher": f"{final['matcher']}/{final['features']}",
-                    f"{source}.threshold": final["threshold"], f"{source}.selection": final["selection"],
-                    **{f"{source}.test.{k}": final["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
-                    **{f"{source}.baseline_test.{k}": base["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
-                    f"{source}.candidates": ev["records"]["candidates"]}
-    return metrics
+        return {"correspondences": final["correspondences"], "matcher": f"{final['matcher']}/{final['features']}",
+                "threshold": final["threshold"], "selection": final["selection"],
+                **{f"test.{k}": final["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
+                **{f"baseline_test.{k}": base["test_all_pairs"][k] for k in ("precision", "recall", "f1")},
+                "candidates": ev["records"]["candidates"]}
+
+    return per_target(res, numbers)
 
 
 STAGES = [
@@ -303,17 +386,52 @@ STAGES = [
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
                       "and by name matching, both checked against the iDs (precision, estimated overlap)."),
-    Stage("matching", matching_stage,
+    Stage("similarity_metrics", similarity_metrics_stage,
           inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
-          outputs={name: f"matching/{name}" for name in matching.OUTPUTS},
-          code=["matching.py", "identity_resolution/blocking.py", "overlap.py"], config="matching",
-          records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
-          description="Provisional: the second step of identity resolution after blocking. Which DBLP and ORCID "
-                      "records describe the same researcher as an OpenAlex seed author, on the candidate pairs of blocking. Compares feature sets, matchers (a weighted rule, "
-                      "logistic regression, random forest, XGBoost) and 1:1 selection (evaluation.json) on a gold "
-                      "standard labelled by ORCID iD, in the train/validation/test split of blocking; the iD is "
-                      "never a matching attribute, and DOIs are not used (works compared by title)."),
+          outputs={name: f"similarity_metrics/{name}" for name in similarity_metrics.OUTPUTS},
+          code=["identity_resolution/similarity_metrics.py", "identity_resolution/records.py",
+                "identity_resolution/blocking.py", "overlap.py"],
+          config="similarity_metrics", group=IDENTITY_RESOLUTION,
+          description="Normalize and apply attribute-specific similarity metrics (slide 21): one row per candidate "
+                      "pair of blocking with the similarity of names, work titles, years and affiliation. The "
+                      "ORCID iD is never a metric; DOIs are not used (works compared by title)."),
+    Stage("gold_standard", gold_standard_stage,
+          inputs=["blocking", "similarity_metrics", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
+          optional=["orcid_unified"], skip_without=["blocking", "similarity_metrics", "openalex_recent_unified"],
+          outputs={name: f"gold_standard/{name}" for name in gold_standard.OUTPUTS},
+          code=["identity_resolution/gold_standard.py", "identity_resolution/records.py",
+                "identity_resolution/blocking.py"],
+          config="gold_standard", records=(gold_standard.GOLD, "pair_id"), group=IDENTITY_RESOLUTION,
+          description="Gold standard (slides 34 and 36): candidate pairs labelled by ORCID iD, 20 % random matches, "
+                      "50 % corner cases, 30 % random non-matches, in the train/validation/test split of blocking; "
+                      "and the label of every candidate pair and every known pair, for the evaluation on all pairs."),
+    Stage("combine_scores", combine_scores_stage, inputs=["similarity_metrics", "gold_standard"],
+          skip_without=["similarity_metrics", "gold_standard"],
+          outputs={name: f"combine_scores/{name}" for name in combine_scores.OUTPUTS},
+          code=["identity_resolution/combine_scores.py", "identity_resolution/gold_standard.py",
+                "identity_resolution/similarity_metrics.py"],
+          config="combine_scores", group=IDENTITY_RESOLUTION,
+          description="Combine similarity scores (slide 21): every feature set with every matcher (a weighted rule, "
+                      "logistic regression, random forest, XGBoost) trained on the train gold pairs; the winner on "
+                      "validation scores every candidate pair (models.json has them all)."),
+    Stage("decide_matches", decide_matches_stage, inputs=["similarity_metrics", "gold_standard", "combine_scores"],
+          skip_without=["similarity_metrics", "gold_standard", "combine_scores"],
+          outputs={name: f"decide_matches/{name}" for name in decide_matches.OUTPUTS},
+          code=["identity_resolution/decide_matches.py", "identity_resolution/gold_standard.py"],
+          config="decide_matches", records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
+          description="Decide match or non-match (slide 21) and global 1:1 matching (slide 19): the threshold and "
+                      "the selection with the best F1 on all pairs of the validation people make the "
+                      "correspondences."),
+    Stage("matching_evaluation", matching_evaluation_stage,
+          inputs=["similarity_metrics", "gold_standard", "combine_scores", "decide_matches"],
+          skip_without=["similarity_metrics", "gold_standard", "combine_scores", "decide_matches"],
+          outputs={name: f"matching_evaluation/{name}" for name in evaluation.OUTPUTS},
+          code=["identity_resolution/evaluation.py", "identity_resolution/gold_standard.py"],
+          config="matching_evaluation", group=IDENTITY_RESOLUTION,
+          description="Evaluation of matching (slides 34 to 36), the only reader of the test split: the final "
+                      "matcher and the title-partner baseline on the test gold pairs and on all pairs of the test "
+                      "people, what it gets wrong (evaluation.json), and correspondences to check by hand."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------

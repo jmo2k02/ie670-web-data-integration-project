@@ -115,14 +115,27 @@ blocking:
   # The hash seed that puts every ORCID iD into train, validation or test (60/20/20); matching uses
   # the same split.
   split_seed: ie670-blocking-v1
-matching:
-  # The step of identity resolution after blocking: which DBLP and ORCID records describe an OpenAlex seed author
-  # (src/wdi/matching.py), on the candidate pairs of blocking. The ORCID iD is only the label for the evaluation, and DOIs are not used at all (course rule):
-  # works are compared by title. Train, validation and test are the ORCID split of blocking (its split_seed).
+
+# Matching, the step of identity resolution after blocking, in the stages of WDI05 slide 21
+# (src/wdi/identity_resolution/): which DBLP and ORCID records describe an OpenAlex seed author, on the candidate
+# pairs of blocking. The ORCID iD is only the label (gold_standard), and DOIs are not used at all (course rule):
+# works are compared by title. Train, validation and test are the ORCID split of blocking (its split_seed).
+similarity_metrics:
   # A title counts only with at least this many words (as in blocking).
   min_title_tokens: 4
+  # Words ignored when two affiliations are compared.
+  affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
+                          department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
 
-  # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in src/wdi/matching.py.
+gold_standard:
+  # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
+  # non-matches).
+  gold_pairs: 1500
+  seed: 42
+
+combine_scores:
+  # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in
+  # src/wdi/identity_resolution/similarity_metrics.py.
   feature_sets: [name, name_works, all]
   matchers: [rule, logreg, random_forest, xgboost]
   # Weights of the rule matcher (slide 11); only those of the features of the feature set are used, scaled to sum 1.
@@ -133,22 +146,19 @@ matching:
     mutual_best: 0.3
     last_year_sim: 0.05
     affiliation_overlap: 0.05
+  seed: 42
 
+decide_matches:
   # Thresholds tried on all pairs of the validation people, after the one tuned on the validation gold pairs.
   thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
   # all_above: every pair above the threshold; the others 1:1 (PyDI): greedy, bipartite, stable.
   selections: [all_above, greedy, bipartite, stable]
 
-  # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
-  # non-matches).
-  gold_pairs: 1500
+matching_evaluation:
   # The baseline to beat: mutual best partner with at least this many shared titles (CONTEXT.md: title partner).
   baseline_min_shared_titles: 5
   # Correspondences of target records without an iD, for checking by hand (hand_check.jsonl).
   hand_check_pairs: 50
-  # Words ignored when two affiliations are compared.
-  affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
-                          department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
   seed: 42
 
 dev_sample:

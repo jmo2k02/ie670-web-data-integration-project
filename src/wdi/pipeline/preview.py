@@ -12,10 +12,12 @@ import csv
 import gzip
 import itertools
 import json
+import math
 import tempfile
 from pathlib import Path
 
 import ijson
+import pyarrow.parquet as pq
 
 from wdi.pipeline.registry import Registry, Version
 
@@ -39,8 +41,8 @@ def shorten(value):
 
 
 def records(path: Path) -> list | None:
-    """The first RECORDS records of a JSON Lines, JSON or CSV file (also gzipped), the first LINES lines of an XML
-    file; None for other files or a file that cannot be read."""
+    """The first RECORDS records of a JSON Lines, JSON or CSV file (also gzipped) or of a Parquet table (NaN as
+    None), the first LINES lines of an XML file; None for other files or a file that cannot be read."""
     name = path.name.removesuffix(".gz")
     opener = gzip.open if path.name.endswith(".gz") else open
     try:
@@ -63,6 +65,11 @@ def records(path: Path) -> list | None:
                 if start == b"[":  # an export: stream the first records, the rest may be gigabytes
                     return list(itertools.islice(ijson.items(f, "item", use_float=True), RECORDS))
                 return [json.load(f)]
+        if path.name.endswith(".parquet"):  # the first rows only, never the whole table
+            with pq.ParquetFile(path) as table:
+                batch = next(table.iter_batches(batch_size=RECORDS), None)
+            nan = lambda v: isinstance(v, float) and math.isnan(v)
+            return [{k: None if nan(v) else v for k, v in row.items()} for row in batch.to_pylist()] if batch else None
         if name.endswith(".xml"):
             with opener(path, "rt", encoding="utf-8", errors="replace") as f:
                 return [line.rstrip("\n")[:CHARS] for line in itertools.islice(f, LINES)]
