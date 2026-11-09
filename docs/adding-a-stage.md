@@ -80,7 +80,10 @@ promoted. That is fine for experimenting.
 
 Matching is not one stage but the stages of the lecture's process (WDI05, slide 21), one module each in
 `src/wdi/identity_resolution/`: `similarity_metrics` -> `gold_standard` -> `combine_scores` -> `decide_matches` ->
-`matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version:
+`matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version.
+Each reads as few stages as it can: `decide_matches` reads only `combine_scores` and `gold_standard`, so what it needs
+of a pair is in the scores of `combine_scores`; `matching_evaluation` gets the models of `combine_scores` from
+`decision.json` of `decide_matches`:
 
 - **A similarity metric** (WEB-14): `similarity_metrics.py`. Compute it in `pair_features()` (or `features()` if
   it depends on the other candidates), add its column to `NAME`, `WORKS` or `OTHER`; the feature sets that contain

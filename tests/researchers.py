@@ -122,9 +122,8 @@ def match(paths: dict, out_dir, c: dict) -> dict:
                            out["similarity_metrics"], c["similarity_metrics"])
     gold_standard.run(paths["openalex_recent.jsonl"], {"dblp": paths["dblp.jsonl"], "orcid": orcid},
                       files["similarity_metrics"], out["gold_standard"], c["gold_standard"], SPLIT)
-    before = [files[s] for s in STAGES[:2]]
-    combine_scores.run(*before, out["combine_scores"], c["combine_scores"])
-    decide_matches.run(*before, files["combine_scores"], out["decide_matches"], c["decide_matches"])
-    evaluation.run(*before, files["combine_scores"], files["decide_matches"], out["matching_evaluation"],
-                   c["matching_evaluation"])
+    combine_scores.run(files["similarity_metrics"], files["gold_standard"], out["combine_scores"], c["combine_scores"])
+    decide_matches.run(files["gold_standard"], files["combine_scores"], out["decide_matches"], c["decide_matches"])
+    evaluation.run(files["similarity_metrics"], files["gold_standard"], files["decide_matches"],
+                   out["matching_evaluation"], c["matching_evaluation"])
     return files

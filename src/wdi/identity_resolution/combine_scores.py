@@ -6,8 +6,9 @@ trained on the train pairs of the gold standard, with their hyperparameters chos
 seed author in one fold; their thresholds are tuned on the validation pairs. The winner has the best F1 on the
 validation pairs, then on all pairs of the validation people. Only train and validation are read here.
 
-Outputs: <target>_scores.parquet (openalex_id, source_id, score of the winner, in the order of the similarity
-table) and models.json (per target every combination as the evaluation shows it, and the winner).
+Outputs: <target>_scores.parquet (openalex_id, source_id, the record positions s and t, and the score of the winner,
+in the order of the similarity table: all that decide_matches needs of a pair) and models.json (per target every
+combination as the evaluation shows it, and the winner).
 
 Adding a matcher (WEB-29): give learner() a branch with the unfitted model and its hyperparameter grid (or
 fit_matcher() one for a matcher that learns nothing, like rule), then name it in matchers in config.yaml.
@@ -115,6 +116,7 @@ def compare_models(table: pd.DataFrame, pairs: pd.DataFrame, world: gs.AllPairs,
 
 
 WINNER = ("features", "matcher", "params", "threshold", "importance")
+PAIR = ["openalex_id", "source_id", "s", "t"]  # the columns of the similarity table in the scores
 
 
 def file(target: str) -> str:
@@ -131,7 +133,7 @@ def run(similarities: dict[str, Path], gold: dict[str, Path], out_dir: Path, c: 
     before = json.loads(gold["gold_standard.json"].read_text(encoding="utf-8"))
     models = {}
     for source, done in before.items():
-        scores = pd.DataFrame(columns=["openalex_id", "source_id", "score"])
+        scores = pd.DataFrame(columns=[*PAIR, "score"])
         if "skipped" in done:
             models[source] = done
         else:
@@ -141,7 +143,7 @@ def run(similarities: dict[str, Path], gold: dict[str, Path], out_dir: Path, c: 
             grid, winner = compare_models(table, pairs, world, c, lambda m: say(f"{source}: {m}"))
             row = winner["row"]
             say(f"{source}: winner on validation: {row['features']} / {row['matcher']}")
-            scores = table[["openalex_id", "source_id"]].assign(score=winner["score"](table))
+            scores = table[PAIR].assign(score=winner["score"](table))
             models[source] = {"models": grid, "winner": {k: row[k] for k in WINNER}}
         scores.to_parquet(out_dir / file(source), index=False)
     (out_dir / "models.json").write_text(json.dumps(models, indent=2, ensure_ascii=False, default=str) + "\n",

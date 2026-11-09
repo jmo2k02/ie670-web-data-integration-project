@@ -76,9 +76,8 @@ def test_only_the_evaluation_reads_the_test_split(chain, tmp_path):
         for d in out.values():
             d.mkdir(parents=True)
         combine_scores.run(chain["similarity_metrics"], files, out["combine_scores"], c["combine_scores"])
-        decide_matches.run(chain["similarity_metrics"], files,
-                           {n: out["combine_scores"] / n for n in combine_scores.OUTPUTS}, out["decide_matches"],
-                           c["decide_matches"])
+        decide_matches.run(files, {n: out["combine_scores"] / n for n in combine_scores.OUTPUTS},
+                           out["decide_matches"], c["decide_matches"])
     for path in (tmp_path / "same").rglob("*.*"):
         assert path.read_bytes() == (tmp_path / "flipped" / path.relative_to(tmp_path / "same")).read_bytes()
 
@@ -113,7 +112,7 @@ def stage_runs(tmp_path, paths: dict, blocking_inputs: dict):
         out.mkdir(parents=True)
         made = {f"prod/{s}": f"{s}@1" for s in [*STAGES[:i], "blocking", "openalex_recent_unified", "dblp_unified"]}
         run = SimpleNamespace(input=lambda asset, name: read[asset][name], version=versions.get, out_dir=out,
-                              output=lambda name, out=out: out / name, config=c[stage], log=None)
+                              output=lambda name, out=out: out / name, config=c[stage], log=None, env="prod")
         yield stage, run
         read[stage] = {p.name: p for p in out.iterdir()}
         versions[stage] = version(stage, made)
@@ -142,3 +141,13 @@ def test_a_stage_fails_on_outputs_of_other_versions():
                                    "similarity_metrics": version("similarity_metrics")}.get)
     with pytest.raises(dg.Failure, match="gold_standard read another version of prod/similarity_metrics"):
         assets.combine_scores_stage(run)
+
+
+def test_decide_matches_fails_on_scores_of_other_similarities():
+    """decide_matches does not read similarity_metrics, but its two inputs must have read the same version of it."""
+    run = SimpleNamespace(env="prod", version={
+        "gold_standard": version("gold_standard", {"prod/similarity_metrics": "similarity_metrics@1"}),
+        "combine_scores": version("combine_scores", {"prod/similarity_metrics": "similarity_metrics@0",
+                                                     "prod/gold_standard": "gold_standard@1"})}.get)
+    with pytest.raises(dg.Failure, match="combine_scores and gold_standard read other versions of similarity_metrics"):
+        assets.decide_matches_stage(run)

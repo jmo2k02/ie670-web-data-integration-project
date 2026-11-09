@@ -23,7 +23,7 @@ from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, o
 from wdi.identity_resolution import (blocking, combine_scores, decide_matches, evaluation, gold_standard,
                                      similarity_metrics)
 from wdi.identity_resolution.records import TARGETS
-from wdi.pipeline.stages import Source, Stage, StageRun, in_env
+from wdi.pipeline.stages import Source, Stage, StageRun, full_name, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
     dg.TableColumn('author_id', 'string', description='Short OpenAlex author ID; joins to the original export'),
@@ -244,6 +244,13 @@ def same_inputs(run: StageRun, made: str, assets: list[str]) -> None:
             raise dg.Failure(f"{made} read another version of {a.asset} than {a.id}: select {made} in this run.")
 
 
+def same_upstream(run: StageRun, asset: str, made: list[str]) -> None:
+    """Fail unless the versions of made read the same version of asset (an input of theirs, not of this run)."""
+    read = {m: run.version(m).inputs.get(full_name(asset, run.env)) for m in made}
+    if len(set(read.values())) > 1:
+        raise dg.Failure(f"{' and '.join(made)} read other versions of {asset} ({read}): select them in this run.")
+
+
 def outputs_of(run: StageRun, asset: str, names) -> dict:
     return {name: run.input(asset, name) for name in names}
 
@@ -306,9 +313,9 @@ def combine_scores_stage(run: StageRun) -> dict:
 
 
 def decide_matches_stage(run: StageRun) -> dict:
-    same_inputs(run, "combine_scores", ["similarity_metrics", "gold_standard"])
-    res = decide_matches.run(outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS),
-                             outputs_of(run, "gold_standard", gold_standard.OUTPUTS),
+    same_inputs(run, "combine_scores", ["gold_standard"])
+    same_upstream(run, "similarity_metrics", ["combine_scores", "gold_standard"])
+    res = decide_matches.run(outputs_of(run, "gold_standard", gold_standard.OUTPUTS),
                              outputs_of(run, "combine_scores", combine_scores.OUTPUTS), run.out_dir, run.config,
                              say(run))
 
@@ -321,12 +328,12 @@ def decide_matches_stage(run: StageRun) -> dict:
 
 
 def matching_evaluation_stage(run: StageRun) -> dict:
-    same_inputs(run, "decide_matches", ["similarity_metrics", "gold_standard", "combine_scores"])
-    same_inputs(run, "combine_scores", ["similarity_metrics", "gold_standard"])
+    # decide_matches checked that its combine_scores read its gold_standard and that version's similarity_metrics
+    same_inputs(run, "decide_matches", ["gold_standard"])
     same_inputs(run, "gold_standard", ["similarity_metrics"])
     res = evaluation.run(*(outputs_of(run, asset, module.OUTPUTS) for asset, module in (
         ("similarity_metrics", similarity_metrics), ("gold_standard", gold_standard),
-        ("combine_scores", combine_scores), ("decide_matches", decide_matches))), run.out_dir, run.config, say(run))
+        ("decide_matches", decide_matches))), run.out_dir, run.config, say(run))
 
     def numbers(ev: dict) -> dict:
         final, base = ev["final"], ev["baseline"]
@@ -414,24 +421,26 @@ STAGES = [
           config="combine_scores", group=IDENTITY_RESOLUTION,
           description="Combine similarity scores (slide 21): every feature set with every matcher (a weighted rule, "
                       "logistic regression, random forest, XGBoost) trained on the train gold pairs; the winner on "
-                      "validation scores every candidate pair (models.json has them all)."),
-    Stage("decide_matches", decide_matches_stage, inputs=["similarity_metrics", "gold_standard", "combine_scores"],
-          skip_without=["similarity_metrics", "gold_standard", "combine_scores"],
+                      "validation scores every candidate pair, kept with its ids and record positions "
+                      "(models.json has them all)."),
+    Stage("decide_matches", decide_matches_stage, inputs=["gold_standard", "combine_scores"],
+          skip_without=["gold_standard", "combine_scores"],
           outputs={name: f"decide_matches/{name}" for name in decide_matches.OUTPUTS},
           code=["identity_resolution/decide_matches.py", "identity_resolution/gold_standard.py"],
           config="decide_matches", records=("correspondences.jsonl", "pair_id"), group=IDENTITY_RESOLUTION,
           description="Decide match or non-match (slide 21) and global 1:1 matching (slide 19): the threshold and "
                       "the selection with the best F1 on all pairs of the validation people make the "
-                      "correspondences."),
+                      "correspondences. decision.json also keeps the models of combine_scores for the evaluation."),
     Stage("matching_evaluation", matching_evaluation_stage,
-          inputs=["similarity_metrics", "gold_standard", "combine_scores", "decide_matches"],
-          skip_without=["similarity_metrics", "gold_standard", "combine_scores", "decide_matches"],
+          inputs=["similarity_metrics", "gold_standard", "decide_matches"],
+          skip_without=["similarity_metrics", "gold_standard", "decide_matches"],
           outputs={name: f"matching_evaluation/{name}" for name in evaluation.OUTPUTS},
           code=["identity_resolution/evaluation.py", "identity_resolution/gold_standard.py"],
           config="matching_evaluation", group=IDENTITY_RESOLUTION,
           description="Evaluation of matching (slides 34 to 36), the only reader of the test split: the final "
                       "matcher and the title-partner baseline on the test gold pairs and on all pairs of the test "
-                      "people, what it gets wrong (evaluation.json), and correspondences to check by hand."),
+                      "people, what it gets wrong (evaluation.json), and correspondences to check by hand. The models "
+                      "of combine_scores come through decide_matches."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------

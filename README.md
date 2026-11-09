@@ -157,11 +157,14 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
   30 % random non-matches, each in the split of its two people; and the labels and known pairs for the evaluation
   on all pairs.
 - **`combine_scores`**: every feature set with every matcher (a weighted rule, logistic regression, random forest,
-  XGBoost), trained on train and compared on validation (`models.json`); the winner scores every pair.
+  XGBoost), trained on train and compared on validation (`models.json`); the winner scores every pair
+  (`<target>_scores.parquet`, with the pair ids and record positions).
 - **`decide_matches`**: the threshold and the 1:1 selection with the best F1 on all pairs of the validation people
-  make the correspondences (`correspondences.jsonl`, `decision.json`).
-- **`matching_evaluation`**: the only reader of the test split. `evaluation.json` holds every result per source,
-  `hand_check.jsonl` correspondences of target records without an iD to check by hand (`same_person`).
+  make the correspondences (`correspondences.jsonl`, `decision.json`). Reads only `combine_scores` and
+  `gold_standard`; `decision.json` keeps the models of `models.json` for the evaluation.
+- **`matching_evaluation`**: the only reader of the test split. Reads `similarity_metrics`, `gold_standard` and
+  `decide_matches`. `evaluation.json` holds every result per source, `hand_check.jsonl` correspondences of target
+  records without an iD to check by hand (`same_person`).
 
 Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching attribute, only
 the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching. The

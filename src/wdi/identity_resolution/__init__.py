@@ -8,5 +8,9 @@ author. One module per stage, in the steps of the identity resolution process (W
 - Evaluation (section 4): gold_standard (labelled pairs, slide 34; known pairs for all pairs, slide 36) and
   evaluation (the stage matching_evaluation, the only reader of the test split).
 
+Each stage reads as few stages as it can: combine_scores reads similarity_metrics and gold_standard; decide_matches
+only combine_scores (whose scores keep the pair ids and record positions) and gold_standard; matching_evaluation
+similarity_metrics, gold_standard and decide_matches (whose decision.json keeps the models of combine_scores).
+
 The ORCID iD is the label, never a matching attribute: only blocking and gold_standard read it. DOIs are never used.
 """

@@ -4,6 +4,9 @@ Per target, evaluation.json holds the baseline (the title partner of CONTEXT.md)
 threshold sweep and the selections of decide_matches, and the final matcher on the test people: on the test gold
 pairs (with PyDI's evaluator) and on all their pairs (slide 36), plus what it gets wrong. hand_check.jsonl lists
 correspondences of target records without an iD, which no label can check, for checking by hand (same_person).
+
+Reads similarity_metrics, gold_standard and decide_matches; the models of combine_scores come from decision.json,
+the scores of the correspondences from correspondences.jsonl.
 """
 
 import json
@@ -14,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from wdi.identity_resolution import combine_scores as cs
 from wdi.identity_resolution import decide_matches as dm
 from wdi.identity_resolution import gold_standard as gs
 from wdi.identity_resolution import similarity_metrics as sm
@@ -70,15 +72,15 @@ def errors(table: pd.DataFrame, final: pd.DataFrame, world: gs.AllPairs, seed: i
             "sample_false_negatives": [show(p) for p in rng.sample(sorted(missed), min(n, len(missed)))]}
 
 
-def evaluate(records: dict, table: pd.DataFrame, pairs: pd.DataFrame, world: gs.AllPairs, model: dict,
-             decision: dict, final: pd.DataFrame, c: dict) -> dict:
+def evaluate(records: dict, table: pd.DataFrame, pairs: pd.DataFrame, world: gs.AllPairs, decision: dict,
+             final: pd.DataFrame, c: dict) -> dict:
     """The evaluation of one target. records: its counts in similarity_metrics.json; table: its similarity table;
-    pairs: its gold pairs (gold_standard.labelled); final: the rows of table that became correspondences, with
-    their score."""
+    pairs: its gold pairs (gold_standard.labelled); decision: its entry in decision.json, with the models of
+    combine_scores; final: the rows of table that became correspondences, with their score."""
     baseline = title_partners(table, c["baseline_min_shared_titles"])
     test = pairs[pairs.split == "test"]
     is_final = pd.Series(test.index.isin(final.index), index=test.index)
-    winner, known = model["winner"], world.known
+    winner, known = decision["winner"], world.known
     evaluation = {
         "records": {"seed": records["seed_records"], "target": records["target_records"], "candidates": len(table),
                     "known_pairs": len(known),
@@ -89,7 +91,7 @@ def evaluate(records: dict, table: pd.DataFrame, pairs: pd.DataFrame, world: gs.
                      "pairs": int(baseline.sum()), "test_all_pairs": world.score(table[baseline], "test"),
                      "test": gs.on_gold(test.label.to_numpy(), baseline.loc[test.index].to_numpy()),
                      "all_records": world.score(table[baseline])},
-        "models": model["models"],
+        "models": decision["models"],
         "threshold": decision["sweep"],
         "selection": decision["selections"],
         "final": {"features": winner["features"], "matcher": winner["matcher"], "params": winner["params"],
@@ -114,19 +116,19 @@ def hand_check(source: str, final: pd.DataFrame, world: gs.AllPairs, n: int, rng
                "score": round(float(p.score), 4), "shared_titles": int(p.shared_titles), "same_person": None}
 
 
-def final_pairs(source: str, table: pd.DataFrame, scores: Path, correspondences: Path) -> pd.DataFrame:
-    """The rows of the similarity table that became correspondences, in their order, with the combined score."""
+def final_pairs(source: str, table: pd.DataFrame, correspondences: Path) -> pd.DataFrame:
+    """The rows of the similarity table that became correspondences, in their order, with the combined score (rounded
+    as in correspondences.jsonl)."""
+    found = [r for r in read(correspondences) if r["source"] == source]
     row = pd.Series(table.index, index=gs.pair_ids(source, table))
-    index = row.loc[[r["pair_id"] for r in read(correspondences) if r["source"] == source]].to_numpy()
-    return table.loc[index].assign(score=pd.read_parquet(scores).score.to_numpy()[index])
+    return table.loc[row.loc[[r["pair_id"] for r in found]].to_numpy()].assign(score=[r["score"] for r in found])
 
 
-def run(similarities: dict[str, Path], gold: dict[str, Path], combined: dict[str, Path], decided: dict[str, Path],
-        out_dir: Path, c: dict, say=lambda m: None) -> dict:
-    """The evaluation of every target from the files of the four stages before. Writes OUTPUTS into out_dir and
-    returns evaluation.json."""
+def run(similarities: dict[str, Path], gold: dict[str, Path], decided: dict[str, Path], out_dir: Path, c: dict,
+        say=lambda m: None) -> dict:
+    """The evaluation of every target from the files of similarity_metrics, gold_standard and decide_matches. Writes
+    OUTPUTS into out_dir and returns evaluation.json."""
     records = json.loads(similarities["similarity_metrics.json"].read_text(encoding="utf-8"))
-    models = json.loads(combined["models.json"].read_text(encoding="utf-8"))
     decisions = json.loads(decided["decision.json"].read_text(encoding="utf-8"))
     evaluation, rng = {}, np.random.default_rng(c["seed"])
     with open(out_dir / "hand_check.jsonl", "w", encoding="utf-8") as out:
@@ -137,8 +139,8 @@ def run(similarities: dict[str, Path], gold: dict[str, Path], combined: dict[str
             table = pd.read_parquet(similarities[sm.file(source)])
             pairs = gs.labelled(source, table, gs.read_gold(gold[gs.GOLD], source, gs.SPLITS))
             world = gs.AllPairs.read(*(gold[f] for f in gs.files(source).values()))
-            final = final_pairs(source, table, combined[cs.file(source)], decided[dm.OUTPUTS[0]])
-            evaluation[source] = evaluate(records[source], table, pairs, world, models[source], decision, final, c)
+            final = final_pairs(source, table, decided[dm.OUTPUTS[0]])
+            evaluation[source] = evaluate(records[source], table, pairs, world, decision, final, c)
             test = evaluation[source]["final"]["test_all_pairs"]
             say(f"{source}: test precision {test['precision']}, recall {test['recall']}, F1 {test['f1']}")
             out.writelines(json.dumps(r, ensure_ascii=False) + "\n"
