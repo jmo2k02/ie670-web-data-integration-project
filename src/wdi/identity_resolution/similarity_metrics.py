@@ -19,6 +19,7 @@ import warnings
 from pathlib import Path
 
 import pandas as pd
+from rapidfuzz import fuzz, process
 from rapidfuzz.distance import JaroWinkler, Levenshtein
 
 from wdi.identity_resolution.records import TARGETS, NotEnoughData, Person, candidates, people, seed_titles
@@ -27,7 +28,10 @@ NAME = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard"]
 WORKS = ["shared_titles", "shared_capped", "title_overlap", "best_seed", "best_target", "mutual_best", "margin_seed",
          "margin_target"]
 OTHER = ["first_year_sim", "last_year_sim", "paper_count_ratio", "affiliation_overlap"]
-FEATURE_SETS = {"name": NAME, "name_works": NAME + WORKS, "all": NAME + WORKS + OTHER}
+# how common a name is (a record among many candidates needs more evidence) and the name with its words sorted
+CONTEXT = ["name_token_sort", "candidates_target", "candidates_seed"]
+METRICS = NAME + WORKS + OTHER + CONTEXT
+FEATURE_SETS = {"name": NAME, "name_works": NAME + WORKS, "all": NAME + WORKS + OTHER, "all_context": METRICS}
 PAIR = ["openalex_id", "source_id", "openalex_name", "target_name", "openalex_affiliation", "target_affiliation",
         "s", "t"]
 
@@ -55,6 +59,12 @@ def pair_features(a: Person, b: Person) -> tuple:
             if a.affiliation and b.affiliation else float("nan"))
 
 
+def name_token_sort(a: Person, b: Person) -> float:
+    """Best token sort ratio of their names: 'wang wei' and 'wei wang' are the same name."""
+    best = [process.extractOne(x, b.names, scorer=fuzz.token_sort_ratio) for x in a.names] if b.names else []
+    return max((m[1] for m in best if m), default=0) / 100
+
+
 def ranked(table: pd.DataFrame, side: str, column: str) -> tuple[pd.Series, pd.Series]:
     """(this pair is the unique best of its record, its lead over the next best or its gap to the best)."""
     order = table.sort_values([side, column], ascending=[True, False], kind="stable")
@@ -77,6 +87,9 @@ def features(seed: list[Person], target: list[Person], table: pd.DataFrame) -> p
     table["best_seed"], table["margin_seed"] = ranked(table, "s", "shared_titles")
     table["best_target"], table["margin_target"] = ranked(table, "t", "shared_titles")
     table["mutual_best"] = table.best_seed & table.best_target
+    table["name_token_sort"] = [name_token_sort(seed[s], target[t]) for s, t in zip(table.s, table.t)]
+    table["candidates_target"] = table.groupby("t").s.transform("size")
+    table["candidates_seed"] = table.groupby("s").t.transform("size")
     return table
 
 
@@ -91,7 +104,7 @@ def similarities(seed: list[Person], target: list[Person], candidate_path: Path)
     table["openalex_name"], table["target_name"] = [p.name for p in a], [p.name for p in b]
     table["openalex_affiliation"] = [p.affiliation_text for p in a]
     table["target_affiliation"] = [p.affiliation_text for p in b]
-    return table[PAIR + FEATURE_SETS["all"]]
+    return table[PAIR + METRICS]
 
 
 def file(target: str) -> str:
@@ -113,7 +126,7 @@ def run(openalex: Path, targets: dict[str, tuple[Path, Path] | None], out_dir: P
     say(f"{len(seed):,} seed authors")
     summary = {}
     for source, paths in targets.items():
-        table = pd.DataFrame(columns=PAIR + FEATURE_SETS["all"])
+        table = pd.DataFrame(columns=PAIR + METRICS)
         if paths is None:
             summary[source] = {"skipped": f"no {source} version"}
         else:

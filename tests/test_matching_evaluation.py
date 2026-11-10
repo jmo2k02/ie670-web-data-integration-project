@@ -21,7 +21,7 @@ SMALL = {"matchers": ["rule", "logreg"], "feature_sets": ["name", "name_works"],
 def chain(tmp_path_factory):
     """The outputs of every matching stage on 100 researchers in DBLP and ORCID, with the matchers that give the same
     scores in every run (random_forest sums its trees in threads, in any order). XGBoost gives the same scores on
-    any number of threads."""
+    any number of threads. The feature sets of the single stage, so the outputs can be compared with it."""
     from wdi.identity_resolution import combine_scores
 
     def one_thread(name, seed):  # the same model in a fraction of the time when other processes keep the CPUs busy
@@ -32,7 +32,8 @@ def chain(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("chain")
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(combine_scores, "learner", one_thread)
-        return match(world_of_researchers(tmp, n=100), tmp / "out", config(matchers=["rule", "logreg", "xgboost"]))
+        return match(world_of_researchers(tmp, n=100), tmp / "out", config(matchers=["rule", "logreg", "xgboost"],
+                                                                            feature_sets=["name", "name_works", "all"]))
 
 
 def lines(path: Path) -> list[dict]:
