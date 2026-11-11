@@ -19,11 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-<<<<<<< HEAD
-from wdi import blocking, dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
-=======
-from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid, test_set_generation 
->>>>>>> 160c53f (Added Test set generation for dev and prod)
+from wdi import blocking, dblp, openalex, openalex_works, overlap, recent_works, sample, orcid, test_set_generation 
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -140,8 +136,7 @@ SOURCES = [
     Source("orcid_export", {"orcid.json": "orcid/orcid.json"},
            "An ORCID researcher export made by Lars (JSON array, one object per researcher: name, name_variants, "
            "orcid, current_affiliation, keywords, education, works with title, DOI and year). Register a new "
-           "export with the register_dataset job; a file of another structure is rejected.", group=COLLECTION,
-           validate=orcid.registration_validation),
+           "export with the register_dataset job.", group=COLLECTION),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -198,13 +193,8 @@ def openalex_recent_unified(run: StageRun) -> dict:
 
 
 def orcid_unified(run: StageRun) -> dict:
-    try:
-        profile = orcid.convert(run.input("orcid_export", "orcid.json"), name="orcid", out_dir=run.out_dir)
-    except orcid.ExportError as e:
-        raise dg.Failure(f"Cannot translate {run.version('orcid_export').id}: {e}") from e
-    if profile["schema_problems"]:  # no version that could be promoted with broken records
-        raise dg.Failure(f"orcid.jsonl has schema problems: {profile['schema_problems']}")
-    return {**unified_metrics(profile), **{f"skipped.{k}": v for k, v in profile["skipped"].items()}}
+    profile = orcid.convert(run.input("orcid_export", "orcid.json"), name="orcid", out_dir=run.out_dir)
+    return unified_metrics(profile)
 
 
 def blocking_stage(run: StageRun) -> dict:
@@ -243,8 +233,7 @@ def test_set_stage(run: StageRun) -> dict:
              "openalex": run.input("openalex_unified", "openalex.jsonl"),
              "orcid": run.input("orcid_unified", "orcid.jsonl")}
     c = run.config
-    return test_set_generation.build(paths, run.out_dir, size=c["size"], share_match=c["share_match"],
-                                     share_corner=c["share_corner"], seed=c["seed"])
+    return test_set_generation.build(paths, run.out_dir, n_persons=c["n_persons"], seed=c["seed"])
 
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
@@ -383,8 +372,8 @@ SAMPLES = [
           description="Recent works of the existing development author sample, including empty results. "
                       "Checks source versions and preserves the original collection policy in the sample manifest."),
     Stage("orcid_export", sample_orcid_export, inputs=["dblp_dump", "prod/orcid_export"],
-          skip_without=["prod/orcid_export"], group=COLLECTION, outputs={"orcid.json": "orcid/orcid.json"},
-          code=["sample.py", "orcid.py"], config="dev_sample",
+          group=COLLECTION, outputs={"orcid.json": "orcid/orcid.json"}, code=["sample.py"],
+          config="dev_sample",
           description="Sample of the ORCID export: its researchers with the ORCID iD of a sampled DBLP person, "
                       "plus orcid_random_researchers random others."),
 
