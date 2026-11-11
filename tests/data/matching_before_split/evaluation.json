@@ -1,0 +1,1160 @@
+{
+  "dblp": {
+    "records": {
+      "seed": 100,
+      "target": 160,
+      "candidates": 435,
+      "known_pairs": 79,
+      "known_pairs_per_split": {
+        "train": 46,
+        "validation": 16,
+        "test": 17
+      }
+    },
+    "gold": {
+      "pairs": 198,
+      "split": {
+        "test": {
+          "size": 31,
+          "sum": 16
+        },
+        "train": {
+          "size": 141,
+          "sum": 44
+        },
+        "validation": {
+          "size": 26,
+          "sum": 15
+        }
+      },
+      "kind": {
+        "corner_same_name": 113,
+        "random_match": 53,
+        "corner_match": 22,
+        "corner_shared_titles": 8,
+        "random_non_match": 2
+      }
+    },
+    "baseline": {
+      "name": "title partner",
+      "min_shared_titles": 5,
+      "pairs": 78,
+      "test_all_pairs": {
+        "precision": 1.0,
+        "recall": 0.7647,
+        "f1": 0.8667,
+        "true_positives": 13,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 17
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 0.8125,
+        "f1": 0.8966
+      },
+      "all_records": {
+        "precision": 1.0,
+        "recall": 0.7595,
+        "f1": 0.8633,
+        "true_positives": 60,
+        "false_positives": 0,
+        "unverified": 18,
+        "known_pairs": 79
+      }
+    },
+    "models": [
+      {
+        "features": "name",
+        "matcher": "rule",
+        "threshold": 1.0,
+        "params": {},
+        "validation": {
+          "precision": 0.9333,
+          "recall": 0.9333,
+          "f1": 0.9333
+        },
+        "validation_all_pairs": {
+          "precision": 0.7,
+          "recall": 0.875,
+          "f1": 0.7778,
+          "true_positives": 14,
+          "false_positives": 6,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3
+        }
+      },
+      {
+        "features": "name",
+        "matcher": "logreg",
+        "threshold": 0.3743,
+        "params": {
+          "logisticregression__C": 10
+        },
+        "validation": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.9677
+        },
+        "validation_all_pairs": {
+          "precision": 0.7143,
+          "recall": 0.9375,
+          "f1": 0.8108,
+          "true_positives": 15,
+          "false_positives": 6,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_token_jaccard": 2.8293,
+          "name_levenshtein": -1.949,
+          "name_jaro_winkler": 0.9702
+        }
+      },
+      {
+        "features": "name",
+        "matcher": "xgboost",
+        "threshold": 0.8387,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 1
+        },
+        "validation": {
+          "precision": 0.9375,
+          "recall": 1.0,
+          "f1": 0.9677
+        },
+        "validation_all_pairs": {
+          "precision": 0.7143,
+          "recall": 0.9375,
+          "f1": 0.8108,
+          "true_positives": 15,
+          "false_positives": 6,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_levenshtein": 0.7405,
+          "name_token_jaccard": 0.2366,
+          "name_jaro_winkler": 0.0229
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "rule",
+        "threshold": 0.5722,
+        "params": {},
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "true_positives": 15,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3,
+          "title_overlap": 0.2,
+          "shared_capped": 0.1,
+          "mutual_best": 0.3
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "logreg",
+        "threshold": 0.6143,
+        "params": {
+          "logisticregression__C": 1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "true_positives": 15,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_token_jaccard": 1.0284,
+          "title_overlap": 0.8774,
+          "best_target": 0.8774,
+          "best_seed": 0.8555,
+          "mutual_best": 0.8555,
+          "margin_seed": 0.7659,
+          "name_jaro_winkler": 0.6707,
+          "shared_capped": 0.3618,
+          "shared_titles": 0.3266,
+          "margin_target": 0.3164,
+          "name_levenshtein": -0.1649
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "xgboost",
+        "threshold": 0.1219,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 0.8824,
+          "recall": 0.9375,
+          "f1": 0.9091,
+          "true_positives": 15,
+          "false_positives": 2,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "margin_seed": 0.4273,
+          "best_seed": 0.3773,
+          "name_levenshtein": 0.0789,
+          "shared_titles": 0.0635,
+          "name_token_jaccard": 0.0412,
+          "name_jaro_winkler": 0.0118,
+          "shared_capped": 0.0,
+          "title_overlap": 0.0,
+          "best_target": 0.0,
+          "mutual_best": 0.0,
+          "margin_target": 0.0
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "rule",
+        "threshold": 0.56,
+        "params": {},
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "true_positives": 15,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3,
+          "title_overlap": 0.2,
+          "shared_capped": 0.1,
+          "mutual_best": 0.3,
+          "last_year_sim": 0.05,
+          "affiliation_overlap": 0.05
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "logreg",
+        "threshold": 0.3956,
+        "params": {
+          "logisticregression__C": 0.1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "true_positives": 15,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "best_seed": 0.4471,
+          "mutual_best": 0.4471,
+          "name_token_jaccard": 0.4292,
+          "title_overlap": 0.3978,
+          "best_target": 0.3978,
+          "affiliation_overlap": 0.343,
+          "margin_seed": 0.3277,
+          "first_year_sim": 0.2694,
+          "margin_target": 0.2355,
+          "shared_capped": 0.2312,
+          "shared_titles": 0.2156,
+          "name_jaro_winkler": 0.2,
+          "last_year_sim": 0.193,
+          "paper_count_ratio": 0.1789,
+          "name_levenshtein": 0.0061
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "xgboost",
+        "threshold": 0.114,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.9677,
+          "true_positives": 15,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 16
+        },
+        "importance": {
+          "margin_seed": 0.3956,
+          "best_seed": 0.3608,
+          "name_levenshtein": 0.0695,
+          "shared_titles": 0.0682,
+          "name_token_jaccard": 0.0361,
+          "affiliation_overlap": 0.0319,
+          "first_year_sim": 0.0233,
+          "name_jaro_winkler": 0.0109,
+          "paper_count_ratio": 0.0038,
+          "shared_capped": 0.0,
+          "title_overlap": 0.0,
+          "best_target": 0.0,
+          "mutual_best": 0.0,
+          "margin_target": 0.0,
+          "last_year_sim": 0.0
+        }
+      }
+    ],
+    "threshold": [
+      {
+        "threshold": 0.5722,
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1": 0.9677,
+        "true_positives": 15,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.2,
+        "recall": 0.9375,
+        "f1": 0.3297,
+        "true_positives": 15,
+        "false_positives": 60,
+        "unverified": 1,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.2,
+        "recall": 0.9375,
+        "f1": 0.3297,
+        "true_positives": 15,
+        "false_positives": 60,
+        "unverified": 1,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.2,
+        "recall": 0.9375,
+        "f1": 0.3297,
+        "true_positives": 15,
+        "false_positives": 60,
+        "unverified": 1,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.4,
+        "precision": 0.7143,
+        "recall": 0.9375,
+        "f1": 0.8108,
+        "true_positives": 15,
+        "false_positives": 6,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.5,
+        "precision": 0.75,
+        "recall": 0.9375,
+        "f1": 0.8333,
+        "true_positives": 15,
+        "false_positives": 5,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.8,
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.9,
+        "precision": 1.0,
+        "recall": 0.8125,
+        "f1": 0.8966,
+        "true_positives": 13,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "threshold": 0.95,
+        "precision": 1.0,
+        "recall": 0.625,
+        "f1": 0.7692,
+        "true_positives": 10,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      }
+    ],
+    "selection": [
+      {
+        "selection": "all_above",
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1": 0.9677,
+        "true_positives": 15,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "selection": "greedy",
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "selection": "bipartite",
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      },
+      {
+        "selection": "stable",
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1": 0.9333,
+        "true_positives": 14,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 16
+      }
+    ],
+    "final": {
+      "features": "name_works",
+      "matcher": "rule",
+      "params": {},
+      "threshold": 0.5722,
+      "selection": "all_above",
+      "correspondences": 95,
+      "test_all_pairs": {
+        "precision": 1.0,
+        "recall": 0.9412,
+        "f1": 0.9697,
+        "true_positives": 16,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 17
+      },
+      "all_records": {
+        "precision": 0.9865,
+        "recall": 0.9241,
+        "f1": 0.9542,
+        "true_positives": 73,
+        "false_positives": 1,
+        "unverified": 21,
+        "known_pairs": 79
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importance": {
+        "name_jaro_winkler": 0.3,
+        "title_overlap": 0.2,
+        "shared_capped": 0.1,
+        "mutual_best": 0.3
+      }
+    },
+    "errors": {
+      "false_positives": 1,
+      "false_positives_same_name": 0,
+      "false_positives_other_name": 1,
+      "false_negatives": 6,
+      "false_negatives_not_compared": 4,
+      "false_negatives_no_shared_title": 0,
+      "sample_false_positives": [
+        {
+          "openalex": "Dana dfamilyla",
+          "openalex_id": "A69",
+          "target": "Dirk dfamilyla",
+          "target_id": "c69",
+          "shared_titles": 4,
+          "name_jaro_winkler": 0.735
+        }
+      ],
+      "sample_false_negatives": [
+        {
+          "openalex": "Chen ffamilyda",
+          "openalex_id": "A23",
+          "target": "Zed Other x",
+          "target_id": "d23",
+          "shared_titles": 0,
+          "name_jaro_winkler": null
+        },
+        {
+          "openalex": "Anna bfamilyka",
+          "openalex_id": "A61",
+          "target": "Anna bfamilyka",
+          "target_id": "d61",
+          "shared_titles": 1,
+          "name_jaro_winkler": 1.0
+        },
+        {
+          "openalex": "Anna efamilyha",
+          "openalex_id": "A46",
+          "target": "Zed Other u",
+          "target_id": "d46",
+          "shared_titles": 0,
+          "name_jaro_winkler": null
+        },
+        {
+          "openalex": "Anna cfamilypa",
+          "openalex_id": "A92",
+          "target": "Zed Other o",
+          "target_id": "d92",
+          "shared_titles": 0,
+          "name_jaro_winkler": null
+        },
+        {
+          "openalex": "Emil ffamilyoa",
+          "openalex_id": "A89",
+          "target": "Emil ffamilyoa",
+          "target_id": "d89",
+          "shared_titles": 2,
+          "name_jaro_winkler": 1.0
+        },
+        {
+          "openalex": "Dana dfamilyla",
+          "openalex_id": "A69",
+          "target": "Zed Other r",
+          "target_id": "d69",
+          "shared_titles": 0,
+          "name_jaro_winkler": null
+        }
+      ]
+    }
+  },
+  "orcid": {
+    "records": {
+      "seed": 100,
+      "target": 63,
+      "candidates": 172,
+      "known_pairs": 32,
+      "known_pairs_per_split": {
+        "train": 22,
+        "validation": 5,
+        "test": 5
+      }
+    },
+    "gold": {
+      "pairs": 97,
+      "split": {
+        "test": {
+          "size": 9,
+          "sum": 5
+        },
+        "train": {
+          "size": 82,
+          "sum": 22
+        },
+        "validation": {
+          "size": 6,
+          "sum": 5
+        }
+      },
+      "kind": {
+        "corner_same_name": 65,
+        "random_match": 19,
+        "corner_match": 13
+      }
+    },
+    "baseline": {
+      "name": "title partner",
+      "min_shared_titles": 5,
+      "pairs": 30,
+      "test_all_pairs": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "true_positives": 3,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "all_records": {
+        "precision": 1.0,
+        "recall": 0.5938,
+        "f1": 0.7451,
+        "true_positives": 19,
+        "false_positives": 0,
+        "unverified": 11,
+        "known_pairs": 32
+      }
+    },
+    "models": [
+      {
+        "features": "name",
+        "matcher": "rule",
+        "threshold": 1.0,
+        "params": {},
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3
+        }
+      },
+      {
+        "features": "name",
+        "matcher": "logreg",
+        "threshold": 0.6024,
+        "params": {
+          "logisticregression__C": 0.1
+        },
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_token_jaccard": 0.6746,
+          "name_jaro_winkler": 0.5632,
+          "name_levenshtein": 0.5632
+        }
+      },
+      {
+        "features": "name",
+        "matcher": "xgboost",
+        "threshold": 0.6321,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 1
+        },
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_jaro_winkler": 0.9686,
+          "name_token_jaccard": 0.0314,
+          "name_levenshtein": 0.0
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "rule",
+        "threshold": 0.3333,
+        "params": {},
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3,
+          "title_overlap": 0.2,
+          "shared_capped": 0.1,
+          "mutual_best": 0.3
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "logreg",
+        "threshold": 0.2698,
+        "params": {
+          "logisticregression__C": 0.1
+        },
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_jaro_winkler": 0.366,
+          "name_levenshtein": 0.366,
+          "name_token_jaccard": 0.318,
+          "margin_seed": 0.3071,
+          "title_overlap": 0.2824,
+          "best_seed": 0.2824,
+          "best_target": 0.2824,
+          "mutual_best": 0.2824,
+          "margin_target": 0.1855,
+          "shared_titles": 0.1417,
+          "shared_capped": 0.1417
+        }
+      },
+      {
+        "features": "name_works",
+        "matcher": "xgboost",
+        "threshold": 0.4172,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 3
+        },
+        "validation": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "validation_all_pairs": {
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091,
+          "true_positives": 5,
+          "false_positives": 1,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "shared_titles": 0.5705,
+          "name_jaro_winkler": 0.3524,
+          "margin_seed": 0.0771,
+          "name_levenshtein": 0.0,
+          "name_token_jaccard": 0.0,
+          "shared_capped": 0.0,
+          "title_overlap": 0.0,
+          "best_seed": 0.0,
+          "best_target": 0.0,
+          "mutual_best": 0.0,
+          "margin_target": 0.0
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "rule",
+        "threshold": 0.35,
+        "params": {},
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "true_positives": 5,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "name_jaro_winkler": 0.3,
+          "title_overlap": 0.2,
+          "shared_capped": 0.1,
+          "mutual_best": 0.3,
+          "last_year_sim": 0.05,
+          "affiliation_overlap": 0.05
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "logreg",
+        "threshold": 0.8995,
+        "params": {
+          "logisticregression__C": 1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "true_positives": 5,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "affiliation_overlap": 0.7667,
+          "name_jaro_winkler": 0.632,
+          "name_levenshtein": 0.632,
+          "name_token_jaccard": 0.527,
+          "margin_seed": 0.4149,
+          "title_overlap": 0.3893,
+          "best_seed": 0.3893,
+          "best_target": 0.3893,
+          "mutual_best": 0.3893,
+          "margin_target": 0.2422,
+          "shared_titles": 0.1745,
+          "shared_capped": 0.1745,
+          "first_year_sim": -0.1335,
+          "last_year_sim": -0.0832,
+          "paper_count_ratio": 0.0676
+        }
+      },
+      {
+        "features": "all",
+        "matcher": "xgboost",
+        "threshold": 0.8791,
+        "params": {
+          "max_depth": 3,
+          "min_child_weight": 1
+        },
+        "validation": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "validation_all_pairs": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "true_positives": 5,
+          "false_positives": 0,
+          "unverified": 0,
+          "known_pairs": 5
+        },
+        "importance": {
+          "shared_titles": 0.3282,
+          "name_jaro_winkler": 0.2613,
+          "first_year_sim": 0.1874,
+          "margin_seed": 0.1734,
+          "affiliation_overlap": 0.0424,
+          "paper_count_ratio": 0.0074,
+          "name_levenshtein": 0.0,
+          "name_token_jaccard": 0.0,
+          "shared_capped": 0.0,
+          "title_overlap": 0.0,
+          "best_seed": 0.0,
+          "best_target": 0.0,
+          "mutual_best": 0.0,
+          "margin_target": 0.0,
+          "last_year_sim": 0.0
+        }
+      }
+    ],
+    "threshold": [
+      {
+        "threshold": 0.35,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "true_positives": 5,
+        "false_positives": 15,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "true_positives": 5,
+        "false_positives": 15,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "true_positives": 5,
+        "false_positives": 2,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.4,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "true_positives": 4,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "true_positives": 4,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "true_positives": 4,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "true_positives": 4,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.8,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "true_positives": 4,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "true_positives": 2,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "threshold": 0.95,
+        "precision": 1.0,
+        "recall": 0.2,
+        "f1": 0.3333,
+        "true_positives": 1,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      }
+    ],
+    "selection": [
+      {
+        "selection": "all_above",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "selection": "greedy",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "selection": "bipartite",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      {
+        "selection": "stable",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      }
+    ],
+    "final": {
+      "features": "all",
+      "matcher": "rule",
+      "params": {},
+      "threshold": 0.35,
+      "selection": "all_above",
+      "correspondences": 50,
+      "test_all_pairs": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 5,
+        "false_positives": 0,
+        "unverified": 0,
+        "known_pairs": 5
+      },
+      "all_records": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": 32,
+        "false_positives": 0,
+        "unverified": 18,
+        "known_pairs": 32
+      },
+      "test": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "importance": {
+        "name_jaro_winkler": 0.3,
+        "title_overlap": 0.2,
+        "shared_capped": 0.1,
+        "mutual_best": 0.3,
+        "last_year_sim": 0.05,
+        "affiliation_overlap": 0.05
+      }
+    },
+    "errors": {
+      "false_positives": 0,
+      "false_positives_same_name": 0,
+      "false_positives_other_name": 0,
+      "false_negatives": 0,
+      "false_negatives_not_compared": 0,
+      "false_negatives_no_shared_title": 0,
+      "sample_false_positives": [],
+      "sample_false_negatives": []
+    }
+  }
+}

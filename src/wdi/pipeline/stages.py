@@ -33,6 +33,7 @@ import dagster as dg
 from pydantic import Field, create_model
 
 from wdi.config import CONFIG
+from wdi.pipeline import preview
 from wdi.pipeline.provenance import provenance
 from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.settings import settings
@@ -251,6 +252,10 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     if not git["dirty"] and not force and (old := reg.find_reusable(stage.name, fp)):
         context.log.info(f"Reusing {old.id}: same code, config and inputs (made by {old.created_by}).")
         reg.set_run_output(run_id, stage.name, old.id, reused=True)
+        try:  # versions made before record previews get one now; the preview never fails a run
+            preview.fill(store, reg, old, stage.outputs, stage.records[0] if stage.records else None)
+        except Exception as e:
+            context.log.warning(f"No record preview for {old.id}: {e}")
         return dg.MaterializeResult(metadata=metadata(store, old, reused=True), data_version=dg.DataVersion(old.id))
     if git["dirty"]:
         context.log.info(f"Uncommitted code changes ({', '.join(git['changed_files'][:5])}): computing, and this "
@@ -269,6 +274,9 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
         missing = [n for n in stage.outputs if not (out_dir / n).exists()]
         if missing:
             raise dg.Failure(f"Stage '{stage.name}' did not write {', '.join(missing)}")
+        if "record_preview" not in v.metrics and (found := preview.preview(
+                {n: out_dir / n for n in stage.outputs}, stage.records[0] if stage.records else None)):
+            v.metrics["record_preview"] = found
         upload_version(store, v, {n: out_dir / n for n in stage.outputs}, diff if git["dirty"] else "")
         reg.add(v)
         reg.set_run_output(run_id, stage.name, v.id, reused=False)

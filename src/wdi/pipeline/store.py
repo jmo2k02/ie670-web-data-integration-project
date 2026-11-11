@@ -49,6 +49,10 @@ class Store:
                 return None
             raise
 
+    def read_head(self, key: str, size: int) -> bytes:
+        """The first size bytes of a file in the bucket (all of it if it is smaller)."""
+        return self.client.get_object(Bucket=self.bucket, Key=self._key(key), Range=f"bytes=0-{size - 1}")["Body"].read()
+
     def upload(self, path: Path, key: str) -> None:
         self.client.upload_file(str(path), self.bucket, self._key(key))
 

@@ -17,6 +17,7 @@ import dagster as dg
 from pydantic import Field
 
 from wdi.config import CONFIG
+from wdi.pipeline import preview
 from wdi.pipeline.compare import compare
 from wdi.pipeline.provenance import file_provenance, on_origin, provenance
 from wdi.pipeline.registry import Registry, Version
@@ -71,6 +72,9 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
                 origin={**origin, "sha256": checksums})
     size = sum(p.stat().st_size for p in paths.values()) + sum(f["size"] for f in remote.values())
     v.metrics = {**(metrics or {}), "size_mb": round(size / 1e6, 1)}
+    if "record_preview" not in v.metrics and (found := preview.preview(
+            {n: paths[n] for n in src.outputs if n in paths}, src.records[0] if src.records else None)):
+        v.metrics["record_preview"] = found
     upload_version(store, v, paths, in_bucket=in_bucket, remote=remote)
     reg.add(v)
     return v, False
@@ -357,6 +361,34 @@ def pull_job(datasets: dict, env_name: str = "prod"):
         pull_official_op()
 
     return pull_official
+
+
+def preview_job(datasets: dict, env_name: str = "prod"):
+    """Adds the record preview to the official versions made before previews existed."""
+    mine = {n: d for n, d in datasets.items() if n.startswith(f"{env_name}/")}
+
+    @dg.op
+    def fill_record_previews_op(context: dg.OpExecutionContext) -> None:
+        store, reg = env()
+        for name, d in mine.items():
+            if not (vid := reg.official(name)):
+                continue
+            v = reg.get(vid)
+            try:
+                added = preview.fill(store, reg, v, d.outputs, d.records[0] if d.records else None)
+            except Exception as e:
+                context.log.warning(f"No record preview for {vid}: {e}")
+                continue
+            if added:  # shows the preview on the asset, like a registration of an existing version
+                context.log.info(f"Record preview added to {vid}")
+                context.log_event(dg.AssetMaterialization(asset_key(name), metadata=metadata(store, v, reused=True)))
+
+    @dg.job(description=f"Add the record preview to the official {env_name} versions made before previews existed. "
+                        f"Other versions get theirs when they are reused.")
+    def fill_record_previews():
+        fill_record_previews_op()
+
+    return fill_record_previews
 
 
 def pull_main() -> None:

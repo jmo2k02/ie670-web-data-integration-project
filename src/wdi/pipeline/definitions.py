@@ -11,7 +11,7 @@ jobs. The dev samples depend on prod datasets; the lineage draws those edges acr
 import dagster as dg
 
 from wdi.pipeline.assets import DATASETS, REPORTS
-from wdi.pipeline.jobs import compare_job, promote_job, pull_job, refresh_job, register_job
+from wdi.pipeline.jobs import compare_job, preview_job, promote_job, pull_job, refresh_job, register_job
 from wdi.config import CONFIG
 from wdi.pipeline.stages import Source, Stage, asset_key, op_name, source_spec, stage_asset
 
@@ -39,6 +39,7 @@ def definitions(env: str) -> dg.Definitions:
             promote_job(DATASETS, env),
             compare_job(DATASETS, env),
             pull_job(DATASETS, env),
+            preview_job(DATASETS, env),
         ],
     )
 

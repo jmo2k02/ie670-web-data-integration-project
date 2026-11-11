@@ -101,6 +101,66 @@ overlap:
   sample_size: 50
   seed: 42
 
+blocking:
+  # Candidate pairs of the OpenAlex seed with DBLP and ORCID (src/wdi/identity_resolution/blocking.py). Routes:
+  # surname + first initial (always), shared titles, rare name tokens; the configuration with the fewest pairs that
+  # keeps more than target_pair_completeness of the validation references is chosen.
+  target_pair_completeness: 0.97
+  # A title is a key only with at least this many words, and only if at most title_cap records of both sources
+  # together have it.
+  min_title_tokens: 4
+  title_cap: 30
+  # A single name token is a key only if at most token_cap records of both sources together have it.
+  token_cap: 180
+  # The hash seed that puts every ORCID iD into train, validation or test (60/20/20); matching uses
+  # the same split.
+  split_seed: ie670-blocking-v1
+
+# Matching, the step of identity resolution after blocking, in the stages of WDI05 slide 21
+# (src/wdi/identity_resolution/): which DBLP and ORCID records describe an OpenAlex seed author, on the candidate
+# pairs of blocking. The ORCID iD is only the label (gold_standard), and DOIs are not used at all (course rule):
+# works are compared by title. Train, validation and test are the ORCID split of blocking (its split_seed).
+similarity_metrics:
+  # A title counts only with at least this many words (as in blocking).
+  min_title_tokens: 4
+  # Words ignored when two affiliations are compared.
+  affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
+                          department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
+
+gold_standard:
+  # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
+  # non-matches).
+  gold_pairs: 1500
+  seed: 42
+
+combine_scores:
+  # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in
+  # src/wdi/identity_resolution/similarity_metrics.py.
+  feature_sets: [name, name_works, all]
+  matchers: [rule, logreg, random_forest, xgboost]
+  # Weights of the rule matcher (slide 11); only those of the features of the feature set are used, scaled to sum 1.
+  rule_weights:
+    name_jaro_winkler: 0.3
+    title_overlap: 0.2
+    shared_capped: 0.1
+    mutual_best: 0.3
+    last_year_sim: 0.05
+    affiliation_overlap: 0.05
+  seed: 42
+
+decide_matches:
+  # Thresholds tried on all pairs of the validation people, after the one tuned on the validation gold pairs.
+  thresholds: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95]
+  # all_above: every pair above the threshold; the others 1:1 (PyDI): greedy, bipartite, stable.
+  selections: [all_above, greedy, bipartite, stable]
+
+matching_evaluation:
+  # The baseline to beat: mutual best partner with at least this many shared titles (CONTEXT.md: title partner).
+  baseline_min_shared_titles: 5
+  # Correspondences of target records without an iD, for checking by hand (hand_check.jsonl).
+  hand_check_pairs: 50
+  seed: 42
+
 dev_sample:
   # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
   # DBLP: this many random persons of prod/dblp_unified, with all their publications.

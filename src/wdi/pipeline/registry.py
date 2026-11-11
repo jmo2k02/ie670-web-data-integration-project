@@ -110,6 +110,11 @@ class Registry:
         with self.connect() as conn:
             conn.execute(f"insert into wdi_versions ({cols}) values ({', '.join('%(' + c + ')s' for c in row)})", row)
 
+    def update_metrics(self, version_id: str, metrics: dict) -> None:
+        """Replace the metrics of a version, e.g. to add a record preview it was made without."""
+        with self.connect() as conn:
+            conn.execute("update wdi_versions set metrics = %s where id = %s", (Jsonb(metrics), version_id))
+
     def get(self, version_id: str) -> Version | None:
         with self.connect() as conn:
             row = conn.execute("select * from wdi_versions where id = %s", (version_id,)).fetchone()
