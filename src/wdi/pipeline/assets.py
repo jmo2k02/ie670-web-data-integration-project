@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import blocking, dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
 from wdi.pipeline.stages import Source, Stage, StageRun, in_env
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
@@ -197,6 +197,23 @@ def orcid_unified(run: StageRun) -> dict:
     return unified_metrics(profile)
 
 
+def blocking_stage(run: StageRun) -> dict:
+    targets = {"dblp": run.input("dblp_unified", "dblp.jsonl"),
+               "orcid": run.input("orcid_unified", "orcid.jsonl") if run.version("orcid_unified") else None}
+    res = blocking.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                       run.config, run.log.info if run.log else lambda m: None)
+    metrics = {}
+    for target, pair in res["pairs"].items():
+        if "skipped" in pair:
+            metrics[f"{target}.skipped"] = pair["skipped"]
+            continue
+        test = pair["held_out_test"]
+        metrics |= {f"{target}.configuration": pair["selected"], f"{target}.candidate_pairs": test["candidate_pairs"],
+                    f"{target}.pair_completeness": test["pair_completeness"],
+                    f"{target}.reduction_ratio": test["reduction_ratio"]}
+    return metrics
+
+
 def overlap_stage(run: StageRun) -> dict:
     left = run.input("dblp_unified", "dblp.jsonl")
     right = run.input("openalex_unified", "openalex.jsonl")
@@ -240,6 +257,18 @@ STAGES = [
           description="The same original author export in the integrated schema with the separate 10-year/50-work "
                       "collection. Lifetime paper_count/years/impact stay from the author export; works are a "
                       "restricted subset. Separate paths; the existing OpenAlex/overlap assets are unchanged."),
+    Stage("blocking", blocking_stage, inputs=["openalex_recent_unified", "dblp_unified", "orcid_unified"],
+          optional=["orcid_unified"], skip_without=["openalex_recent_unified"],
+          outputs={**{name: f"blocking/{name}" for target in ("dblp", "orcid")
+                                   for name in blocking.files(target).values()},
+                   "blocking.json": "blocking/blocking.json"},
+          code=["blocking.py"], config="blocking", group=IDENTITY_RESOLUTION,
+          description="Candidate pairs of the OpenAlex seed with DBLP and with ORCID (PyDI StandardBlocker): "
+                      "surname + first initial in both name orders, optionally shared titles and rare name "
+                      "tokens. The configuration with the fewest pairs above the target pair completeness on "
+                      "the validation ORCID references is chosen; blocking.json holds every configuration and "
+                      "the test result. ORCID iDs and DOIs are never blocking keys. Without an orcid_unified "
+                      "version only DBLP is blocked."),
     Stage("overlap", overlap_stage, inputs=["dblp_unified", "openalex_unified"],
           outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py", "overlap_schema.py"], config="overlap",
           group=REPORTS,
