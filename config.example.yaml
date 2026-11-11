@@ -127,9 +127,6 @@ dev_sample:
   orcid_random_researchers: 300
   
 test_set_generation:
-  # Persons (ORCID iDs in at least two sources) whose records are paired with every record of the other
-  # sources that has the same name key (last name + first initial). At most this many.
-test_set_generation:
   # Pairs of records, labelled by ORCID iD. match = same iD and name key; corner = same iD but different
   # name key, or different iD but same name key (half each); the rest are random non-matches.
   size: 2000

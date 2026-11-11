@@ -140,7 +140,8 @@ SOURCES = [
     Source("orcid_export", {"orcid.json": "orcid/orcid.json"},
            "An ORCID researcher export made by Lars (JSON array, one object per researcher: name, name_variants, "
            "orcid, current_affiliation, keywords, education, works with title, DOI and year). Register a new "
-           "export with the register_dataset job.", group=COLLECTION),
+           "export with the register_dataset job; a file of another structure is rejected.", group=COLLECTION,
+           validate=orcid.registration_validation),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -197,8 +198,13 @@ def openalex_recent_unified(run: StageRun) -> dict:
 
 
 def orcid_unified(run: StageRun) -> dict:
-    profile = orcid.convert(run.input("orcid_export", "orcid.json"), name="orcid", out_dir=run.out_dir)
-    return unified_metrics(profile)
+    try:
+        profile = orcid.convert(run.input("orcid_export", "orcid.json"), name="orcid", out_dir=run.out_dir)
+    except orcid.ExportError as e:
+        raise dg.Failure(f"Cannot translate {run.version('orcid_export').id}: {e}") from e
+    if profile["schema_problems"]:  # no version that could be promoted with broken records
+        raise dg.Failure(f"orcid.jsonl has schema problems: {profile['schema_problems']}")
+    return {**unified_metrics(profile), **{f"skipped.{k}": v for k, v in profile["skipped"].items()}}
 
 
 def blocking_stage(run: StageRun) -> dict:
@@ -377,8 +383,8 @@ SAMPLES = [
           description="Recent works of the existing development author sample, including empty results. "
                       "Checks source versions and preserves the original collection policy in the sample manifest."),
     Stage("orcid_export", sample_orcid_export, inputs=["dblp_dump", "prod/orcid_export"],
-          group=COLLECTION, outputs={"orcid.json": "orcid/orcid.json"}, code=["sample.py"],
-          config="dev_sample",
+          skip_without=["prod/orcid_export"], group=COLLECTION, outputs={"orcid.json": "orcid/orcid.json"},
+          code=["sample.py", "orcid.py"], config="dev_sample",
           description="Sample of the ORCID export: its researchers with the ORCID iD of a sampled DBLP person, "
                       "plus orcid_random_researchers random others."),
 

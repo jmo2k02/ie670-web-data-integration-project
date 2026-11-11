@@ -6,6 +6,7 @@ The samples are coordinated through ORCID iDs, so the overlap of DBLP and OpenAl
      out of the dump (like samples/dblp/make_sample.py), so the sample parses like the full dump
   3. openalex_authors: the authors of the OpenAlex export with one of those ORCID iDs, plus N random others
   4. works: the lines of the OpenAlex works file of the sampled authors
+  5. orcid_researchers: the researchers of the ORCID export with one of those ORCID iDs, plus N random others
 Random choices use a fixed seed: the same inputs and config give the same sample.
 """
 
@@ -19,6 +20,7 @@ from pathlib import Path
 import ijson
 
 from wdi.openalex import RepairedJson, short
+from wdi.orcid import researchers
 from wdi.schema import bare_orcid
 
 TAGS = "article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|data"
@@ -139,11 +141,22 @@ def works(works_file: Path, ids: set[str], out: Path) -> dict:
     return {"authors": authors, "works": n}
 
 def orcid_researchers(export: Path, orcids: set[str], extra: int, seed: int, out: Path) -> dict:
-    """Write the researchers of the ORCID export with one of the iDs, plus `extra` random others, as a JSON array."""
-    rng = random.Random(seed)
-    with open(export, "rb") as f:
-        recs = list(ijson.items(f, "item"))
-    matched = [r for r in recs if r.get("orcid") in orcids]
-    others = rng.sample([r for r in recs if r.get("orcid") not in orcids], extra)
-    out.write_text(json.dumps(matched + others, ensure_ascii=False, default=str), encoding="utf-8")
-    return {"researchers": len(matched) + len(others), "matched_by_orcid": len(matched)}
+    """Write the researchers of the ORCID export with one of the iDs, plus `extra` random others, as a JSON array.
+    Streams the export (it is large) and keeps the raw records, so the dev translation sees what prod sees."""
+    matched, seen = [], set()
+
+    def others():
+        for i, r in enumerate(researchers(export)):
+            key = bare_orcid(r.get("orcid"))
+            if key and key in seen:
+                continue
+            seen.add(key)
+            if key in orcids:
+                matched.append((i, r))
+            else:
+                yield i, r
+
+    picked = reservoir(others(), extra, random.Random(seed))
+    recs = [r for _, r in sorted(matched + picked, key=lambda p: p[0])]
+    out.write_text(json.dumps(recs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return {"researchers": len(recs), "matched_by_orcid": len(matched), "random_researchers": len(picked)}
