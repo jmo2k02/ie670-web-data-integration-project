@@ -16,6 +16,8 @@ dependencies = [
     "pydantic>=2.7",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.3",
+    "torch>=2.0,<3",
+    "uma-pydi==0.2.1",
 ]
 
 [project.scripts]
@@ -37,6 +39,20 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/wdi"]
+
+[tool.uv]
+# uma-pydi 0.2.1 caps these below the versions this project uses; PyDI's blocking runs on them
+# (tests/test_blocking.py). Remove once PyDI raises its limits.
+override-dependencies = ["pandas>=3.1.0", "numpy>=2.3", "lxml>=6.1.3", "python-dotenv>=1.2.4"]
+
+# PyDI needs torch only for its embedding and language-model parts, and this project runs on CPUs.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

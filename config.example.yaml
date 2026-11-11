@@ -101,6 +101,21 @@ overlap:
   sample_size: 50
   seed: 42
 
+blocking:
+  # Candidate pairs of the OpenAlex seed with DBLP and ORCID (src/wdi/blocking.py). Routes: surname + first initial
+  # (always), shared titles, rare name tokens; the configuration with the fewest pairs that keeps more than
+  # target_pair_completeness of the validation references is chosen.
+  target_pair_completeness: 0.97
+  # A title is a key only with at least this many words, and only if at most title_cap records of both sources
+  # together have it.
+  min_title_tokens: 4
+  title_cap: 30
+  # A single name token is a key only if at most token_cap records of both sources together have it.
+  token_cap: 180
+  # The hash seed that puts every ORCID iD into train, validation or test (60/20/20); identity resolution uses
+  # the same split.
+  split_seed: ie670-blocking-v1
+
 dev_sample:
   # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
   # DBLP: this many random persons of prod/dblp_unified, with all their publications.
@@ -109,3 +124,13 @@ dev_sample:
   # this many random others.
   openalex_random_authors: 300
   seed: 42
+  orcid_random_researchers: 300
+  
+test_set_generation:
+  # Pairs of records, labelled by ORCID iD. match = same iD and name key; corner = same iD but different
+  # name key, or different iD but same name key (half each); the rest are random non-matches.
+  size: 2000
+  share_match: 0.2
+  share_corner: 0.5
+  seed: 42
+
