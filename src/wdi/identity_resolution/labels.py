@@ -13,6 +13,7 @@ The labeller reads only the display fields of the pool (probing.shown): never th
 was picked, and no DOIs. It is told to decide by works, affiliations and career, never by matching iDs.
 """
 
+import hashlib
 import json
 import os
 import subprocess
@@ -42,6 +43,15 @@ ANSWERS = {  # the JSON Schema of the LLM's answer to one batch (claude --json-s
 def pool(paths) -> dict[str, dict]:
     """The pairs of labelling pool files (probing.file()), by pair_id."""
     return {r["pair_id"]: r for path in paths for r in read(Path(path))}
+
+
+def to_label(pairs, seed: int = 42) -> list[dict]:
+    """The pairs the LLM labels (not those that keep their iD label, label_by "id"), in a random but fixed order, so a
+    batch mixes targets, parts and iD labels."""
+    def key(r: dict) -> str:
+        return hashlib.sha1(f"{seed}|{r['pair_id']}".encode()).hexdigest()
+
+    return sorted((r for r in pairs if r.get("label_by", "llm") == "llm"), key=key)
 
 
 def pool_of(files: dict[str, Path]) -> dict[str, dict]:

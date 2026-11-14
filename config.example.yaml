@@ -133,7 +133,19 @@ probing:
   # the shared test set), and of the train and validation people together (the same for every gold standard).
   random_test: [100, 150]
   random_train_validation: [100, 150]
+  # Corner cases per target and strategy (metric extremes, borderline pairs of the probes), of the test people and
+  # of the train and validation people; id_rule (today's iD rule) picks corner_train_validation too.
+  corner_test: 125
+  corner_train_validation: 250
   seed: 42
+  # The probes: every metric alone, this base probe, and the base probe with one setting changed at a time.
+  base_probe: {name: name_jaro_winkler, works: title_overlap, years: last_year_sim, paper_count: paper_count_ratio,
+               affiliation: affiliation_overlap, rule: linear, selection: all_above}
+  # The non-linear rule (slide 13): the name metric must reach this value, then the other metrics decide.
+  non_linear_name_gate: 0.8
+  # A probe's borderline pairs (slide 11): alpha <= score < beta, beta the threshold of the best F1 on the train
+  # people, alpha the lowest threshold below it whose F1 is still at least band_f1 of the best.
+  band_f1: 0.9
   # What the labeller reads: at most this many work titles per record (the shared ones first); a title is shared
   # with at least min_title_tokens words (as in similarity_metrics).
   display_titles: 20

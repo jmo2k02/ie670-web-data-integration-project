@@ -111,3 +111,10 @@ def test_labelling_waits_after_a_failed_call(tmp_path, monkeypatch):
     assert labels.label([pair(0)], tmp_path / "out.jsonl", "m", "medium", wait_minutes=30, run=run,
                         say=lambda m: None) == 1
     assert slept == [1800, 1800]
+
+
+def test_the_llm_labels_only_pairs_without_an_id_label_in_a_fixed_random_order():
+    pairs = [pair(i) for i in range(20)] + [{**pair(99), "label_by": "id"}]
+    order = labels.to_label(pairs)
+    assert len(order) == 20 and "dblp|t99|A99" not in {p["pair_id"] for p in order}
+    assert order == labels.to_label(reversed(pairs)) and order != pairs[:20]

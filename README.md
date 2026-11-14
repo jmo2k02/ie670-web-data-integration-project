@@ -154,7 +154,8 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
 - **`similarity_metrics`**: the similarity of names, work titles, years and affiliation of every candidate pair
   (`<target>_similarities.parquet`).
 - **`probing`**: the labelling pool (`<target>_labelling_pool.jsonl`), the candidate pairs to be labelled, with
-  what the labeller reads of both records. `scripts/label_pool.py` labels it with an LLM (headless Claude Code,
+  what the labeller reads of both records: random pairs, and corner cases by the metric extremes, by the borderline
+  pairs of simple matching techniques (probes, explained in `probing.json`) and by today's iD rule. `scripts/label_pool.py` labels it with an LLM (headless Claude Code,
   outside Dagster; docs/adr/0002); its answers enter as the source `llm_labels`, people's checks as `label_checks`
   (`register_dataset`, with the probing version as input).
 - **`gold_standard`**: labelled candidate pairs (`gold_standard.jsonl`), 20 % random matches, 50 % corner cases,

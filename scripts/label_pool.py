@@ -5,7 +5,8 @@
     uv run python scripts/label_pool.py data/pool/dblp_labelling_pool.jsonl --limit 5
 
 POOL is a file of the labelling pool (<target>_labelling_pool.jsonl) or a probing version, whose pool files are
-downloaded (that needs the settings of .env). The answers are appended to --out (llm_labels.jsonl); pairs it answers
+downloaded (that needs the settings of .env). Pairs that keep their iD label (label_by "id": today's iD rule only)
+are left out; the others are asked in a random but fixed order, so a batch mixes targets, parts and iD labels. The answers are appended to --out (llm_labels.jsonl); pairs it answers
 already are skipped, so after a usage limit the same command continues. With --wait-minutes the run waits after a
 failed call and tries again, for a run overnight.
 
@@ -43,8 +44,8 @@ def main() -> int:
                    help="after a failed call (e.g. a usage limit) wait this long and try again (0: stop)")
     a = p.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    pairs = [r for r in labels.pool(f for ref in a.pool for f in pool_files(ref)).values()
-             if a.part in ("all", r["part"]) and a.source in ("all", r["source"])]
+    pairs = labels.to_label(r for r in labels.pool(f for ref in a.pool for f in pool_files(ref)).values()
+                            if a.part in ("all", r["part"]) and a.source in ("all", r["source"]))
     if a.limit:
         done = labels.answered(a.out)
         pairs = [r for r in pairs if r["pair_id"] not in done][:a.limit]
