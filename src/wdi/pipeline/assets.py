@@ -20,8 +20,8 @@ import urllib.request
 import dagster as dg
 
 from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
-from wdi.identity_resolution import (blocking, combine_scores, decide_matches, evaluation, gold_standard,
-                                     similarity_metrics)
+from wdi.identity_resolution import (blocking, combine_scores, decide_matches, evaluation, gold_standard, labels,
+                                     probing, similarity_metrics)
 from wdi.identity_resolution.records import TARGETS
 from wdi.pipeline.stages import Source, Stage, StageRun, full_name, in_env
 
@@ -140,6 +140,18 @@ SOURCES = [
            "An ORCID researcher export made by Lars (JSON array, one object per researcher: name, name_variants, "
            "orcid, current_affiliation, keywords, education, works with title, DOI and year). Register a new "
            "export with the register_dataset job.", group=COLLECTION),
+    Source("llm_labels", {labels.LLM_FILE: "labels/llm_labels.jsonl"},
+           "Labels of the labelling pool by an LLM (docs/adr/0002): one line per pair, pair_id, label (same, "
+           "different, unsure), evidence (records, web) and reason. Made by scripts/label_pool.py (headless Claude "
+           "Code, outside Dagster); register it with inputs {prod/probing: the version of the pool it labels}.",
+           inputs=["probing"], records=(labels.LLM_FILE, "pair_id"), group=IDENTITY_RESOLUTION,
+           validate=labels.validate_llm_labels),
+    Source("label_checks", {labels.CHECKS_FILE: "labels/label_checks.jsonl"},
+           "People's checks of the LLM labels on the labelling page (docs/adr/0002): one line per pair and person, "
+           "pair_id, label (same, different, unsure) and labeller; a person's answer wins over the LLM's. Register "
+           "it with inputs {prod/probing: the pool, prod/llm_labels: the labels that were checked}.",
+           inputs=["probing", "llm_labels"], records=(labels.CHECKS_FILE, "pair_id"), group=IDENTITY_RESOLUTION,
+           validate=labels.validate_label_checks),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -278,6 +290,17 @@ def similarity_metrics_stage(run: StageRun) -> dict:
     return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"]})
 
 
+def probing_stage(run: StageRun) -> dict:
+    same_inputs(run, "blocking", RECORDS)  # the candidate pairs must name the records of the versions read here
+    targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
+                        run.input("blocking", blocking.files(source)["candidates"]))
+               if run.version(f"{source}_unified") else None for source in TARGETS}
+    res = probing.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                      run.config, run.version("blocking").config["split_seed"], say(run))
+    return per_target(res, lambda r: {"eligible_pairs": r["eligible_pairs"], "pool": r["pool"],
+                                      **{f"pool.{k}": n for k, n in r["pool_parts"].items()}})
+
+
 def gold_standard_stage(run: StageRun) -> dict:
     same_inputs(run, "blocking", RECORDS)
     same_inputs(run, "similarity_metrics", ["blocking", *RECORDS])
@@ -403,6 +426,17 @@ STAGES = [
           description="Normalize and apply attribute-specific similarity metrics (slide 21): one row per candidate "
                       "pair of blocking with the similarity of names, work titles, years and affiliation. The "
                       "ORCID iD is never a metric; DOIs are not used (works compared by title)."),
+    Stage("probing", probing_stage,
+          inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
+          optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
+          outputs={name: f"probing/{name}" for name in probing.OUTPUTS},
+          code=["identity_resolution/probing.py", "identity_resolution/records.py",
+                "identity_resolution/blocking.py", "overlap.py"],
+          config="probing", records=(probing.file("dblp"), "pair_id"), group=IDENTITY_RESOLUTION,
+          description="The labelling pool (slide 34): the candidate pairs to be labelled, from which every gold "
+                      "standard and the test set are drawn. Eligible: both records have an ORCID iD, both people "
+                      "are in one split of blocking. Random matches and non-matches by iD label, with what the "
+                      "labeller reads of both records (no iD value, no DOIs). Makes no correspondences."),
     Stage("gold_standard", gold_standard_stage,
           inputs=["blocking", "similarity_metrics", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
           optional=["orcid_unified"], skip_without=["blocking", "similarity_metrics", "openalex_recent_unified"],

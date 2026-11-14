@@ -153,6 +153,10 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
   of the OpenAlex seed (`openalex_recent_unified`) with DBLP and ORCID.
 - **`similarity_metrics`**: the similarity of names, work titles, years and affiliation of every candidate pair
   (`<target>_similarities.parquet`).
+- **`probing`**: the labelling pool (`<target>_labelling_pool.jsonl`), the candidate pairs to be labelled, with
+  what the labeller reads of both records. `scripts/label_pool.py` labels it with an LLM (headless Claude Code,
+  outside Dagster; docs/adr/0002); its answers enter as the source `llm_labels`, people's checks as `label_checks`
+  (`register_dataset`, with the probing version as input).
 - **`gold_standard`**: labelled candidate pairs (`gold_standard.jsonl`), 20 % random matches, 50 % corner cases,
   30 % random non-matches, each in the split of its two people; and the labels and known pairs for the evaluation
   on all pairs.
@@ -166,8 +170,8 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
   `decide_matches`. `evaluation.json` holds every result per source, `hand_check.jsonl` correspondences of target
   records without an iD to check by hand (`same_person`).
 
-Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching attribute, only
-the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching. The
+Works are compared by title: DOIs are not used at all (course rule). The ORCID iD is never a matching attribute: only
+blocking, probing and gold_standard read it, to pick and split pairs and as a second opinion on the label. Every person is in train, validation or test by a hash of the iD, the same in blocking and matching. The
 options are in the sections of the same names in `config.yaml`. While `openalex_recent_unified` and `orcid_unified`
 have no official version, select them in the same run: `prod/openalex_recent_unified`, `prod/orcid_unified`,
 `prod/blocking` and the matching stages.

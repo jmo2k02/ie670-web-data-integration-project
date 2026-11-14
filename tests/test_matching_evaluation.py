@@ -70,15 +70,18 @@ def test_only_the_evaluation_reads_the_test_split(chain, tmp_path):
         assert path.read_bytes() == (tmp_path / "flipped" / path.relative_to(tmp_path / "same")).read_bytes()
 
 
-def test_only_blocking_and_gold_standard_read_the_orcid_id():
-    """The iD: a record's "orcid" field, Person.orcid, the helpers of blocking. "orcid" alone names the source."""
+def test_only_blocking_probing_and_gold_standard_read_the_orcid_id():
+    """The iD: a record's "orcid" field, Person.orcid, the helpers of blocking. "orcid" alone names the source.
+    probing reads it to pick pairs to label (eligible pairs, iD labels, splits) and makes no correspondences."""
     reads_id = re.compile(r"""\[\s*["']orcid["']\s*\]|get\(\s*["']orcid["']|\.orcid\b|\w_orcid\b|\bsplit_for\b""")
     package = Path(blocking.__file__).parent
-    assert reads_id.findall((package / "gold_standard.py").read_text(encoding="utf-8"))
+    readers = ("blocking.py", "probing.py", "gold_standard.py")
+    for name in readers[1:]:
+        assert reads_id.findall((package / name).read_text(encoding="utf-8")), name
     for path in package.glob("*.py"):
-        if path.name not in ("blocking.py", "gold_standard.py"):
+        if path.name not in readers:
             assert not reads_id.findall(path.read_text(encoding="utf-8")), path.name
-    for stage in STAGES:
+    for stage in (*STAGES, "probing"):
         assert not reads_id.findall(inspect.getsource(getattr(assets, f"{stage}_stage")))
 
 

@@ -127,6 +127,18 @@ similarity_metrics:
   affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
                           department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
 
+probing:
+  # The labelling pool (src/wdi/identity_resolution/probing.py): candidate pairs whose records both have an ORCID iD,
+  # both people in one split. Random pairs per target, by iD label, [matches, non-matches]: of the test people (for
+  # the shared test set), and of the train and validation people together (the same for every gold standard).
+  random_test: [100, 150]
+  random_train_validation: [100, 150]
+  seed: 42
+  # What the labeller reads: at most this many work titles per record (the shared ones first); a title is shared
+  # with at least min_title_tokens words (as in similarity_metrics).
+  display_titles: 20
+  min_title_tokens: 4
+
 gold_standard:
   # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
   # non-matches).

@@ -92,7 +92,8 @@ of a pair is in the scores of `combine_scores`; `matching_evaluation` gets the m
   name to `matchers` in the `combine_scores` section of `config.yaml`.
 - **Hand labels or a hand-made test set** (WEB-30): `gold_standard.py`; its docstring says where they plug in.
 
-The ORCID iD is only the label: only `blocking.py` and `gold_standard.py` read it (a test checks this).
+The ORCID iD is never a matching attribute: only `blocking.py`, `probing.py` and `gold_standard.py` read it (a test
+checks this).
 
 ## Sources and MapForce outputs
 
