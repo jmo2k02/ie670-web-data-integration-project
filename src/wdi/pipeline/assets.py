@@ -287,7 +287,8 @@ def similarity_metrics_stage(run: StageRun) -> dict:
                if run.version(f"{source}_unified") else None for source in TARGETS}
     res = similarity_metrics.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
                                  run.config, say(run))
-    return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"]})
+    return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"],
+                                      **{f"seconds.{k}": v for k, v in r["metric_seconds"].items()}})
 
 
 def probing_stage(run: StageRun) -> dict:
@@ -421,10 +422,11 @@ STAGES = [
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
           outputs={name: f"similarity_metrics/{name}" for name in similarity_metrics.OUTPUTS},
           code=["identity_resolution/similarity_metrics.py", "identity_resolution/records.py",
-                "identity_resolution/blocking.py", "overlap.py"],
+                "identity_resolution/phonetic.py", "identity_resolution/blocking.py", "overlap.py"],
           config="similarity_metrics", group=IDENTITY_RESOLUTION,
           description="Normalize and apply attribute-specific similarity metrics (slide 21): one row per candidate "
-                      "pair of blocking with the similarity of names, work titles, years and affiliation. The "
+                      "pair of blocking with the similarity of names (edit-based, token-based, hybrid, phonetic, "
+                      "slides 45 to 64), work titles (shared titles, TF-IDF cosine), years and affiliation. The "
                       "ORCID iD is never a metric; DOIs are not used (works compared by title)."),
     Stage("probing", probing_stage,
           inputs=["blocking", "openalex_recent_unified", "dblp_unified", "orcid_unified"],

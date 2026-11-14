@@ -33,6 +33,7 @@ class Person:
     names: list[str]  # the normalized main name and name variants
     tokens: frozenset  # the words of the main name
     titles: frozenset  # hashes of the normalized titles (blocking.title_keys)
+    title_words: str  # every normalized title (also short ones and those not in the seed), for TF-IDF on title words
     first: int | None
     last: int | None
     papers: int | None
@@ -48,9 +49,11 @@ def year(value: int | None) -> int | None:
 def person(r: dict, stop: set, min_title_tokens: int, vocabulary: set | None = None) -> Person:
     main = normalize(r["name"])
     names = list(dict.fromkeys(n for n in map(normalize, [r["name"], *(r["name_variants"] or [])][:MAX_NAMES]) if n))
-    titles = blocking.title_keys(r["works"], min_title_tokens, vocabulary)
+    every = {blocking.normalize_title(w["title"]) for w in r["works"] or [] if isinstance(w.get("title"), str)}
+    titles = {k for k in every if len(k.split()) >= min_title_tokens and (vocabulary is None or k in vocabulary)}
     return Person(r["source_id"], r["name"] or "", main, names, frozenset(main.split()), frozenset(map(hash, titles)),
-                  year(r.get("first_publication_year")), year(r.get("last_publication_year")), r.get("paper_count"),
+                  " ".join(sorted(every - {""})), year(r.get("first_publication_year")),
+                  year(r.get("last_publication_year")), r.get("paper_count"),
                   frozenset(tokens(r.get("current_affiliation"), stop)), r.get("current_affiliation"))
 
 

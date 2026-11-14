@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from researchers import config, rec, world_of_researchers
-from wdi.identity_resolution import blocking, records
+from wdi.identity_resolution import blocking, phonetic, records
 from wdi.identity_resolution import similarity_metrics as sm
 from wdi.identity_resolution.evaluation import title_partners
 
@@ -105,3 +105,45 @@ def test_similarity_table_keeps_the_order_of_blocking(tmp_path):
     assert table.openalex_id.tolist() == blocked.id1.tolist() and table.source_id.tolist() == blocked.id2.tolist()
     assert pd.read_parquet(out / sm.file("orcid")).empty
     assert sorted(p.name for p in out.iterdir()) == sorted(sm.OUTPUTS)
+
+
+def test_phonetic_codes_of_the_slides():
+    """Slides 63 and 64; Schmidt and Schmitt sound alike."""
+    assert [phonetic.soundex(w) for w in ("paul", "pual", "jones", "johnson")] == ["P400", "P400", "J520", "J525"]
+    assert [phonetic.koelner(w) for w in ("paul", "pual", "jones", "johnson")] == ["15", "15", "68", "686"]
+    for code in (phonetic.soundex, phonetic.koelner):
+        assert code("schmidt") == code("schmitt") != code("muller")
+    assert phonetic.koelner("aeiou") == "" and phonetic.codes(["aeiou", "paul"], phonetic.koelner) == {"15"}
+
+
+def lecture(pairs, seed_titles=None, target_titles=None):
+    """The metrics of lecture_metrics() of pairs of names (seed name, target name), one record each."""
+    seed = [person(f"s{i}", a, titles=(seed_titles or {}).get(i, ())) for i, (a, _) in enumerate(pairs)]
+    target = [person(f"t{i}", b, titles=(target_titles or {}).get(i, ())) for i, (_, b) in enumerate(pairs)]
+    table = pd.DataFrame({"s": range(len(pairs)), "t": range(len(pairs))})
+    seconds = {}
+    out = pd.DataFrame(sm.lecture_metrics(seed, target, table, seconds))
+    assert set(seconds) >= {"jaro", "phonetic", "title_tfidf"}
+    return out
+
+
+def test_name_metrics_of_the_slides():
+    m = lecture([("Paul", "Pual"), ("Jones", "Johnson"), ("Peter Christen", "Christian Pedro"),
+                 ("Chris Bizer", "Bizer, Chris"), ("Chris Bizer", "Chris Bizr"), ("", "Ada Lovelace")])
+    assert m.name_jaro[0] == pytest.approx(0.9167, abs=1e-4) and m.name_jaro[1] == pytest.approx(0.7905, abs=1e-4)
+    assert m.name_monge_elkan[2] == pytest.approx(0.8088, abs=1e-4)  # slide 60
+    assert m.name_extended_jaccard[2] == pytest.approx(1 / 3)  # christen ~ christian (0.88), peter !~ pedro (0.73)
+    assert m.name_ngram_jaccard[3] == m.name_monge_elkan[3] == m.name_extended_jaccard[3] == 1  # word order
+    assert 0.5 < m.name_ngram_jaccard[4] < 1 and m.name_soundex[0] == m.name_koelner_phonetik[0] == 1
+    assert (m.iloc[5][[c for c in m.columns if c.startswith("name_")]] == 0).all()  # no name: similar to nothing
+
+
+def test_tfidf_cosine_counts_rare_words_more():
+    common = [(f"Wei Wang{chr(97 + i)}", f"Wei Wang{chr(97 + i)}x") for i in range(8)]  # "wei" in every name
+    m = lecture([("Wei Kuhlmann", "Wei Abc"), ("Ada Kuhlmann", "Bob Kuhlmann"), *common])
+    assert m.name_tfidf_cosine[1] > m.name_tfidf_cosine[0] > 0  # a shared rare word counts more than a common one
+    titles = ["Deep learning for graphs", "Graph neural networks at scale"]
+    m = lecture([("A B", "A B"), ("C D", "C D"), ("E F", "E F")], {0: titles, 1: titles, 2: titles},
+                {0: titles, 1: ["Protein folding with physics"], 2: []})
+    assert m.title_tfidf_cosine[0] == pytest.approx(1, abs=1e-6) and m.title_tfidf_cosine[1] == 0
+    assert m.title_tfidf_cosine[2] == 0
