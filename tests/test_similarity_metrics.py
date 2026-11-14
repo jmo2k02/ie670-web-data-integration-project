@@ -1,4 +1,5 @@
 import dataclasses
+import time
 
 import pandas as pd
 import pytest
@@ -20,9 +21,29 @@ def test_year_and_pair_features():
     assert sm.year_sim(2010, 2015) == 0.5 and sm.year_sim(2000, 2020) == 0
     a = person("1", "Ada Lovelace", works=["a", "b", "c"], affiliation="University of London")
     b = person("x", "Ada Lovelace", works=["a", "b"], affiliation="London School of Economics")
-    f = dict(zip(["jw", "lev", "tok", "titles", "title_overlap", *sm.OTHER], sm.pair_features(a, b)))
-    assert f["jw"] == f["lev"] == f["tok"] == 1 and f["titles"] == 2 and f["title_overlap"] == 1
+    f = dict(zip(sm.PAIR_FEATURES, sm.pair_features(a, b)))
+    assert f["name_jaro_winkler"] == f["name_levenshtein"] == f["name_token_jaccard"] == 1
+    assert f["shared_titles"] == 2 and f["title_overlap"] == 1
     assert f["affiliation_overlap"] == 1  # 'london' of one token against the shorter side
+
+
+def test_name_metrics_compare_main_names():
+    """OpenAlex lists co-authors among the name variants (docs/adr/0001): only the variant metric sees them."""
+    seed = person("1", "Zhenbing Liu", variants=["Cheng Lu", "Weixing Li", "Z. Liu"])
+    f = dict(zip(sm.PAIR_FEATURES, sm.pair_features(seed, person("x", "Cheng Lu"))))
+    assert f["name_jaro_winkler"] < 0.9 and f["name_levenshtein"] < 0.6 and f["name_token_jaccard"] == 0
+    assert f["name_variant_jaro_winkler"] == 1
+    nameless = dict(zip(sm.PAIR_FEATURES, sm.pair_features(person("2", ""), person("y", ""))))
+    assert nameless["name_jaro_winkler"] == nameless["name_levenshtein"] == nameless["name_variant_jaro_winkler"] == 0
+
+
+def test_years_after_next_year_are_missing():
+    """OpenAlex has records whose last publication year is 10000; next year is real (volumes dated ahead)."""
+    a, b = person("1", "Ada Lovelace", first=2010, last=10000), person("x", "Ada Lovelace", first=2010, last=2020)
+    now = time.gmtime().tm_year
+    assert (a.first, a.last) == (2010, None) and records.year(now + 1) == now + 1 and records.year(now + 2) is None
+    f = dict(zip(sm.PAIR_FEATURES, sm.pair_features(a, b)))
+    assert f["first_year_sim"] == 1 and pd.isna(f["last_year_sim"])
 
 
 def test_namesakes_are_not_mutual_best():
@@ -58,7 +79,7 @@ def test_dois_are_no_matching_attribute():
 
     assert not [c for c in sm.FEATURE_SETS["all"] if "doi" in c]
     same_dois = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.1/a", "10.1/b"], "looms")
-    assert sm.pair_features(*same_dois)[3] == 0
+    assert sm.pair_features(*same_dois)[sm.PAIR_FEATURES.index("shared_titles")] == 0
     same_titles = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.1/a", "10.1/b"], "engines")
     other_dois = with_dois("1", ["10.1/a", "10.1/b"], "engines"), with_dois("x", ["10.2/y", "10.2/z"], "engines")
     assert repr(sm.pair_features(*same_titles)) == repr(sm.pair_features(*other_dois))

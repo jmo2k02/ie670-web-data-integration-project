@@ -1,4 +1,4 @@
-"""The matching stages as a chain: equal to the single matching stage they replace, and wired as pipeline stages."""
+"""The matching stages as a chain, and wired as pipeline stages."""
 
 import inspect
 import json
@@ -13,7 +13,6 @@ from researchers import B, STAGES, config, match, world_of_researchers
 from wdi.identity_resolution import blocking
 from wdi.pipeline import assets
 
-BEFORE_SPLIT = Path(__file__).parent / "data" / "matching_before_split"
 SMALL = {"matchers": ["rule", "logreg"], "feature_sets": ["name", "name_works"], "gold_pairs": 200}
 
 
@@ -37,17 +36,6 @@ def chain(tmp_path_factory):
 
 def lines(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-
-
-def test_same_results_as_the_single_matching_stage(chain):
-    """BEFORE_SPLIT: the outputs of wdi.matching.run, the stage before it was split (commit a99f2d3), on the same
-    researchers and config."""
-    gold = lines(chain["gold_standard"]["gold_standard.jsonl"])
-    assert all(g.pop("pair_id") == f"{g['source']}|{g['source_id']}|{g['openalex_id']}" for g in gold)
-    assert gold == lines(BEFORE_SPLIT / "gold.jsonl")
-    for stage, name in (("decide_matches", "correspondences.jsonl"), ("matching_evaluation", "hand_check.jsonl"),
-                        ("matching_evaluation", "evaluation.json")):
-        assert chain[stage][name].read_text(encoding="utf-8") == (BEFORE_SPLIT / name).read_text(encoding="utf-8")
 
 
 def test_the_chain_finds_the_people(chain):

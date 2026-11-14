@@ -8,6 +8,9 @@ pair by pair in Python on pandas rows; this table computes every metric once per
 
 The ORCID iD is never a metric (records.Person has none), DOIs are not used: works are compared by title only.
 
+The name metrics compare the two main names; name_variant_jaro_winkler is the best Jaro-Winkler over every name and
+name variant of both records, since OpenAlex lists co-authors among the variants (docs/adr/0001).
+
 Adding a metric (WEB-14): compute it in pair_features() (a value of two Persons) or in features() (a value that
 depends on the other candidates, like mutual_best), name its column in NAME, WORKS or OTHER, and it is in the
 feature sets of FEATURE_SETS that contain that list. A new attribute of a record goes into records.Person first.
@@ -23,7 +26,7 @@ from rapidfuzz.distance import JaroWinkler, Levenshtein
 
 from wdi.identity_resolution.records import TARGETS, NotEnoughData, Person, candidates, people, seed_titles
 
-NAME = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard"]
+NAME = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard", "name_variant_jaro_winkler"]
 WORKS = ["shared_titles", "shared_capped", "title_overlap", "best_seed", "best_target", "mutual_best", "margin_seed",
          "margin_target"]
 OTHER = ["first_year_sim", "last_year_sim", "paper_count_ratio", "affiliation_overlap"]
@@ -41,13 +44,19 @@ def year_sim(a: int | None, b: int | None, dmax: int = 10) -> float:
     return float("nan") if a is None or b is None else max(0.0, 1 - abs(a - b) / dmax)
 
 
+PAIR_FEATURES = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard", "name_variant_jaro_winkler",
+                 "shared_titles", "title_overlap", *OTHER]  # the values of pair_features(), in its order
+
+
 def pair_features(a: Person, b: Person) -> tuple:
+    """PAIR_FEATURES of two records. A record without a name is similar to no name."""
     shared_titles, tiny_titles = len(a.titles & b.titles), min(len(a.titles), len(b.titles))
-    names = list(itertools.product(a.names, b.names)) or [("", "")]
+    named = bool(a.main and b.main)
     papers = (a.papers, b.papers)
-    return (max(JaroWinkler.normalized_similarity(x, y) for x, y in names),
-            max(Levenshtein.normalized_similarity(x, y) for x, y in names),
+    return (JaroWinkler.normalized_similarity(a.main, b.main) if named else 0.0,
+            Levenshtein.normalized_similarity(a.main, b.main) if named else 0.0,
             jaccard(a.tokens, b.tokens),
+            max((JaroWinkler.normalized_similarity(x, y) for x, y in itertools.product(a.names, b.names)), default=0.0),
             shared_titles, shared_titles / tiny_titles if tiny_titles else 0.0,
             year_sim(a.first, b.first), year_sim(a.last, b.last),
             min(papers) / max(papers) if all(papers) else float("nan"),
@@ -70,9 +79,8 @@ def features(seed: list[Person], target: list[Person], table: pd.DataFrame) -> p
     """The table of positions s, t with one column per metric. mutual_best: a namesake shares fewer works than the
     person, so the person is the best partner of each other; it depends on the candidates, which is why it is
     computed on all."""
-    columns = ["name_jaro_winkler", "name_levenshtein", "name_token_jaccard", "shared_titles", "title_overlap", *OTHER]
     rows = [pair_features(seed[s], target[t]) for s, t in zip(table.s, table.t)]
-    table = pd.concat([table, pd.DataFrame(rows, columns=columns, index=table.index)], axis=1)
+    table = pd.concat([table, pd.DataFrame(rows, columns=PAIR_FEATURES, index=table.index)], axis=1)
     table["shared_capped"] = table.shared_titles.clip(upper=20) / 20
     table["best_seed"], table["margin_seed"] = ranked(table, "s", "shared_titles")
     table["best_target"], table["margin_target"] = ranked(table, "t", "shared_titles")
