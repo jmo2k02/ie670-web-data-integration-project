@@ -295,8 +295,8 @@ def metric_extremes(pairs: pd.DataFrame, metrics: list[str], n: int, skip: set, 
     for m in metrics:
         known = pairs[pairs[m].notna()]
         for label, ascending, what in ((1, True, "lowest"), (0, False, "highest")):
-            ranked = known[known.id_label == label].assign(key=order).sort_values([m, "key"],
-                                                                                   ascending=[ascending, True])
+            mine = known[known.id_label == label]  # reindex: assigning a Series to an empty frame takes its index
+            ranked = mine.assign(key=order.reindex(mine.index)).sort_values([m, "key"], ascending=[ascending, True])
             lists.append((m, what, ranked.pair_id.to_numpy(), ranked[m].to_numpy()))
     picked, read_to = {}, [0] * len(lists)
     while len(picked) < n and any(r < len(lst[2]) for r, lst in zip(read_to, lists)):
@@ -329,8 +329,8 @@ def boundary(pairs: pd.DataFrame, decided: pd.DataFrame, band: pd.DataFrame, n: 
     pool = pairs[inside]
     votes = decided.loc[pool.index].sum(axis=1)
     share = votes / decided.shape[1]
-    ranked = pool.assign(c=1 - (2 * share - 1).abs(), votes=votes, key=order).sort_values(["c", "key"],
-                                                                                           ascending=[False, True])
+    ranked = pool.assign(c=1 - (2 * share - 1).abs(), votes=votes, key=order.reindex(pool.index)).sort_values(
+        ["c", "key"], ascending=[False, True])
     members, columns = band.loc[ranked.index].to_numpy(), np.array(band.columns)
     used, picked = defaultdict(int), {}
     quota = max(1, math.ceil(n / max(1, int(band.any(axis=0).sum()))))

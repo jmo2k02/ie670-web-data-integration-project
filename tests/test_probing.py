@@ -151,6 +151,16 @@ def test_boundary_ranks_by_disagreement_with_a_quota():
     assert list(probing.boundary(pairs, decided, band, 3, {"p0"}, order)) == ["p1", "p2", "p3"]  # quota 2 now
 
 
+def test_strategies_without_pairs_pick_none():
+    """Dev samples: the random part can take every eligible pair of a group."""
+    pairs = pd.DataFrame({"pair_id": ["p0", "p1"], "id_label": [1, 0], "a": [0.1, 0.9]})
+    order = pd.Series(["a", "b"], index=pairs.index)
+    band = decided = pd.DataFrame({"x": [True, True]})
+    assert probing.boundary(pairs, decided, band, 2, {"p0", "p1"}, order) == {}
+    assert probing.metric_extremes(pairs, ["a"], 2, {"p0", "p1"}, order) == {}
+    assert list(probing.metric_extremes(pairs[pairs.id_label == 1], ["a"], 2, set(), order)) == ["p0"]
+
+
 def test_probing_json_explains_every_probe(world):
     _, _, _, out = world
     report = json.loads((out / "probing.json").read_text())
