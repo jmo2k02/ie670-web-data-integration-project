@@ -126,6 +126,35 @@ def validate_label_checks(paths: dict[str, Path], inputs: dict[str, dict[str, Pa
                         "llm_agreement": with_llm["rate"], "llm_agreement_pairs": with_llm["pairs"]}}
 
 
+# --- the pairs people check (the labelling page) ----------------------------------------------------
+
+
+def page_key(pair_id: str) -> str:
+    """The short key of a pair on the labelling page and in its database (a pair_id has / and |)."""
+    return hashlib.sha1(pair_id.encode()).hexdigest()[:12]
+
+
+def to_check(pairs: dict[str, dict], llm: dict[str, str], per_target: int = 100, seed: int = 42) -> list[dict]:
+    """The pairs people check on the labelling page: per target, per_target random pairs of all the LLM labelled (they
+    measure its accuracy), and every test pair whose LLM label is not its iD label, unsure included (a person's answer
+    decides those test labels). Each pair once, in a random but fixed order, so the page mixes both kinds."""
+    def key(pair_id: str, what: str) -> str:
+        return hashlib.sha1(f"{seed}|{what}|{pair_id}".encode()).hexdigest()
+
+    by_id = id_labels(pairs)
+    chosen = {p for p in pairs if pairs[p]["split"] == "test" and p in llm and llm[p] != by_id[p]}
+    for source in sorted({r["source"] for r in pairs.values()}):
+        labelled = sorted((p for p in llm if p in pairs and pairs[p]["source"] == source), key=lambda p: key(p, "sample"))
+        chosen.update(labelled[:per_target])
+    return [pairs[p] for p in sorted(chosen, key=lambda p: key(p, "order"))]
+
+
+def page_pairs(pairs: list[dict]) -> list[dict]:
+    """The labelling page's data: per pair its key, its pair_id (to write label_checks) and the display fields the LLM
+    read (shown). Not the iD label, the split, the part or the LLM's answer: the people check blind."""
+    return [{"k": page_key(p["pair_id"]), **shown(p)} for p in pairs]
+
+
 # --- labelling by the LLM ---------------------------------------------------------------------------
 
 

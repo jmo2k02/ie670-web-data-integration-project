@@ -157,7 +157,9 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
   what the labeller reads of both records: random pairs, and corner cases by the metric extremes, by the borderline
   pairs of simple matching techniques (probes, explained in `probing.json`) and by today's iD rule. `scripts/label_pool.py` labels it with an LLM (headless Claude Code,
   outside Dagster; docs/adr/0002); its answers enter as the source `llm_labels`, people's checks as `label_checks`
-  (`register_dataset`, with the probing version as input).
+  (`register_dataset`, with the probing version as input). People check on a shared page (`scripts/label_page.html`,
+  its pairs from `scripts/label_page.py`): 100 random LLM-labelled pairs per target and every test pair where the LLM
+  and the iD disagree, blind to both.
 - **`gold_standard`**: labelled candidate pairs (`gold_standard.jsonl`), 20 % random matches, 50 % corner cases,
   30 % random non-matches, each in the split of its two people; and the labels and known pairs for the evaluation
   on all pairs.

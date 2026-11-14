@@ -118,3 +118,25 @@ def test_the_llm_labels_only_pairs_without_an_id_label_in_a_fixed_random_order()
     order = labels.to_label(pairs)
     assert len(order) == 20 and "dblp|t99|A99" not in {p["pair_id"] for p in order}
     assert order == labels.to_label(reversed(pairs)) and order != pairs[:20]
+
+
+def test_people_check_a_random_sample_per_target_and_every_test_disagreement():
+    rows = ([pair(i, id_label=1, part="corner") for i in range(10)] + [{**pair(i), "split": "train"} for i in range(10, 20)]
+            + [pair(i, "orcid", id_label=0) for i in range(20, 30)])
+    pairs = {r["pair_id"]: r for r in rows}
+    llm = {p: "same" for p in pairs}
+    llm.update({"dblp|t3|A3": "different", "dblp|t4|A4": "unsure", "dblp|t15|A15": "different",
+                "orcid|t21|A21": "different"})
+    del llm["dblp|t5|A5"]  # not answered: never checked
+    chosen = labels.to_check(pairs, llm, per_target=2)
+    ids = [r["pair_id"] for r in chosen]
+    assert len(ids) == len(set(ids)) and "dblp|t5|A5" not in ids
+    # every test pair the LLM and the iD disagree on (unsure too), not the train disagreement t15 unless sampled
+    disagree = {"dblp|t3|A3", "dblp|t4|A4"} | {f"orcid|t{i}|A{i}" for i in range(20, 30) if i != 21}
+    assert disagree <= set(ids)
+    sampled = set(ids) - disagree
+    assert len(sampled) <= 4 and all(p in llm for p in sampled)
+    assert chosen == labels.to_check(dict(reversed(pairs.items())), llm, per_target=2)
+    page = labels.page_pairs(chosen)
+    assert page[0]["k"] == labels.page_key(ids[0]) and len(page[0]["k"]) == 12
+    assert not {"id_label", "split", "part", "probes", "reason", "label"} & set(page[0])
