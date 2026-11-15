@@ -205,6 +205,9 @@ footer button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--l
       <button type="button" data-name="Leart">Leart</button>
       <button type="button" data-name="Simon">Simon</button>
       <button type="button" data-name="Justus">Justus</button>
+      <button type="button" data-name="Hazar">Hazar</button>
+      <button type="button" data-name="Lars">Lars</button>
+      <button type="button" data-name="Omar">Omar</button>
     </div>
   </section>
 
@@ -535,9 +538,13 @@ async function connect() {
 
 async function boot() {
   try {
-    const r = await fetch("pairs.json");
-    if (!r.ok) throw new Error(r.status);
-    S.pairs = await r.json();
+    const inline = document.getElementById("pairs-data");  // the live page has the pairs inline
+    if (inline) S.pairs = JSON.parse(inline.textContent);
+    else {
+      const r = await fetch("pairs.json");
+      if (!r.ok) throw new Error(r.status);
+      S.pairs = await r.json();
+    }
   } catch (e) {
     banner("The pairs could not be loaded. Reload the page.");
     return;
