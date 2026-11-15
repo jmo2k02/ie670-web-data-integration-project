@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import dagster as dg
 import pytest
 
-from researchers import B, STAGES, config, match, world_of_researchers
-from wdi.identity_resolution import blocking
+from researchers import B, STAGES, config, llm_labels, match, world_of_researchers
+from wdi.identity_resolution import blocking, labels
 from wdi.pipeline import assets
 
-SMALL = {"matchers": ["rule", "logreg"], "feature_sets": ["name", "name_works"], "gold_pairs": 200}
+SMALL = {"matchers": ["rule", "logreg"], "feature_sets": ["name", "name_works"]}
 
 
 @pytest.fixture(scope="module")
@@ -50,14 +50,15 @@ def test_the_chain_finds_the_people(chain):
     assert checks and all(c["same_person"] is None for c in checks)
 
 
-def test_only_the_evaluation_reads_the_test_split(chain, tmp_path):
-    """Other test labels change no model and no correspondence."""
+def test_only_the_evaluation_reads_the_test_set(chain, tmp_path):
+    """The gold standard has no test pair, and other test labels change no model and no correspondence."""
     from wdi.identity_resolution import combine_scores, decide_matches, gold_standard
 
-    gold = lines(chain["gold_standard"][gold_standard.GOLD])
-    flipped = dict(chain["gold_standard"], **{gold_standard.GOLD: tmp_path / gold_standard.GOLD})
-    flipped[gold_standard.GOLD].write_text("".join(
-        json.dumps({**g, "label": 1 - g["label"]} if g["split"] == "test" else g) + "\n" for g in gold))
+    assert {g["split"] for g in lines(chain["gold_standard"][gold_standard.GOLD])} == {"train", "validation"}
+    test = lines(chain["gold_standard"][gold_standard.TEST])
+    assert test and {g["split"] for g in test} == {"test"}
+    flipped = dict(chain["gold_standard"], **{gold_standard.TEST: tmp_path / gold_standard.TEST})
+    flipped[gold_standard.TEST].write_text("".join(json.dumps({**g, "label": 1 - g["label"]}) + "\n" for g in test))
     c = config(**SMALL)
     for name, files in (("same", chain["gold_standard"]), ("flipped", flipped)):
         out = {stage: tmp_path / name / stage for stage in ("combine_scores", "decide_matches")}
@@ -81,7 +82,7 @@ def test_only_blocking_probing_and_gold_standard_read_the_orcid_id():
     for path in package.glob("*.py"):
         if path.name not in readers:
             assert not reads_id.findall(path.read_text(encoding="utf-8")), path.name
-    for stage in (*STAGES, "probing"):
+    for stage in STAGES:
         assert not reads_id.findall(inspect.getsource(getattr(assets, f"{stage}_stage")))
 
 
@@ -90,7 +91,8 @@ def version(asset: str, inputs: dict | None = None, config_: dict | None = None)
 
 
 def stage_runs(tmp_path, paths: dict, blocking_inputs: dict):
-    """A fake StageRun per matching stage that reads the outputs of the stages before it."""
+    """A fake StageRun per matching stage that reads the outputs of the stages before it; after probing, an LLM
+    labels its pool (researchers.llm_labels)."""
     records = {"openalex_recent_unified": version("openalex_recent_unified"), "dblp_unified": version("dblp_unified"),
                "orcid_unified": None}
     read = {"openalex_recent_unified": {"openalex_recent.jsonl": paths["openalex_recent.jsonl"]},
@@ -107,6 +109,11 @@ def stage_runs(tmp_path, paths: dict, blocking_inputs: dict):
         yield stage, run
         read[stage] = {p.name: p for p in out.iterdir()}
         versions[stage] = version(stage, made)
+        if stage == "probing":
+            path = tmp_path / labels.LLM_FILE
+            llm_labels([p for name, p in read[stage].items() if name.endswith("_labelling_pool.jsonl")], path)
+            read["llm_labels"] = {labels.LLM_FILE: path}
+            versions["llm_labels"] = version("llm_labels", {"prod/probing": "probing@1"})
 
 
 def test_stages_read_inputs_of_the_same_versions(tmp_path):
@@ -118,7 +125,8 @@ def test_stages_read_inputs_of_the_same_versions(tmp_path):
         declared = next(s for s in assets.STAGES if s.name == stage)
         assert sorted(p.name for p in run.out_dir.iterdir()) == sorted(declared.outputs)
         assert metrics[stage]["orcid.skipped"]
-    assert {p["kind"] for p in metrics["gold_standard"]["record_preview"]} >= {"random_match", "corner_same_name"}
+    assert {(p["kind"], p["label"]) for p in metrics["gold_standard"]["record_preview"]} >= {("random", 0), ("random", 1)}
+    assert metrics["gold_standard"]["dblp.test_pairs"] > 0 and metrics["gold_standard"]["dblp.label_by.llm"] > 0
     assert metrics["matching_evaluation"]["dblp.correspondences"] == metrics["decide_matches"]["dblp.correspondences"] > 0
     assert metrics["matching_evaluation"]["dblp.test.f1"] > 0.9
     other = {**same, "prod/openalex_recent_unified": "openalex_recent_unified@0"}
@@ -128,17 +136,19 @@ def test_stages_read_inputs_of_the_same_versions(tmp_path):
 
 
 def test_a_stage_fails_on_outputs_of_other_versions():
-    run = SimpleNamespace(version={"gold_standard": version("gold_standard", {"prod/similarity_metrics": "x@0"}),
-                                   "similarity_metrics": version("similarity_metrics")}.get)
-    with pytest.raises(dg.Failure, match="gold_standard read another version of prod/similarity_metrics"):
+    """gold_standard does not read similarity_metrics, but the rows of its pair labels and of the similarity table
+    must be the same candidate pairs of blocking."""
+    run = SimpleNamespace(env="prod", version={
+        "gold_standard": version("gold_standard", {"prod/blocking": "blocking@0"}),
+        "similarity_metrics": version("similarity_metrics", {"prod/blocking": "blocking@1"})}.get)
+    with pytest.raises(dg.Failure, match="gold_standard and similarity_metrics read other versions of blocking"):
         assets.combine_scores_stage(run)
 
 
-def test_decide_matches_fails_on_scores_of_other_similarities():
-    """decide_matches does not read similarity_metrics, but its two inputs must have read the same version of it."""
+def test_the_gold_standard_fails_on_labels_of_another_pool():
+    probing = {"prod/blocking": "blocking@1"}
     run = SimpleNamespace(env="prod", version={
-        "gold_standard": version("gold_standard", {"prod/similarity_metrics": "similarity_metrics@1"}),
-        "combine_scores": version("combine_scores", {"prod/similarity_metrics": "similarity_metrics@0",
-                                                     "prod/gold_standard": "gold_standard@1"})}.get)
-    with pytest.raises(dg.Failure, match="combine_scores and gold_standard read other versions of similarity_metrics"):
-        assets.decide_matches_stage(run)
+        "blocking": version("blocking"), "probing": version("probing", probing),
+        "llm_labels": version("llm_labels", {"prod/probing": "probing@0"})}.get)
+    with pytest.raises(dg.Failure, match="llm_labels read another version of prod/probing"):
+        assets.gold_standard_stage(run)

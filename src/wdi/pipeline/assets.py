@@ -306,25 +306,41 @@ def probing_stage(run: StageRun) -> dict:
 
 def gold_standard_stage(run: StageRun) -> dict:
     same_inputs(run, "blocking", RECORDS)
-    same_inputs(run, "similarity_metrics", ["blocking", *RECORDS])
-    targets = {source: run.input(f"{source}_unified", f"{source}.jsonl") if run.version(f"{source}_unified") else None
-               for source in TARGETS}
+    same_inputs(run, "probing", ["blocking", *RECORDS])  # the pool names candidate pairs of these versions
+    same_inputs(run, "llm_labels", ["probing"])  # the labels label this pool
+    if run.version("label_checks"):
+        same_inputs(run, "label_checks", ["probing", "llm_labels"])
+    targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
+                        run.input("blocking", blocking.files(source)["candidates"]))
+               if run.version(f"{source}_unified") else None for source in TARGETS}
     res = gold_standard.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets,
-                            outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS), run.out_dir,
-                            run.config, run.version("blocking").config["split_seed"], say(run))
+                            outputs_of(run, "probing", probing.OUTPUTS), run.input("llm_labels", labels.LLM_FILE),
+                            run.input("label_checks", labels.CHECKS_FILE) if run.version("label_checks") else None,
+                            run.out_dir, run.config, run.version("blocking").config["split_seed"], say(run))
     preview = {}
     with run.output(gold_standard.GOLD).open(encoding="utf-8") as stream:
         for line in stream:
             pair = json.loads(line)
-            preview.setdefault(pair["kind"], pair)
+            preview.setdefault((pair["kind"], pair["label"]), pair)
     return {**per_target(res, lambda r: {"pairs": r["pairs"], "known_pairs": r["known_pairs"],
+                                         "test_pairs": r["test_set"]["pairs"],
                                          **{f"{s}.{k}": n for s, m in r["split"].items() for k, n in m.items()},
-                                         **{f"kind.{k}": n for k, n in r["kind"].items()}}),
+                                         **{f"kind.{k}": n for k, n in r["kind"].items()},
+                                         **{f"label_by.{k}": n for k, n in r["label_by"].items()},
+                                         **{f"test.{k}": n for s, m in r["test_set"]["split"].items()
+                                            for k, n in m.items()}}),
             "record_preview": list(preview.values())}
 
 
+def same_rows(run: StageRun) -> None:
+    """Fail unless gold_standard and similarity_metrics read the same candidate pairs (the rows of the pair labels and
+    of the similarity table) of the same records."""
+    for asset in ("blocking", *RECORDS):
+        same_upstream(run, asset, ["gold_standard", "similarity_metrics"])
+
+
 def combine_scores_stage(run: StageRun) -> dict:
-    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    same_rows(run)
     res = combine_scores.run(outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS),
                              outputs_of(run, "gold_standard", gold_standard.OUTPUTS), run.out_dir, run.config,
                              say(run))
@@ -340,7 +356,6 @@ def combine_scores_stage(run: StageRun) -> dict:
 
 def decide_matches_stage(run: StageRun) -> dict:
     same_inputs(run, "combine_scores", ["gold_standard"])
-    same_upstream(run, "similarity_metrics", ["combine_scores", "gold_standard"])
     res = decide_matches.run(outputs_of(run, "gold_standard", gold_standard.OUTPUTS),
                              outputs_of(run, "combine_scores", combine_scores.OUTPUTS), run.out_dir, run.config,
                              say(run))
@@ -354,9 +369,9 @@ def decide_matches_stage(run: StageRun) -> dict:
 
 
 def matching_evaluation_stage(run: StageRun) -> dict:
-    # decide_matches checked that its combine_scores read its gold_standard and that version's similarity_metrics
+    # decide_matches checked that its combine_scores read its gold_standard
     same_inputs(run, "decide_matches", ["gold_standard"])
-    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    same_rows(run)
     res = evaluation.run(*(outputs_of(run, asset, module.OUTPUTS) for asset, module in (
         ("similarity_metrics", similarity_metrics), ("gold_standard", gold_standard),
         ("decide_matches", decide_matches))), run.out_dir, run.config, say(run))
@@ -447,15 +462,21 @@ STAGES = [
                       "records (no iD value, no DOIs); probing.json explains every probe. Makes no "
                       "correspondences."),
     Stage("gold_standard", gold_standard_stage,
-          inputs=["blocking", "similarity_metrics", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
-          optional=["orcid_unified"], skip_without=["blocking", "similarity_metrics", "openalex_recent_unified"],
+          inputs=["blocking", "probing", "llm_labels", "label_checks", "openalex_recent_unified", "dblp_unified",
+                  "orcid_unified"],
+          optional=["orcid_unified", "label_checks"],
+          skip_without=["blocking", "probing", "llm_labels", "openalex_recent_unified"],
           outputs={name: f"gold_standard/{name}" for name in gold_standard.OUTPUTS},
-          code=["identity_resolution/gold_standard.py", "identity_resolution/records.py",
-                "identity_resolution/blocking.py"],
+          code=["identity_resolution/gold_standard.py", "identity_resolution/labels.py",
+                "identity_resolution/records.py", "identity_resolution/blocking.py"],
           config="gold_standard", records=(gold_standard.GOLD, "pair_id"), group=IDENTITY_RESOLUTION,
-          description="Gold standard (slides 34 and 36): candidate pairs labelled by ORCID iD, 20 % random matches, "
-                      "50 % corner cases, 30 % random non-matches, in the train/validation/test split of blocking; "
-                      "and the label of every candidate pair and every known pair, for the evaluation on all pairs."),
+          description="Gold standard (slides 34 and 36) from the labelling pool of probing: the train and validation "
+                      "pairs of one strategy (config strategy: metric or boundary corner cases labelled by people "
+                      "and the LLM, or id_rule, today's rule with iD labels) with the same random part, and the "
+                      "shared test set (test_set.jsonl, the same for every strategy, read only by "
+                      "matching_evaluation). A person's answer wins over the LLM's; unsure pairs are left out. Also "
+                      "the iD label of every candidate pair and every known pair, for the evaluation on all pairs. "
+                      "Reads no similarity metric. Without an official llm_labels version (dev) it makes no version."),
     Stage("combine_scores", combine_scores_stage, inputs=["similarity_metrics", "gold_standard"],
           skip_without=["similarity_metrics", "gold_standard"],
           outputs={name: f"combine_scores/{name}" for name in combine_scores.OUTPUTS},
@@ -481,7 +502,7 @@ STAGES = [
           code=["identity_resolution/evaluation.py", "identity_resolution/gold_standard.py"],
           config="matching_evaluation", group=IDENTITY_RESOLUTION,
           description="Evaluation of matching (slides 34 to 36), the only reader of the test split: the final "
-                      "matcher and the title-partner baseline on the test gold pairs and on all pairs of the test "
+                      "matcher and the title-partner baseline on the shared test set and on all pairs of the test "
                       "people, what it gets wrong (evaluation.json), and correspondences to check by hand. The models "
                       "of combine_scores come through decide_matches."),
 ]

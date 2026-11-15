@@ -160,16 +160,18 @@ stages of the lecture's process (WDI05, slide 21), one module each in `src/wdi/i
   (`register_dataset`, with the probing version as input). People check on a shared page (`scripts/label_page.html`,
   its pairs from `scripts/label_page.py`): 100 random LLM-labelled pairs per target and every test pair where the LLM
   and the iD disagree, blind to both.
-- **`gold_standard`**: labelled candidate pairs (`gold_standard.jsonl`), 20 % random matches, 50 % corner cases,
-  30 % random non-matches, each in the split of its two people; and the labels and known pairs for the evaluation
-  on all pairs.
+- **`gold_standard`**: from the labelling pool and its labels (a person's answer wins over the LLM's; unsure pairs
+  are left out), the train and validation pairs of one `strategy` (`gold_standard.jsonl`: the random part and the
+  `metric` or `boundary` corner cases, or `id_rule`, today's rule with iD labels), the shared test set
+  (`test_set.jsonl`, the same for every strategy), and the iD labels and known pairs for the evaluation on all pairs.
+  Reads no similarity metric; without an official `llm_labels` version (dev) it makes no version.
 - **`combine_scores`**: every feature set with every matcher (a weighted rule, logistic regression, random forest,
   XGBoost), trained on train and compared on validation (`models.json`); the winner scores every pair
   (`<target>_scores.parquet`, with the pair ids and record positions).
 - **`decide_matches`**: the threshold and the 1:1 selection with the best F1 on all pairs of the validation people
   make the correspondences (`correspondences.jsonl`, `decision.json`). Reads only `combine_scores` and
   `gold_standard`; `decision.json` keeps the models of `models.json` for the evaluation.
-- **`matching_evaluation`**: the only reader of the test split. Reads `similarity_metrics`, `gold_standard` and
+- **`matching_evaluation`**: the only reader of the test set. Reads `similarity_metrics`, `gold_standard` and
   `decide_matches`. `evaluation.json` holds every result per source, `hand_check.jsonl` correspondences of target
   records without an iD to check by hand (`same_person`).
 

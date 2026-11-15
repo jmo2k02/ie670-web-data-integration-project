@@ -2,9 +2,10 @@
 metrics, by a weighted rule (slide 11) or a learned model (slides 72 to 75).
 
 Every feature set of similarity_metrics.FEATURE_SETS is tried with every matcher (compare_models()). Models are
-trained on the train pairs of the gold standard, with their hyperparameters chosen by cross-validation that keeps a
+trained on the train pairs of the gold standard (of the strategy of gold_standard), with their hyperparameters chosen by cross-validation that keeps a
 seed author in one fold; their thresholds are tuned on the validation pairs. The winner has the best F1 on the
-validation pairs, then on all pairs of the validation people. Only train and validation are read here.
+validation pairs, then on all pairs of the validation people. Only train and validation are read here, never
+the test set.
 
 Outputs: <target>_scores.parquet (openalex_id, source_id, the record positions s and t, and the score of the winner,
 in the order of the similarity table: all that decide_matches needs of a pair) and models.json (per target every
@@ -132,7 +133,8 @@ def run(similarities: dict[str, Path], gold: dict[str, Path], out_dir: Path, c: 
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     before = json.loads(gold["gold_standard.json"].read_text(encoding="utf-8"))
     models = {}
-    for source, done in before.items():
+    for source in TARGETS:
+        done = before[source]
         scores = pd.DataFrame(columns=[*PAIR, "score"])
         if "skipped" in done:
             models[source] = done

@@ -152,10 +152,11 @@ probing:
   min_title_tokens: 4
 
 gold_standard:
-  # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
-  # non-matches).
-  gold_pairs: 1500
-  seed: 42
+  # Which train and validation pairs of the labelling pool make the gold standard, besides its random part: metric
+  # (the metric extremes, strategy A), boundary (the probes' borderline pairs, strategy B), each labelled by people and
+  # the LLM, or id_rule (today's rule, iD labels only: the gold standard before the probes). The test set is the same
+  # for all three.
+  strategy: metric
 
 combine_scores:
   # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in

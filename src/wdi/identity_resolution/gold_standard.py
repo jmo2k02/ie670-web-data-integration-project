@@ -1,42 +1,62 @@
-"""Gold standard (WDI05, section 4): labelled candidate pairs to learn and evaluate matching on (slide 34), and the
-known pairs to evaluate it on all pairs (slide 36).
+"""Gold standard (WDI05, section 4): the labelled pairs that matchers learn from (train) and are tuned on (validation),
+the shared test set that grades them (slide 34), and the known pairs to evaluate them on all pairs (slide 36).
 
-The label is the ORCID iD: 1 if both records of a pair have the same checksum-valid iD, 0 if they have different
-ones, none if one has none. Every person is in train, validation or test by blocking.split_for(), the split of
-blocking, so a person is never in two splits, in blocking or in matching. This module and blocking are the only
-readers of the iD.
+Every labelled pair comes from the labelling pool of probing; this stage picks no pairs. It reads the pool, the labels
+(llm_labels, label_checks) and the records (the ORCID iD: for the splits, the iD labels of id_rule, and the pair labels
+and known pairs of the evaluation on all pairs), and blocking's candidate pairs (the rows of the similarity table).
+It does not read the similarity metrics, so a gold standard changes only with the pool or the labels.
+
+The label of a pair (CONTEXT.md: label), label_of():
+- A person's answer (label_checks) wins over the LLM's (llm_labels). If people give different answers, same against
+  different, the pair is unsure.
+- unsure pairs, and pairs nobody answered, are left out and counted.
+- Pairs only today's iD rule picked (label_by "id") keep their iD label.
+
+strategy (config) chooses the train and validation pairs: the random part of the pool and the corner cases of one
+strategy of probing:
+- metric: the metric extremes (strategy A), labelled by the people and the LLM;
+- boundary: the borderline pairs of the probes (strategy B), labelled by the people and the LLM;
+- id_rule: today's rule, with iD labels only, the random part too: slide 34's steps 1 and 2 without the check by hand
+  (the gold standard before the probes).
+
+The test set is every labelled test pair of the pool (its random part and the corner cases of both strategies),
+labelled by the people and the LLM whatever the strategy, so every run is graded on the same pairs. Only
+matching_evaluation reads it.
+
+Every person is in train, validation or test by blocking.split_for(), the split of blocking, so a person is never in
+two splits, in blocking or in matching. This module, blocking and probing are the only readers of the iD.
 
 Outputs:
-- gold_standard.jsonl: the labelled pairs of gold(), about gold_pairs per target, 20 % random matches, 50 % corner
-  cases, 30 % random non-matches; a pair belongs to a split if both of its records do. Models are trained on train,
-  compared on validation; test is read once, by the evaluation of the final matcher.
-- <target>_pair_labels.parquet: per candidate pair (in the order of the similarity table) its label, its split, the
-  split of the target record's iD (target_split, none without one) and whether it is a known pair.
+- gold_standard.jsonl: the train and validation pairs of the strategy (pair_id, ids, label 1/0, kind random or
+  corner, the strategies that picked it, split, label_by person/llm/id, the iD label, names, shared titles).
+- test_set.jsonl: the test pairs, in the same form.
+- <target>_pair_labels.parquet: per candidate pair (in the order of the similarity table) its iD label, its split,
+  the split of the target record's iD (target_split, none without one) and whether it is a known pair.
 - <target>_known_matches.csv: every known pair (an iD that occurs once in the seed and once in the target), with
   the split of its target record and whether blocking kept it (compared).
-AllPairs reads the last two and scores predictions on all pairs of a split.
-
-The gold standard is open for hand labels (WEB-30). The iD labels are noisy: in DBLP one person may have two
-records, or two iDs, so a correct pair can be labelled 0. Hand labels, or a test set made by hand, would be an
-optional input of this stage whose labels override the iD labels in labels(), and whose pairs gold() adds to the
-gold standard (a pair labelled by hand belongs to the split of its people like any other).
+- gold_standard.json: per target the pairs per split, label and source of the label, and what was left out.
+AllPairs reads the pair labels and known matches and scores predictions on all pairs of a split.
 """
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from wdi.identity_resolution import blocking, similarity_metrics
+from wdi.identity_resolution import blocking
+from wdi.identity_resolution import labels as lb
 from wdi.identity_resolution.records import TARGETS, NotEnoughData
 from wdi.schema import read
 
 SPLITS = ("train", "validation", "test")
-GOLD = "gold_standard.jsonl"
+STRATEGIES = ("metric", "boundary", "id_rule")
+GOLD, TEST = "gold_standard.jsonl", "test_set.jsonl"
 KNOWN_COLUMNS = ["openalex_id", "source_id", "openalex_name", "target_name", "s", "t", "target_split", "compared"]
 LABEL_COLUMNS = ["openalex_id", "source_id", "label", "split", "target_split", "known"]
+GOLD_COLUMNS = ["pair_id", "source", "openalex_id", "source_id", "label", "kind", "strategies", "split", "label_by",
+                "id_label", "openalex_name", "target_name", "shared_titles"]
 
 
 def orcids(path: Path) -> pd.DataFrame:
@@ -76,29 +96,87 @@ def known_pairs(seed: list, target: list) -> set[tuple[int, int]]:
     return {(by_orcid[o][0], ts[0]) for o, ts in targets.items() if len(ts) == 1 and len(by_orcid[o]) == 1}
 
 
-def gold(table: pd.DataFrame, size: int, seed: int) -> pd.DataFrame:
-    """Labelled pairs in the mix of slide 34, each in the split of its people. Pairs a simple method gets wrong are
-    the corner cases: matches with few shared titles or a different name, non-matches with the same name or many
-    shared titles."""
-    rng = np.random.default_rng(seed)
-    labelled = table[table.label.notna() & table.split.notna()]
-    pos, neg = labelled[labelled.label == 1], labelled[labelled.label == 0]
-    parts, used = [], pd.Index([])
+def candidate_table(seed: pd.DataFrame, target: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """blocking's candidate pairs as record positions s and t, in its order: the rows of the similarity table
+    (records.candidates; a record id that occurs twice names its last record, as there)."""
+    pairs = blocking.candidate_pairs(path)
+    s_of = {k: i for i, k in enumerate(seed.id)}
+    t_of = {k: i for i, k in enumerate(target.id)}
+    table = pd.DataFrame({"s": pairs.id1.map(s_of), "t": pairs.id2.map(t_of)})
+    if table.isna().any().any():
+        raise NotEnoughData(f"{int(table.isna().any(axis=1).sum())} candidate pairs name records the inputs do not "
+                            "have: blocking read other input versions")
+    return table.astype(np.int64)
 
-    def take(pool: pd.DataFrame, n: int, kind: str) -> None:
-        nonlocal used
-        pool = pool[~pool.index.isin(used)]
-        picked = pool.loc[rng.choice(pool.index, min(n, len(pool)), replace=False)]
-        used = used.union(picked.index)
-        parts.append(picked.assign(kind=kind))
 
-    corner = size // 2
-    take(pos[(pos.shared_titles < 5) | (pos.name_jaro_winkler < 0.85)], corner // 3, "corner_match")
-    take(neg[neg.name_jaro_winkler >= 0.9], corner // 3, "corner_same_name")
-    take(neg[neg.shared_titles >= 5], corner - 2 * (corner // 3), "corner_shared_titles")
-    take(pos, size // 5, "random_match")
-    take(neg, size - corner - size // 5, "random_non_match")
-    return pd.concat(parts)
+# --- labels -----------------------------------------------------------------------------------------
+
+
+def people(path: Path | None) -> dict[str, list[str]]:
+    """The labels people gave each pair (label_checks), one per person."""
+    out = defaultdict(list)
+    for r in read(path) if path else ():
+        out[r["pair_id"]].append(r["label"])
+    return dict(out)
+
+
+def llm(path: Path | None) -> dict[str, str]:
+    return {r["pair_id"]: r["label"] for r in read(path)} if path else {}
+
+
+def label_of(pair: dict, llm_labels: dict[str, str], checks: dict[str, list[str]], by_id: bool) -> tuple[str, str]:
+    """(label, label_by) of a pair of the pool: same, different or unsure, and who said so: person, llm, id, or none
+    (nobody answered; then the label is unsure). by_id: the iD label (id_rule)."""
+    if by_id or pair.get("label_by") == "id":
+        return ("same" if pair["id_label"] else "different"), "id"
+    if pair["pair_id"] in checks:
+        said = {label for label in checks[pair["pair_id"]] if label != "unsure"}
+        return (said.pop() if len(said) == 1 else "unsure"), "person"
+    if pair["pair_id"] in llm_labels:
+        return llm_labels[pair["pair_id"]], "llm"
+    return "unsure", "none"
+
+
+def picked_by(pair: dict, strategy: str) -> bool:
+    """Whether a train or validation pair of the pool is in the gold standard of the strategy."""
+    return pair["part"] == "random" or strategy in pair["strategies"]
+
+
+def labelled_rows(pairs: list[dict], llm_labels: dict[str, str], checks: dict[str, list[str]], by_id: bool
+                  ) -> tuple[list[dict], Counter]:
+    """The rows of GOLD_COLUMNS of the pairs whose label is same or different, and what was left out (unsure, by
+    who said it, or none: unanswered)."""
+    rows, left_out = [], Counter()
+    for p in pairs:
+        label, by = label_of(p, llm_labels, checks, by_id)
+        if label == "unsure":
+            left_out[by if by == "none" else f"unsure_{by}"] += 1
+            continue
+        rows.append({"pair_id": p["pair_id"], "source": p["source"], "openalex_id": p["openalex_id"],
+                     "source_id": p["source_id"], "label": int(label == "same"), "kind": p["part"],
+                     "strategies": p["strategies"], "split": p["split"], "label_by": by, "id_label": p["id_label"],
+                     "openalex_name": p["openalex"]["name"], "target_name": p["target"]["name"],
+                     "shared_titles": p["openalex"]["shared_titles"]})
+    return rows, left_out
+
+
+def gold_and_test(pool: list[dict], llm_labels: dict[str, str], checks: dict[str, list[str]], strategy: str
+                  ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """The gold standard of the strategy and the test set of one target's pool, and how they were labelled."""
+    train_validation = [p for p in pool if p["split"] != "test" and picked_by(p, strategy)]
+    gold, gold_out = labelled_rows(train_validation, llm_labels, checks, strategy == "id_rule")
+    test, test_out = labelled_rows([p for p in pool if p["split"] == "test"], llm_labels, checks, False)
+    gold, test = pd.DataFrame(gold, columns=GOLD_COLUMNS), pd.DataFrame(test, columns=GOLD_COLUMNS)
+    if not {"train", "validation"} <= set(gold.split) or gold.label.nunique() < 2:
+        raise NotEnoughData(f"Too few labelled pairs for a gold standard: {len(gold)} "
+                            f"({dict(gold.groupby('split').size()) if len(gold) else 'none'}; left out "
+                            f"{dict(gold_out)})")
+    if test.label.nunique() < 2:
+        raise NotEnoughData(f"Too few labelled test pairs: {len(test)} (left out {dict(test_out)})")
+    return gold, test, {"gold_left_out": dict(gold_out), "test_left_out": dict(test_out)}
+
+
+# --- reading the outputs ----------------------------------------------------------------------------
 
 
 def pair_ids(source: str, table: pd.DataFrame) -> pd.Series:
@@ -114,10 +192,9 @@ def labelled(source: str, table: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFr
 
 
 def read_gold(path: Path, source: str, splits: tuple[str, ...]) -> pd.DataFrame:
-    """The gold pairs of a target in these splits, in their order."""
+    """The pairs of a target in these splits of GOLD or TEST, in their order."""
     rows = [r for r in read(path) if r["source"] == source and r["split"] in splits]
-    return pd.DataFrame(rows, columns=["pair_id", "source", "openalex_id", "source_id", "label", "kind", "split",
-                                       "openalex_name", "target_name", "shared_titles"])
+    return pd.DataFrame(rows, columns=GOLD_COLUMNS)
 
 
 def read_known(path: Path) -> pd.DataFrame:
@@ -165,11 +242,15 @@ def files(target: str) -> dict[str, str]:
     return {"pair_labels": f"{target}_pair_labels.parquet", "known_matches": f"{target}_known_matches.csv"}
 
 
-OUTPUTS = (GOLD, *(name for t in TARGETS for name in files(t).values()), "gold_standard.json")
+OUTPUTS = (GOLD, TEST, *(name for t in TARGETS for name in files(t).values()), "gold_standard.json")
+
+
+# --- the stage --------------------------------------------------------------------------------------
 
 
 def pair_labels(seed: pd.DataFrame, target: pd.DataFrame, table: pd.DataFrame, split_seed: str) -> pd.DataFrame:
-    """LABEL_COLUMNS of every candidate pair; seed, target: orcids() of the records; table: the similarity table."""
+    """LABEL_COLUMNS of every candidate pair; seed, target: orcids() of the records; table: the candidate pairs (s, t)
+    in the order of the similarity table."""
     a, b = seed.orcid.tolist(), target.orcid.tolist()
     truth = known_pairs(a, b)
     return table.assign(openalex_id=seed.id.to_numpy()[table.s], source_id=target.id.to_numpy()[table.t],
@@ -189,58 +270,58 @@ def known_matches(seed: pd.DataFrame, target: pd.DataFrame, table: pd.DataFrame,
                         compared=[p in compared for p in zip(known.s, known.t)])[KNOWN_COLUMNS]
 
 
-def gold_pairs(source: str, table: pd.DataFrame, labelled_pairs: pd.DataFrame, c: dict) -> pd.DataFrame:
-    """The gold pairs of one target with pair_id and source; labelled_pairs: its pair_labels()."""
-    pairs = gold(table.assign(label=labelled_pairs.label, split=labelled_pairs.split), c["gold_pairs"], c["seed"])
-    if not set(SPLITS) <= set(pairs.split) or pairs.label.nunique() < 2:
-        raise NotEnoughData(f"Too few labelled pairs for a gold standard: {len(pairs)}")
-    return pairs.assign(pair_id=pair_ids(source, pairs), source=source)
+def counts(pairs: pd.DataFrame) -> dict:
+    return {"pairs": len(pairs),
+            "split": {s: {"matches": int((g.label == 1).sum()), "non_matches": int((g.label == 0).sum())}
+                      for s, g in pairs.groupby("split")},
+            "kind": pairs.kind.value_counts().to_dict(), "label_by": pairs.label_by.value_counts().to_dict(),
+            "label_not_id": int((pairs.label != pairs.id_label).sum())}
 
 
-def gold_rows(pairs: pd.DataFrame):
-    for p in pairs.itertuples():
-        yield {"pair_id": p.pair_id, "source": p.source, "openalex_id": p.openalex_id, "source_id": p.source_id,
-               "label": int(p.label), "kind": p.kind, "split": p.split, "openalex_name": p.openalex_name,
-               "target_name": p.target_name, "shared_titles": int(p.shared_titles)}
+def write_rows(out, pairs: pd.DataFrame) -> None:
+    for r in pairs.to_dict("records"):
+        out.write(json.dumps({**r, "label": int(r["label"]), "id_label": int(r["id_label"]),
+                              "shared_titles": int(r["shared_titles"])}, ensure_ascii=False) + "\n")
 
 
-def run(openalex: Path, targets: dict[str, Path | None], similarities: dict[str, Path], out_dir: Path, c: dict,
-        split_seed: str, say=lambda m: None) -> dict:
-    """The gold standard of every target ({'dblp': records, 'orcid': records or None}) from the records (for the iD)
-    and the files of similarity_metrics. Writes OUTPUTS into out_dir (empty files for a skipped target);
-    gold_standard.json and the result: per target its numbers of gold pairs and known pairs, or why it was
-    skipped."""
-    before = json.loads(similarities["similarity_metrics.json"].read_text(encoding="utf-8"))
+def run(openalex: Path, targets: dict[str, tuple[Path, Path] | None], pool: dict[str, Path], llm_labels: Path,
+        label_checks: Path | None, out_dir: Path, c: dict, split_seed: str, say=lambda m: None) -> dict:
+    """The gold standard of the strategy c["strategy"] and the test set of every target ({'dblp': (records, blocking's
+    candidate pairs), 'orcid': ... or None}), from the files of probing (pool) and the labels. Writes OUTPUTS into
+    out_dir (empty files for a skipped target); gold_standard.json and the result: per target its numbers of gold
+    pairs, test pairs and known pairs, or why it was skipped."""
+    if c["strategy"] not in STRATEGIES:
+        raise ValueError(f"strategy {c['strategy']!r} is none of {', '.join(STRATEGIES)}")
+    probed = json.loads(pool["probing.json"].read_text(encoding="utf-8"))
+    pairs = lb.pool_of(pool)
+    llm_said, people_said = llm(llm_labels), people(label_checks)
     seed = orcids(openalex)
-    summary = {}
-    with open(out_dir / GOLD, "w", encoding="utf-8") as out:
-        for source, path in targets.items():
+    summary = {"strategy": c["strategy"], "llm_labels": len(llm_said), "people_checked": len(people_said)}
+    with open(out_dir / GOLD, "w", encoding="utf-8") as gold_out, open(out_dir / TEST, "w", encoding="utf-8") as test_out:
+        for source, paths in targets.items():
             labelled_pairs, known = pd.DataFrame(columns=LABEL_COLUMNS), pd.DataFrame(columns=KNOWN_COLUMNS)
-            if skipped := before[source].get("skipped") or (path is None and f"no {source} version"):
-                summary[source] = {"skipped": skipped}
+            try:
+                if paths is None:
+                    raise NotEnoughData(f"no {source} version")
+                if skipped := probed.get(source, {}).get("skipped"):
+                    raise NotEnoughData(f"probing: {skipped}")
+                target = orcids(paths[0])
+                table = candidate_table(seed, target, paths[1])
+                mine = [p for p in pairs.values() if p["source"] == source]
+                gold, test, left_out = gold_and_test(mine, llm_said, people_said, c["strategy"])
+            except NotEnoughData as e:
+                say(f"{source}: skipped: {e}")
+                summary[source] = {"skipped": str(e)}
             else:
-                table = pd.read_parquet(similarities[similarity_metrics.file(source)],
-                                        columns=["openalex_id", "source_id", "openalex_name", "target_name", "s", "t",
-                                                 "shared_titles", "name_jaro_winkler"])
-                target = orcids(path)
-                labelled = pair_labels(seed, target, table, split_seed)
-                try:
-                    pairs = gold_pairs(source, table, labelled, c)
-                except NotEnoughData as e:
-                    say(f"{source}: skipped: {e}")
-                    summary[source] = {"skipped": str(e)}
-                else:
-                    labelled_pairs = labelled
-                    known = known_matches(seed, target, table, split_seed)
-                    out.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in gold_rows(pairs))
-                    summary[source] = {
-                        "pairs": len(pairs),
-                        "split": {s: {"matches": int((g.label == 1).sum()), "non_matches": int((g.label == 0).sum())}
-                                  for s, g in pairs.groupby("split")},
-                        "kind": pairs.kind.value_counts().to_dict(), "known_pairs": len(known),
-                        "known_pairs_compared": int(known.compared.sum())}
-                    say(f"{source}: gold standard: {pairs.groupby(['split', 'kind']).size().to_dict()}")
+                labelled_pairs = pair_labels(seed, target, table, split_seed)
+                known = known_matches(seed, target, table, split_seed)
+                write_rows(gold_out, gold)
+                write_rows(test_out, test)
+                summary[source] = {**counts(gold), "test_set": counts(test), **left_out, "known_pairs": len(known),
+                                   "known_pairs_compared": int(known.compared.sum())}
+                say(f"{source}: {c['strategy']} gold standard {gold.groupby('split').label.agg(['size', 'sum']).to_dict()}"
+                    f", test set {len(test)} pairs; left out {left_out}")
             labelled_pairs.to_parquet(out_dir / files(source)["pair_labels"], index=False)
             known.to_csv(out_dir / files(source)["known_matches"], index=False)
     (out_dir / "gold_standard.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    return summary
+    return {k: v for k, v in summary.items() if k in TARGETS}
