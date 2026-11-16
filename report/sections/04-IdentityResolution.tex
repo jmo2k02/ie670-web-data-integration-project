@@ -1,0 +1,81 @@
+\section{Identity Resolution}
+
+\subsection{Blocking}\label{sec:blocking}
+
+\paragraph{Configurations.}
+For both OpenAlex--DBLP and OpenAlex--ORCID, we compared two PyDI blockers,
+\texttt{StandardBlocker} and \texttt{SortedNeighbourhoodBlocker}. Both used surname and first initial from names and aliases, with keys generated for both name orders. This let us
+use the same key when one source abbreviated a given name. With standard blocking, we
+also tested adding exact normalized publication titles to recover pairs with different name
+keys, then adding rare shared name tokens to cover further name variants. The three standard
+configurations were cumulative. We used titles of at least four tokens that appeared for at
+most 30 distinct researchers across the two sources, and name tokens that appeared for at
+most 180. For sorted neighbourhood, we tried windows of 5, 15, and 30 rows on the name
+keys. We chose the smallest candidate set that retained over 97\% of the validation
+references. This selected window 30 for DBLP and 15 for ORCID.
+
+\paragraph{Evaluation.}
+We ran each configuration on the full snapshots used for the experiment (32,649 OpenAlex,
+95,312 DBLP, and 32,600 ORCID researchers). Within each source pair, we kept the weighted
+matching rule and greedy one-to-one selection fixed. We tuned the score threshold on the
+surname-and-initial baseline's validation set and reused it across configurations (0.70 for
+DBLP and 0.20 for ORCID). We used shared, checksum-valid ORCID iDs that occurred once in
+each source as positive reference pairs, with a deterministic 60/20/20 split by iD. The
+held-out sets contained 2,271 positive pairs for DBLP and 6,559 for ORCID. We measured
+pair completeness and final precision, recall, and F1 on the ORCID-based test sets.
+For matching precision, we assessed accepted test pairs with valid iDs on both sides and
+counted disagreements as false positives. Recall included test positives missed by blocking.
+Candidate counts, accepted correspondences, and runtimes cover the full inputs. We used
+the full cross-source pair counts as the reduction-ratio baseline (3,111,841,488 for DBLP
+and 1,064,357,400 for ORCID) without running the matcher on the full Cartesian products.
+
+\begin{table}[htbp]
+\caption{Blocking comparison with a fixed weighted matcher. N denotes surname and first
+initial, T shared titles, and K rare name tokens. PC is held-out pair completeness and
+RR is reduction ratio. PC, RR, and held-out P, R, and F1 are percentages. Corr. counts
+accepted correspondences. Times are from one local run. Total time includes blocking,
+scoring, and selection. Both times exclude shared input preparation and tuning.}
+\label{tab:blocking-comparison}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Configuration & Candidates & PC & RR & P & R & F1 & Corr. & Block/total (s) \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{OpenAlex--DBLP}} \\
+Standard (N)     & 1,474,867 & 100.00 & 99.9526 & 94.29 & 98.90 & \textbf{96.54} & 12,452 &  3.56/12.33 \\
+Standard (N+T)   & 1,925,766 & 100.00 & 99.9381 & 90.06 & 94.14 & 92.06 & 12,287 & 14.60/25.95 \\
+Standard (N+T+K) & 2,905,516 & 100.00 & 99.9066 & 90.06 & 94.14 & 92.06 & 12,287 & 18.10/36.66 \\
+Sorted (N, 30)   & 3,144,765 &  97.49 & 99.8989 & 94.24 & 96.48 & 95.34 & 12,170 &  7.07/30.59 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{OpenAlex--ORCID}} \\
+Standard (N)     &   398,501 & 98.46 & 99.9626 & 98.73 & 97.23 & \textbf{97.97} & 32,083 &  1.50/9.63 \\
+Standard (N+T)   &   554,898 & 99.28 & 99.9479 & 96.79 & 94.83 & 95.80 & 32,023 & 10.74/21.24 \\
+Standard (N+T+K) & 1,323,058 & 99.70 & 99.8757 & 96.16 & 94.80 & 95.48 & 32,203 & 13.57/38.42 \\
+Sorted (N, 15)   & 1,012,049 & 97.73 & 99.9049 & 97.86 & 96.14 & 96.99 & 31,989 &  2.45/20.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results and choice.}
+Standard blocking with surname and first initial met the validation coverage target with the
+fewest candidates for both source pairs, removing 99.9526\% of possible DBLP pairs and
+99.9626\% of possible ORCID pairs. It also achieved the highest test F1 and the shortest
+total runtime (Table~\ref{tab:blocking-comparison}). At the selected windows, sorted
+neighbourhood generated more candidates, took more than twice as long overall, and retained
+fewer test reference pairs for both targets.
+
+For DBLP, adding titles and tokens increased the candidate count while pair completeness
+stayed at 100\%. Both precision and recall fell, and F1 decreased from 96.54\% to 92.06\%.
+For ORCID, the broadest configuration retained 81 more test reference pairs during blocking
+but yielded 159 fewer true positives and 166 more false positives after matching. Its final
+F1 fell from 97.97\% to 95.48\% even as the total number of accepted correspondences rose
+from 32,083 to 32,203. A larger candidate set can change which pairs are mutual best matches
+by shared titles and which pairs survive greedy one-to-one selection. Given the coverage,
+runtime, and final matching results, we kept standard blocking with surname and first initial
+for both source pairs.
+
+
+
+1 Blocking (which pairs) -> 2 Featurse (how similar?) -> 3 Score (match?) -> 4 Selection (one partner each?)
