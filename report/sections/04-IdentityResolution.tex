@@ -78,4 +78,526 @@ for both source pairs.
 
 
 
-1 Blocking (which pairs) -> 2 Featurse (how similar?) -> 3 Score (match?) -> 4 Selection (one partner each?)
+% Steps: 1 Blocking (which pairs?) -> 2 Features (how similar?) -> 3 Score (match?) -> 4 Selection (one partner each?).
+% The gold standard supplies the labels for step 3; the evaluation follows step 4.
+% Writing rules: active voice, at most 20 words per sentence, one idea per sentence, past tense, the same word for
+% the same thing (record, researcher, candidate pair, feature, score, threshold, correspondence, label, reference
+% pair, gold standard, test set). Sources of all numbers: docs/report-notes/gold-standard.md (run 9136d15e).
+
+% A note for the team that shows in the PDF; remove before submission.
+\providecommand{\flag}[1]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \small\textbf{Note for the team:} #1}}\par\smallskip}
+
+\subsection{Similarity Features}\label{sec:features}
+
+\paragraph{Attributes.}
+We compared each candidate pair on five attributes: name, works, publication years, paper count, and
+affiliation. We agreed on these attributes with the lecturer. We compared works by their titles. We did not use
+DOIs, because the course rules exclude them. We never used the ORCID iD as a feature. We used the ORCID iD only
+to split the researchers, to pick pairs for labelling, and to evaluate.
+
+\paragraph{Normalization.}
+Before the comparison, we folded the case of names, titles, and affiliations. We also removed accents from names.
+We kept only titles with at least four words, as in blocking. We removed common words such as ``university''
+from affiliations. We treated a last publication year after next year as missing. This rule affected 362
+OpenAlex records, with years such as 3020 and 10000.
+
+\paragraph{Features.}
+Table~\ref{tab:features} lists the 24 features. The lecture recommends several features per attribute
+\parencite{peeters2026identity}. The learning algorithm then decides which metric fits an attribute best.
+We therefore computed 11 name features. They cover the metric families of the lecture. These families are
+edit-based, token-based, hybrid, and phonetic metrics.
+
+The name features compare the main names only. OpenAlex lists other people's names among the name variants,
+often co-authors. For 1,764 of the 32,649 OpenAlex records (5.4\%), a variant shared no word with the main
+name. With the variants, a co-author's name reached a Jaro-Winkler similarity of 1.0. One extra feature
+therefore takes the best Jaro-Winkler similarity over all name variants. A matcher can then learn how far to
+trust the variants.
+
+The works features use related records, as the lecture suggests for persons. A shared title occurs in both
+records. The title overlap divides the number of shared titles by the smaller number of titles. The TF-IDF
+cosine compares the words of all titles. In this cosine, rare words count more than common words.
+
+Five works features describe best partners. The best partner of a record is its candidate with the most shared
+titles. A best-partner feature is 1 if the other record of the pair is this partner. The margin counts how
+many more titles the pair shares than the next candidate. Co-authors share titles too, but usually fewer than
+the person.
+
+The year features tolerate differences of up to ten years. The paper count feature divides the smaller count by
+the larger count. The affiliation feature is the overlap coefficient of the affiliation words.
+
+\begin{table}[htbp]
+\caption{The 24 features of a candidate pair. Slide numbers refer to the identity resolution lecture
+\parencite{peeters2026identity}. Name metrics compare the main names of both records.}
+\label{tab:features}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llp{6.2cm}r@{}}
+\toprule
+Attribute & Feature & What it compares & Slide \\
+\midrule
+Name & Jaro-Winkler & characters, with more weight on the first letters & 52 \\
+     & Levenshtein & characters, by the number of edits & 46--48 \\
+     & Jaro & characters, made for names & 49--50 \\
+     & Token Jaccard & words & 56 \\
+     & Trigram Jaccard & character trigrams of the words & 55--56 \\
+     & Monge-Elkan & words, with Jaro similarity inside & 59--60 \\
+     & Extended Jaccard & words that reach a Jaro similarity of 0.85 & 61 \\
+     & Soundex & Soundex codes of the words & 63 \\
+     & K\"olner Phonetik & K\"olner Phonetik codes of the words & 64 \\
+     & TF-IDF cosine & words, with more weight on rare words & 57 \\
+     & Best variant & best Jaro-Winkler over all names and name variants & 52 \\
+\midrule
+Works & Shared titles & number of shared titles & 14 \\
+      & Shared titles, capped & number of shared titles, at most 20 & 14 \\
+      & Title overlap & shared titles divided by the smaller number of titles & 56 \\
+      & Title TF-IDF cosine & words of all titles & 57 \\
+      & Best partner (2) & other record has the most shared titles, seen from each side & -- \\
+      & Mutual best & both records are each other's best partner & -- \\
+      & Margin (2) & lead over the next candidate in shared titles, seen from each side & -- \\
+\midrule
+Years & First year, last year & difference of the years, tolerated up to 10 years & 68 \\
+Paper count & Paper count ratio & smaller count divided by the larger count & 68 \\
+Affiliation & Affiliation overlap & overlap coefficient of the words & 56 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Feature sets.}
+We compared three feature sets. The set \emph{name} contains the 11 name features. The set \emph{name+works}
+adds the 9 works features. The set \emph{all} adds the 4 remaining features.
+
+\paragraph{Implementation.}
+We used PyDI for blocking, one-to-one selection, and evaluation \parencite{pydi}. We computed the features in
+our own code. PyDI's \texttt{FeatureExtractor} compares the candidate pairs one at a time. Our code computes
+each metric for all candidate pairs at once. We timed both on the 12 features that PyDI offers. For all
+1,474,867 DBLP candidate pairs, our code needed 46 seconds. We timed PyDI on samples of up to 100,000 pairs. Its
+time grew linearly with the number of pairs. For all DBLP candidate pairs, PyDI would thus need about 15
+minutes. Our code was about 20 times faster. PyDI also cannot compute 7 of our 24 features. The two TF-IDF
+features need word statistics over all records. The best-partner features depend on the other candidates of a
+record.
+
+\subsection{Gold Standard}\label{sec:gold}
+
+\paragraph{The problem with ORCID labels.}
+A matcher needs labelled pairs for training. Our first gold standard took every label from the ORCID iD. Two
+records with the same iD formed a match. A fixed rule picked the corner cases. The lecture calls such labels
+weak supervision, because their quality is often questionable \parencite{peeters2026identity,ratner2017snorkel}.
+ORCID labels fail on exactly the corner cases. One person can have two iDs. One OpenAlex record can merge
+several people with the same name.
+
+We checked 20 DBLP pairs with different iDs and at least five shared titles. Seven pairs described the same
+person. Ten pairs involved a record that mixed several people. Only three ORCID labels were correct. These
+labels taught the matcher that shared titles say little. On DBLP, the matcher reached a reference-pair F1 of
+78.32\%. A simple baseline that relies on shared titles reached 95.93\%
+(Section~\ref{sec:ir-evaluation}).
+
+\paragraph{Labelling pool.}
+We therefore rebuilt the gold standard from a labelling pool. The labelling pool is the set of candidate pairs
+that we labelled. Blocking had assigned each ORCID iD to train, validation, or test
+(Section~\ref{sec:blocking}). A candidate pair entered the pool only if both records had a valid iD. Both
+researchers also had to be in the same split. Thus no researcher appeared in two splits. These rules left
+544,326 DBLP and 191,424 ORCID candidate pairs.
+
+Per target, we drew two groups of pairs. Here, match and non-match refer to the ORCID label. The test group
+came from the test researchers. It held 100 random matches, 150 random non-matches, and 250 corner cases. These
+shares follow the lecture: 20\% matches, 30\% non-matches, and 50\% corner cases. The second group came from the
+train and validation researchers. It held 250 random pairs in the same shares. Each corner-case strategy added
+its own 250 corner cases to this group. A hash of each pair decided the random draws. The same pairs therefore
+came back after later code changes.
+
+\paragraph{Probes.}
+The lecture recommends finding candidate pairs with several simple matching techniques. This avoids selection
+bias. We call such a technique a probe. A probe chooses one metric per attribute, or none. A rule combines these
+metrics. The rule is either linear with equal weights or non-linear. In the non-linear rule, the name must first
+reach a similarity of 0.8.
+
+Each probe has a threshold $\beta$. At $\beta$, the probe reached its best F1 on the ORCID labels of the train
+researchers. Each probe also has a borderline band below $\beta$, down to a threshold $\alpha$. At $\alpha$, the
+F1 still reached 90\% of the best F1. The lecture suggests that a human reviews such borderline pairs. Probes
+never produced correspondences. They only picked pairs for labelling.
+
+We built 42 probes. Each of 18 metrics formed one probe alone. A base probe combined Jaro-Winkler, title
+overlap, last year, paper count ratio, and affiliation overlap. The 23 remaining probes changed one or two
+settings of the base probe.
+
+\paragraph{Corner-case strategies.}
+We compared three strategies for picking corner cases. The strategy \emph{metric extremes} went through the
+metrics in turn. For each metric, it took the matches with the lowest scores. It also took the non-matches with
+the highest scores. These pairs fill the two corners in the lecture: different-looking matches and
+similar-looking non-matches.
+
+The strategy \emph{boundary pairs} took pairs from the borderline bands of all probes. It ranked them by how
+evenly the probes disagreed. A quota per probe kept a single probe from filling the list.
+
+The strategy \emph{ORCID labels only} reproduced the first gold standard. It picked corner cases with the old
+fixed rule. It labelled all its pairs with the ORCID label, the random pairs included. Our code calls this
+strategy \texttt{id\_rule}.
+
+In the test group, metric extremes and boundary pairs picked 125 corner cases each. All three gold standards
+therefore share one test set.
+
+\begin{table}[htbp]
+\caption{The probes by group. Train F1 uses the ORCID labels of the train researchers. Found counts the corner
+cases of the labelling pool that a probe picked. Unique counts those that no other probe picked. Ranges span the
+probes of a group; unique counts are sums. F1 values are percentages.}
+\label{tab:probes}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{DBLP} & \multicolumn{3}{c}{ORCID} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Probes & Number & Train F1 & Found & Unique & Train F1 & Found & Unique \\
+\midrule
+One name metric alone        & 11 & 21--70 & 55--111 & 107 & 71--94 & 45--167 & 79 \\
+One works metric alone       &  3 & 95--96 & 50--74  &  38 & 83--84 & 44--85  & 22 \\
+One year metric alone        &  2 &  3--30 & 22--96  &  33 & 23--38 & 20--75  & 39 \\
+Paper count ratio alone      &  1 & 13     & 145     &  19 & 26     & 96      & 20 \\
+Affiliation overlap alone    &  1 & 28     & 21      &  14 & 54     & 29      & 16 \\
+\midrule
+Base probe                   &  1 & 88     & 153     &   0 & 77     & 157     &  0 \\
+Base, other name metric      & 10 & 85--93 & 31--332 &   0 & 75--88 & 0--216  &  0 \\
+Base, no name metric         &  1 & 85     & 10      &   0 & 73     & 35      &  0 \\
+Base, other works metric     &  2 & 75--88 & 34--85  &   0 & 66--68 & 74--86  &  0 \\
+Base, no works metric        &  1 & 41     & 18      &   0 & 45     & 42      &  0 \\
+Base, first year             &  1 & 83     & 90      &   0 & 81     & 63      &  7 \\
+Base, no year metric         &  1 & 89     & 176     &   0 & 85     & 54      &  0 \\
+Base, no paper count         &  1 & 88     & 122     &   0 & 83     & 92      &  1 \\
+Base, no affiliation         &  1 & 95     & 53      &   0 & 76     & 187     &  5 \\
+Base, non-linear rule        &  1 & 87     & 60      &   0 & 77     & 126     &  0 \\
+Base, one-to-one selection   &  2 & 88     & 153     &   0 & 77     & 157     &  0 \\
+Base, both changes           &  2 & 87     & 60      &   0 & 77     & 126     &  0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the probes found.}
+Table~\ref{tab:probes} shows which probes found unique corner cases. On DBLP, all 211 unique corner cases came
+from probes with a single metric. On ORCID, 176 of 189 did. The base probe and its variants share most of their
+borderline pairs. Their changes therefore found few unique corner cases. Only three ORCID variants found any.
+These variants used the first year, dropped the affiliation, or dropped the paper count. One-to-one selection
+changed nothing. Probes that differed only in their selection found the same pairs. The variety thus came from
+different metrics, not from small changes to one rule.
+
+\paragraph{LLM labels.}
+We labelled the pool with a large language model (LLM) instead of the ORCID iD. The lecture reports that LLMs
+match entities well without training data. We ran Claude Opus 5.5 by Anthropic through Claude Code, without its
+interactive interface. Each call received a fixed prompt and ten pairs.
+
+For each record, the LLM saw the main name and the name variants. It also saw the affiliation, the first and
+last publication year, and the paper count. It saw up to 20 titles, with the shared titles first. Finally, it
+saw links to the profile pages. The LLM could search the web and open web pages. It never received an ORCID iD
+or a DOI. The prompt told it to ignore iDs on web pages.
+
+The prompt defined the person of an OpenAlex record as its main person. A record that also held a few works of
+others still counted as the same person. The LLM answered same, different, or unsure for each pair. It also gave
+its evidence and a short reason.
+
+In 250 calls, the LLM labelled 2,490 pairs without a failed call. It decided 2,429 pairs from the records alone.
+It needed the web for 61 pairs. It answered unsure for 76 pairs. Pairs that only the old fixed rule had picked
+kept their ORCID label.
+
+\flag{Add citations on LLMs as labellers here. A candidate from slide 88: Peeters et al., Entity Matching using
+Large Language Models, EDBT 2025.}
+
+\paragraph{Checks by people.}
+Six team members checked 260 pairs on a shared web page. Per target, the page held 100 random pairs with an LLM
+label. These pairs measured the accuracy of the LLM. The page also held every test pair whose LLM label differed
+from its ORCID label. These were 25 DBLP pairs and 41 ORCID pairs. A person's answer decided the label of these
+pairs. The page showed the fields that the LLM saw. It hid the LLM label and the ORCID label.
+
+We made 325 checks. Two or three people checked 61 pairs. They disagreed on 6 of these pairs.
+Table~\ref{tab:label-quality} compares the labels with the people's answers. On random pairs, the LLM and the
+ORCID iD agreed with the people equally often. On the test pairs where the two differed, the people mostly sided
+with the LLM. Overall, the LLM agreed with the people on 95.1\% of the pairs. The ORCID iD agreed on 82.7\%.
+
+The ORCID errors ran in both directions. In 15 checked test pairs, different iDs belonged to the same person. In
+15 other test pairs, the same iD appeared on records of different people. The ORCID test pairs were hard to
+decide. Of the 41 such pairs, the LLM was unsure about 27 and the people about 25.
+
+\begin{table}[htbp]
+\caption{Agreement of the LLM labels and the ORCID labels with the people's answers. A pair counts only if both
+answers were sure. Random pairs measure the LLM; the other rows are test pairs where the LLM label and the ORCID
+label differed.}
+\label{tab:label-quality}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Checked pairs & Pairs & LLM agrees & ORCID agrees \\
+\midrule
+DBLP, random pairs            &  96 & 89/93 (95.7\%)   & 89/93 (95.7\%) \\
+ORCID, random pairs           &  98 & 83/86 (96.5\%)   & 83/87 (95.4\%) \\
+DBLP, LLM and ORCID differ    &  25 & 15/18 (83.3\%)   & 5/24 (20.8\%) \\
+ORCID, LLM and ORCID differ   &  41 & 9/9 (100.0\%)    & 5/16 (31.2\%) \\
+\midrule
+All                           & 260 & 196/206 (95.1\%) & 182/220 (82.7\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Combining the labels.}
+A person's answer overrode the LLM label. If two people disagreed, the pair became unsure. We removed all unsure
+pairs. The DBLP test set kept 498 of its 500 pairs. People labelled 61 of them, and the LLM labelled 437. The
+ORCID test set kept 471 pairs. People labelled 49 of them, and the LLM labelled 422. The gold standard of metric
+extremes kept 496 DBLP pairs: 409 for training and 87 for validation. It kept 469 ORCID pairs: 394 for training
+and 75 for validation. Table~\ref{tab:ir-results} gives the sizes for the other strategies.
+
+\flag{The lecture asks to verify more than 500 pairs by hand (slide 34). People checked 260; the LLM labelled the
+rest. We report this as a deviation. Option: check the remaining test pairs by hand (about 860), so that the test
+set is fully manual.}
+
+\subsection{Matching Score}\label{sec:score}
+
+\paragraph{Matchers.}
+We combined each feature set with four matchers. This gave 12 combinations per target. The rule matcher is a
+linearly weighted rule. We set its weights by hand. Name Jaro-Winkler and mutual best each received 0.3. Title
+overlap received 0.2, and shared titles 0.1. Last year and affiliation received 0.05 each. The rule rescaled the
+weights to the features of each feature set.
+
+\flag{Reasoning for the rule weights: pending.}
+
+Logistic regression learns the weights of such a linear rule from the training pairs. The lecture shows this
+learning step for linear rules. Random forest and XGBoost learn non-linear rules. The random forest used 300
+trees and balanced class weights. XGBoost used 300 trees and a learning rate of 0.05.
+
+\flag{Reasoning for 300 trees and the learning rate of 0.05: pending.}
+
+\paragraph{Training and tuning.}
+We trained each matcher on the training pairs of the gold standard. A grid search chose the hyperparameters by
+three-fold cross-validation. All pairs of one OpenAlex record stayed in one fold. A matcher was thus never
+tested on a record from its own training folds. Logistic regression tried three regularization strengths.
+Random forest and XGBoost each tried two depths and two minimum leaf sizes.
+
+Next, we tuned the threshold of each combination on the validation pairs of the gold standard. We chose the
+threshold with the best F1. We ranked the 12 combinations by this F1. A tie went to the higher F1 on all
+candidate pairs of the validation researchers. This second F1 uses the ORCID iD as truth, as in
+Section~\ref{sec:blocking}.
+
+\begin{table}[htbp]
+\caption{All combinations, trained on the gold standard of metric extremes. Gold F1 uses the validation pairs of
+the gold standard. All-pairs F1 uses all candidate pairs of the validation researchers, with the ORCID iD as
+truth. Both use the threshold tuned on the validation pairs. Values are percentages; bold marks the winner.}
+\label{tab:matchers}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{DBLP} & \multicolumn{2}{c}{ORCID} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Feature set & Matcher & Gold F1 & All-pairs F1 & Gold F1 & All-pairs F1 \\
+\midrule
+name       & rule                & 84.21 &  9.76 & 79.55 & 76.87 \\
+           & logistic regression & 92.56 & 50.28 & 91.67 & 84.60 \\
+           & random forest       & 92.56 & 51.60 & 91.84 & 89.78 \\
+           & XGBoost             & 93.33 & 52.93 & 92.78 & 90.02 \\
+\midrule
+name+works & rule                & 96.30 & 95.41 & 91.09 & 83.10 \\
+           & logistic regression & 98.25 & 63.76 & 96.70 & 95.28 \\
+           & random forest       & 100.00 & 80.10 & 98.92 & 95.40 \\
+           & XGBoost             & 100.00 & 77.14 & \textbf{98.92} & \textbf{97.11} \\
+\midrule
+all        & rule                & 96.30 & 95.39 & 86.79 & 37.44 \\
+           & logistic regression & 98.25 & 59.57 & 97.78 & 94.11 \\
+           & random forest       & \textbf{100.00} & \textbf{93.81} & 98.92 & 95.90 \\
+           & XGBoost             & 99.10 & 80.86 & 98.92 & 96.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.}
+Table~\ref{tab:matchers} shows all combinations. On DBLP, the name features alone failed on all pairs. Their
+all-pairs F1 stayed between 9.76\% and 52.93\%. Names cannot separate people with the same name. The works
+features raised every matcher.
+
+Three DBLP combinations reached a perfect F1 on the 87 validation pairs. The tie rule chose the random forest
+with all features. Its all-pairs F1 was 93.81\%. The rule matcher with name and works features reached 95.41\% on
+all pairs. It lost, because it missed matches among the 87 validation pairs. These 87 pairs were too few to
+separate the best matchers. The tie rule therefore made the real choice.
+
+The DBLP random forest relied mostly on works features. The margin on the OpenAlex side had the highest
+importance, with 0.18. The title TF-IDF cosine followed with 0.16. All name features together reached about
+0.09. On ORCID, four combinations tied at 98.92\% on the validation pairs. XGBoost with name and works features
+won the tie. It relied mostly on the best partner, with 0.40, and the best name variant, with 0.31.
+
+\subsection{Selection}\label{sec:selection}
+
+\paragraph{Threshold.}
+The winning matcher scored all candidate pairs. For DBLP, these were 1,474,867 pairs. We then chose the threshold
+again, now on all candidate pairs of the validation researchers. We tried the tuned threshold and ten values
+from 0.1 to 0.95. For DBLP, the best threshold was 0.6 instead of the tuned 0.29.
+
+This shift shows the selection bias that the lecture warns about. The gold standard is not a random sample of
+candidate pairs. About 40\% of its pairs are matches, and half of its pairs are corner cases. Among all
+candidate pairs of the validation researchers, only about 4\% are matches. At 0.29, the random forest made no
+error on the 31 non-matches among the validation pairs. On all candidate pairs, however, 289 non-matches scored
+above 0.29. That is about 0.6\% of the non-matches. Such a rate is invisible in 31 pairs. At 0.6, only 144
+non-matches scored above the threshold.
+
+\paragraph{One-to-one selection.}
+Next, we compared four selections at the chosen threshold. Local matching kept every pair above the threshold.
+The three other selections kept at most one partner per record. PyDI's
+\texttt{GreedyOneToOneMatchingAlgorithm} sorted the pairs by score. It then kept a pair if neither record had a
+partner yet. \texttt{MaximumBipartiteMatching} and \texttt{StableMatching} provided the two global selections of
+the lecture. Stable matching leaves no two records that prefer each other over their partners.
+
+\begin{table}[htbp]
+\caption{Selections at the chosen threshold: 0.6 for DBLP and 0.5 for ORCID. All candidate pairs of the
+validation researchers serve as data. The ORCID iD serves as truth. Values are percentages.}
+\label{tab:selection}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{DBLP} & \multicolumn{3}{c}{ORCID} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Selection & P & R & F1 & P & R & F1 \\
+\midrule
+Local (all above threshold) & 93.89 & 98.66 & 96.21 & 97.86 & 96.44 & 97.14 \\
+Greedy                      & 94.64 & 98.44 & \textbf{96.50} & 99.25 & 95.72 & 97.45 \\
+Bipartite (PyDI)            & 94.67 & 98.22 & 96.41 & 99.30 & 95.88 & \textbf{97.56} \\
+Stable                      & 94.64 & 98.44 & 96.50 & 99.42 & 95.67 & 97.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:selection} shows that every one-to-one selection beat local matching. One-to-one selection removes
+second-best partners. On DBLP, greedy and stable matching reached the same result. Greedy matching won, because
+it came first in our list. On ORCID, bipartite matching won by 0.05 points. The three one-to-one selections
+differed by at most 0.11 points.
+
+Note that PyDI's bipartite matching differs from the lecture. The lecture defines it as the pairs with the
+maximal sum of similarity values. PyDI's documentation promises the same. Its code, however, calls the
+Hopcroft--Karp algorithm of NetworkX. This algorithm maximizes the number of pairs and ignores the scores. PyDI
+uses a weighted matching only when both sides share record identifiers. Our identifiers never overlap. Our
+bipartite results thus show the largest set of one-to-one pairs above the threshold. We kept PyDI's
+implementation.
+
+\paragraph{Example.}
+Table~\ref{tab:example} follows one OpenAlex record through all steps. The record describes Wenjie Li at the Hong
+Kong Polytechnic University. Blocking found 511 DBLP candidates with the key ``li w''. Two of them carry exactly
+the name Wenjie Li. Both reach a Jaro-Winkler similarity of 1.0. Only one of them shares titles and the
+affiliation with the OpenAlex record. The random forest gave this candidate pair a score of 0.92. It gave the
+namesake a score of 0.02. Only the first pair passed the threshold of 0.6. Greedy matching kept it, because both
+records were still free. Both records carry the same ORCID iD, so the correspondence is correct. The name could
+not decide this case. The shared works did.
+
+\begin{table}[htbp]
+\caption{One OpenAlex record: Wenjie Li, Hong Kong Polytechnic University. Of its 511 DBLP candidates, two
+carry the same name.}
+\label{tab:example}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+& DBLP \texttt{33/3999-2} & DBLP \texttt{33/3999-8} \\
+\midrule
+DBLP affiliation & Hong Kong Polytechnic University & Tsinghua University \\
+Name Jaro-Winkler & 1.00 & 1.00 \\
+Shared titles & 9 & 0 \\
+Title TF-IDF cosine & 0.17 & 0.04 \\
+Mutual best & yes & no \\
+First year, last year & 1.00, 1.00 & 0.00, 1.00 \\
+Affiliation overlap & 1.00 & 0.00 \\
+\midrule
+Score (random forest) & 0.92 & 0.02 \\
+Above threshold 0.6 & yes & no \\
+Correspondence & yes & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation}\label{sec:ir-evaluation}
+
+\paragraph{Measures.}
+We measured precision, recall, and F1 on the test researchers in two ways. The first measure is the
+reference-pair F1. It compares the correspondences with the reference pairs of the test researchers. Reference
+pairs that blocking missed count as missed matches. Section~\ref{sec:blocking} uses the same measure. The ORCID
+iD is the truth here, including its errors.
+
+The second measure is the test-set F1. It uses the test set of 498 DBLP and 471 ORCID pairs. People and the LLM
+labelled this test set. PyDI's \texttt{EntityMatchingEvaluator} computed this measure. The test set is the same
+for all strategies. Only the final evaluation read it.
+
+As a baseline, we used the title partner. The title partner of a record is its mutual best partner with at least
+five shared titles. This baseline needs no training.
+
+\paragraph{Runs.}
+We ran the pipeline once per corner-case strategy. The features, matchers, and selections stayed the same in all
+runs. Only the gold standard differed. Table~\ref{tab:ir-results} shows the results. It also shows the first run,
+which used ORCID labels and older features.
+
+\begin{table}[htbp]
+\caption{Results per gold standard. Gold pairs gives training and validation pairs. Validation is the F1 on all
+candidate pairs of the validation researchers. Reference and test set are the two test measures. Values are
+percentages; bold marks the best per column.}
+\label{tab:ir-results}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{DBLP} & \multicolumn{4}{c}{ORCID} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Gold standard & Gold pairs & Valid. & Ref. & Test set & Gold pairs & Valid. & Ref. & Test set \\
+\midrule
+First run (ORCID labels)   & 1,094/205 & 78.40 & 78.32 & --    & 927/187  & \textbf{97.86} & \textbf{97.95} & -- \\
+ORCID labels only          & 432/68   & 87.86 & 89.32 & 86.06 & 396/68   & 97.82 & 97.71 & 95.98 \\
+Boundary pairs             & 413/79   & 96.09 & 96.75 & \textbf{97.46} & 411/78   & 97.16 & 97.02 & 96.21 \\
+Metric extremes            & 409/87   & \textbf{96.50} & \textbf{96.93} & \textbf{97.46} & 394/75 & 97.56 & 97.67 & \textbf{96.94} \\
+\midrule
+Title-partner baseline     & --       & --    & 95.93 & 94.01 & --       & --    & 73.90 & 74.64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Choice of the gold standard.}
+We chose the winning gold standard by validation F1, without the test set. On DBLP, metric extremes won. On
+ORCID, ORCID labels only led by 0.26 points. Our pipeline uses one strategy for both targets. We therefore took
+the best mean over both targets. Metric extremes reached 97.03\%, boundary pairs 96.63\%, and ORCID labels only
+92.84\%. The ORCID lead of 0.26 points lies within noise. On the test set, metric extremes was best or tied on
+both targets. The final matchers were a random forest on all features for DBLP. For ORCID, it was XGBoost on
+name and works features.
+
+\paragraph{Features versus labels.}
+On DBLP, the first run reached a reference-pair F1 of 78.32\%. The run with ORCID labels only reached 89.32\%.
+Both runs used ORCID labels and the same fixed rule. The first run even had a larger gold standard. The new
+features thus caused this gain. Metric extremes then reached 96.93\%. This second gain came from the checked
+labels. With ORCID labels only, the DBLP matcher reached a recall of 76.60\% on the test set. With metric
+extremes, it reached 95.39\%. On ORCID, the three strategies differed by at most 0.69 points in reference-pair
+F1. ORCID records list few titles. Their ORCID labels were also mostly correct.
+
+\paragraph{Errors.}
+On DBLP, the reference-pair precision was 95.24\%. The test-set precision was 99.63\%. Over all records, the
+matcher made 566 correspondences that contradict the ORCID iD. In 526 of them, both records had the same name.
+Many of these pairs shared dozens of titles. Our label checks suggest that many are one person with two iDs. The
+reference-pair F1 thus probably understates the DBLP precision.
+
+On ORCID, recall was the weak side. Over all records, the matcher missed 1,329 reference pairs. Blocking had never
+compared 508 of them. Another 752 missed pairs shared no title. Many ORCID records list few or no works. The
+matcher then has little more than the name.
+
+\paragraph{Correspondences.}
+The final run produced 12,294 DBLP and 31,431 ORCID correspondences. They connect 75,609 records in 31,884
+clusters. Each cluster holds one OpenAlex record and at most one record per target. 11,841 clusters hold one
+record from each source. The lecture warns that wrong correspondences create large clusters. Our one-to-one
+selection rules out such clusters.
+
+528 DBLP correspondences have a DBLP record without an ORCID iD. The reference-pair F1 cannot assess these
+correspondences. Every ORCID record has an iD.
+
+\flag{Hand check of 50 random correspondences whose DBLP record has no iD: result pending (Hazar). Report the
+share of correct correspondences here.}
+
+\paragraph{Limitations.}
+People checked 260 pairs, fewer than the 500 that the lecture suggests. The LLM labelled the remaining pairs. We
+measured its agreement with the people at 95.1\%. We did not compute a learning curve. We therefore cannot say
+whether more labels would help. The 87 validation pairs could not separate the best DBLP matchers. We set the
+number of trees and the learning rate by hand.
