@@ -359,13 +359,24 @@ linearly weighted rule. We set its weights by hand. Name Jaro-Winkler and mutual
 overlap received 0.2, and shared titles 0.1. Last year and affiliation received 0.05 each. The rule rescaled the
 weights to the features of each feature set.
 
-\flag{Reasoning for the rule weights: pending.}
+We based the weights on three considerations. The name received 0.3, as in the example rule of the lecture. The
+works received 0.6 in total, because shared works are the strongest evidence. The title-partner baseline alone
+reached a reference-pair F1 of 95.93\% on DBLP. Years and affiliation received little weight. They are often
+missing, and they change during a career.
 
 Logistic regression learns the weights of such a linear rule from the training pairs. The lecture shows this
 learning step for linear rules. Random forest and XGBoost learn non-linear rules. The random forest used 300
 trees and balanced class weights. XGBoost used 300 trees and a learning rate of 0.05.
 
-\flag{Reasoning for 300 trees and the learning rate of 0.05: pending.}
+We set these values by hand and checked them afterwards. We retrained both learners on the same gold standard.
+The random forest used 100, 300, and 1,000 trees. XGBoost used learning rates of 0.05, 0.1, and 0.3. We then
+applied the threshold sweep of Section~\ref{sec:selection}. Across these values, the validation F1 on all pairs
+changed by at most 0.57 points. With 1,000 trees, the random forest gained at most 0.10 points over 300 trees.
+It took about three times as long. The learning rate changed the F1 by at most 0.40 points. The hand-set values
+were thus not critical.
+
+At the threshold tuned on the gold standard, the F1 on all pairs varied much more. For XGBoost on DBLP, it
+ranged from 26.32\% to 80.86\%. The threshold sweep on all pairs removed this instability.
 
 \paragraph{Training and tuning.}
 We trained each matcher on the training pairs of the gold standard. A grid search chose the hyperparameters by
@@ -600,4 +611,4 @@ share of correct correspondences here.}
 People checked 260 pairs, fewer than the 500 that the lecture suggests. The LLM labelled the remaining pairs. We
 measured its agreement with the people at 95.1\%. We did not compute a learning curve. We therefore cannot say
 whether more labels would help. The 87 validation pairs could not separate the best DBLP matchers. We set the
-number of trees and the learning rate by hand.
+number of trees and the learning rate by hand. Other values changed the F1 by less than one point.

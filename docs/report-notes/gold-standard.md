@@ -183,3 +183,41 @@ promises the matching with the maximum total weight, but `cluster` calls `networ
 `max_weight_matching` only when the two sides share ids, and ours never do (seed records are positive integers,
 target records negative). So `bipartite` keeps the largest set of 1:1 pairs above the threshold, not the best-scored
 one. We keep PyDI's implementation and note the difference; `stable` and `greedy` do use the scores.
+
+## Sensitivity of the hand-set settings
+
+`scripts/matcher_sensitivity.py` (2026-11-17) retrained the learners on the gold standard of `metric` (run
+`9136d15e`) with other values of the two settings set by hand. "Best" is the F1 on all pairs of the validation
+people after the threshold sweep of `decide_matches` (local selection), "tuned" the same F1 at the threshold
+tuned on the validation gold pairs. The 300-tree and 0.05 rows reproduce the run's numbers.
+
+| Target | Features | Matcher | Setting | Gold F1 | All pairs, tuned | All pairs, best |
+|---|---|---|---|---:|---:|---:|
+| DBLP | name_works | random_forest | 100 trees | 99.10 | 89.13 | 95.39 |
+| DBLP | name_works | random_forest | 300 trees | 100.00 | 80.10 | 95.96 |
+| DBLP | name_works | random_forest | 1000 trees | 100.00 | 79.49 | 95.80 |
+| DBLP | name_works | xgboost | learning rate 0.05 | 100.00 | 77.14 | 95.49 |
+| DBLP | name_works | xgboost | learning rate 0.1 | 100.00 | 70.00 | 95.27 |
+| DBLP | name_works | xgboost | learning rate 0.3 | 100.00 | 59.83 | 95.48 |
+| DBLP | all | random_forest | 100 trees | 100.00 | 93.73 | 95.98 |
+| DBLP | all | random_forest | 300 trees | 100.00 | 93.81 | 96.21 |
+| DBLP | all | random_forest | 1000 trees | 100.00 | 94.00 | 96.24 |
+| DBLP | all | xgboost | learning rate 0.05 | 99.10 | 80.86 | 96.32 |
+| DBLP | all | xgboost | learning rate 0.1 | 99.12 | 26.32 | 96.27 |
+| DBLP | all | xgboost | learning rate 0.3 | 98.21 | 71.67 | 95.98 |
+| ORCID | name_works | random_forest | 100 trees | 98.92 | 95.70 | 96.96 |
+| ORCID | name_works | random_forest | 300 trees | 98.92 | 95.40 | 97.07 |
+| ORCID | name_works | random_forest | 1000 trees | 97.83 | 95.10 | 97.12 |
+| ORCID | name_works | xgboost | learning rate 0.05 | 98.92 | 97.11 | 97.14 |
+| ORCID | name_works | xgboost | learning rate 0.1 | 98.92 | 97.07 | 97.10 |
+| ORCID | name_works | xgboost | learning rate 0.3 | 98.92 | 97.06 | 97.08 |
+| ORCID | all | random_forest | 100 trees | 98.92 | 95.93 | 96.12 |
+| ORCID | all | random_forest | 300 trees | 98.92 | 95.90 | 95.90 |
+| ORCID | all | random_forest | 1000 trees | 98.92 | 96.00 | 96.00 |
+| ORCID | all | xgboost | learning rate 0.05 | 98.92 | 96.60 | 97.10 |
+| ORCID | all | xgboost | learning rate 0.1 | 98.92 | 96.30 | 97.06 |
+| ORCID | all | xgboost | learning rate 0.3 | 98.92 | 96.64 | 96.70 |
+
+After the sweep the F1 moves by at most 0.57 points across the values; 1,000 trees gain at most 0.10 points over
+300 at about three times the time. At the tuned threshold the F1 swings widely (XGBoost on DBLP, all features:
+26.32 % to 80.86 %), another sign that thresholds tuned on the gold pairs do not carry over to all pairs.
