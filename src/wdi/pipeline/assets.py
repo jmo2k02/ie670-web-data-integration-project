@@ -25,6 +25,8 @@ from wdi.identity_resolution import (blocking, combine_scores, decide_matches, e
 from wdi.identity_resolution.records import TARGETS
 from wdi.pipeline.stages import Source, Stage, StageRun, full_name, in_env
 
+from wdi.data_fusion import datafusion
+
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
     dg.TableColumn('author_id', 'string', description='Short OpenAlex author ID; joins to the original export'),
     dg.TableColumn('works', 'array<object>', description='At most 50 works in the saved 10-year window; [] means successfully collected with none. Coauthors unknown.'),
@@ -386,6 +388,14 @@ def matching_evaluation_stage(run: StageRun) -> dict:
 
     return per_target(res, numbers)
 
+def data_fusion_stage(run: StageRun) -> dict:
+    same_inputs(run, "decide_matches", ["gold_standard"])
+    same_inputs(run, "gold_standard", RECORDS)  # the correspondences name the records of these versions
+    orcid = run.input("orcid_unified", "orcid.jsonl") if run.version("orcid_unified") else None
+    return datafusion.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"),
+                          run.input("dblp_unified", "dblp.jsonl"), orcid,
+                          run.input("decide_matches", "correspondences.jsonl"), run.out_dir, say(run))
+
 
 STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
@@ -505,6 +515,15 @@ STAGES = [
                       "matcher and the title-partner baseline on the shared test set and on all pairs of the test "
                       "people, what it gets wrong (evaluation.json), and correspondences to check by hand. The models "
                       "of combine_scores come through decide_matches."),
+    Stage("data_fusion", data_fusion_stage,
+        inputs=["decide_matches", "gold_standard", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
+        optional=["orcid_unified"],
+        skip_without=["decide_matches", "gold_standard", "openalex_recent_unified", "dblp_unified"],
+        outputs={name: f"data_fusion/{name}" for name in datafusion.OUTPUTS},
+        code=["data_fusion/datafusion.py"], records=(datafusion.FUSED_AUTHORS, "_id"), group=FUSION,
+        description="One record per matched author, fused from OpenAlex, DBLP and ORCID along the correspondences "
+                    "of decide_matches. Works are merged by DOI, then by normalized title and year; OpenAlex works "
+                    "that neither DBLP nor ORCID confirm are dropped, unless the author has no works there."),
 ]
 
 # --- dev samples -----------------------------------------------------------------------------------
