@@ -140,3 +140,13 @@ def test_people_check_a_random_sample_per_target_and_every_test_disagreement():
     page = labels.page_pairs(chosen)
     assert page[0]["k"] == labels.page_key(ids[0]) and len(page[0]["k"]) == 12
     assert not {"id_label", "split", "part", "probes", "reason", "label"} & set(page[0])
+
+
+def test_people_label_every_test_pair_nobody_checked_yet():
+    rows = [pair(i) for i in range(10)] + [{**pair(i), "split": "train"} for i in range(10, 15)]
+    pairs = {r["pair_id"]: r for r in rows}
+    checked = {"dblp|t1|A1", "dblp|t2|A2", "dblp|t11|A11"}
+    rest = labels.rest_of_test(pairs, checked)
+    ids = [r["pair_id"] for r in rest]
+    assert set(ids) == {f"dblp|t{i}|A{i}" for i in range(10)} - checked
+    assert ids == [r["pair_id"] for r in labels.rest_of_test(dict(reversed(pairs.items())), checked)]

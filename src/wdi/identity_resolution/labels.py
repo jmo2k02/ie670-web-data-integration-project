@@ -149,6 +149,14 @@ def to_check(pairs: dict[str, dict], llm: dict[str, str], per_target: int = 100,
     return [pairs[p] for p in sorted(chosen, key=lambda p: key(p, "order"))]
 
 
+
+def rest_of_test(pairs: dict[str, dict], checked: set[str], seed: int = 42) -> list[dict]:
+    """The test pairs no person has checked yet (checked: the pair_ids of label_checks), so that people label the
+    whole test set by hand. In a random but fixed order, so each labeller's block mixes targets and parts."""
+    rest = [p for p, r in pairs.items() if r["split"] == "test" and p not in checked]
+    order = lambda p: hashlib.sha1(f"{seed}|order|{p}".encode()).hexdigest()
+    return [pairs[p] for p in sorted(rest, key=order)]
+
 def page_pairs(pairs: list[dict]) -> list[dict]:
     """The labelling page's data: per pair its key, its pair_id (to write label_checks) and the display fields the LLM
     read (shown). Not the iD label, the split, the part or the LLM's answer: the people check blind."""
