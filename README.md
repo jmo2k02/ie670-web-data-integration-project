@@ -181,6 +181,35 @@ options are in the sections of the same names in `config.yaml`. While `openalex_
 have no official version, select them in the same run: `prod/openalex_recent_unified`, `prod/orcid_unified`,
 `prod/blocking` and the matching stages.
 
+### Fusion cluster sizes
+
+In Dagster, click **Reload definitions**, then find `dev/cluster_sizes` or `prod/cluster_sizes` under
+**Data Fusion** in **Lineage**. Select the asset and materialize it directly. The materialization's
+**record preview** shows the full distribution, and both report files are saved with the asset version.
+The `run_pipeline` job excludes this asset. By default it reads inputs from the same run or official versions.
+To report on an existing snapshot, open the asset's Launchpad and set `decision_version` to the full saved
+`decide_matches` version ID. Dagster resolves the OpenAlex seed from that version's lineage and records both
+input versions on the materialization. For example, select only `prod/cluster_sizes` and use this run config:
+
+```yaml
+ops:
+  prod__cluster_sizes:
+    config:
+      decision_version: "prod/decide_matches@20261111-144853-0e7d2acf"
+```
+
+Use `openalex_recent.jsonl` from the same seed version that the `correspondences.jsonl` run used:
+
+```bash
+uv run python -m wdi.identity_resolution.cluster_sizes path/to/openalex_recent.jsonl \
+  path/to/correspondences.jsonl --out-dir data/cluster_sizes
+```
+
+The script prints the distribution and writes `cluster_size_distribution.csv` and `clusters.jsonl`.
+PyDI groups all OpenAlex seeds and their linked DBLP and ORCID records into connected components.
+Unmatched OpenAlex seeds form singleton groups. `openalex_ids` lists the seeds in each group and
+`shared_targets` identifies target records linked to multiple seeds. `openalex_id` is set for groups with exactly one seed.
+
 ## Overlap
 
 `overlap` measures what the abstract describes, with the ORCID iD used only for checking:
