@@ -22,6 +22,7 @@ STAGES = [d for d in DATASETS.values() if isinstance(d, Stage)]
 def definitions(env: str) -> dg.Definitions:
     sources = [s for s in SOURCES if s.env == env]
     stages = [s for s in STAGES if s.env == env]
+    pipeline_stages = [s for s in stages if s.short != "cluster_sizes"]
     what = "the full data" if env == "prod" else "small samples of the official prod data"
     reports = dg.AssetSpec(asset_key(f"{env}/comparison_reports"), group_name=f"{env}_{REPORTS}", kinds={"markdown"},
                            description="Reports of the compare_versions job, one materialization per report.")
@@ -29,11 +30,11 @@ def definitions(env: str) -> dg.Definitions:
         assets=[*map(source_spec, sources), *map(stage_asset, stages), reports],
         jobs=[
             dg.define_asset_job("run_pipeline",
-                                selection=dg.AssetSelection.assets(*(asset_key(s.name) for s in stages)),
+                                selection=dg.AssetSelection.assets(*(asset_key(s.name) for s in pipeline_stages)),
                                 config={"ops": {op_name(s.name): {"config": {**CONFIG.get(s.config, {}), "force": False}}
-                                                for s in stages if s.config}},
-                                description=f"Run all {env} stages, on {what}. Unchanged stages reuse their "
-                                            f"existing version."),
+                                                for s in pipeline_stages if s.config}},
+                                description=f"Run the {env} pipeline on {what}. Unchanged stages reuse their "
+                                            "existing version. Materialize cluster_sizes separately."),
             *(refresh_job(s) for s in sources if s.refresh),
             *([register_job({s.name: s for s in sources})] if sources else []),
             promote_job(DATASETS, env),
