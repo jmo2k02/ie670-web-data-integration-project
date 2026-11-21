@@ -136,7 +136,7 @@ gold_standard:
 combine_scores:
   # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in
   # src/wdi/identity_resolution/similarity_metrics.py.
-  feature_sets: [name, name_works, all]
+  feature_sets: [name, name_works, all, all_context]
   matchers: [rule, logreg, random_forest, xgboost]
   # Weights of the rule matcher (slide 11); only those of the features of the feature set are used, scaled to sum 1.
   rule_weights:
