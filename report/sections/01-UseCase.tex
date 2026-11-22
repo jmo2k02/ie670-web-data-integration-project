@@ -1,54 +1,33 @@
-% !TeX root = main.tex
+% !TeX root = ../main.tex
 
 \section{Use case}
 
-People Data Labs (PDL) sells person profiles that it builds by merging records about the same
-person from many sources. We want to learn how such an aggregator works by building one ourselves
-from open web sources, and to see how close we get to the commercial product. In the terms of the
-lecture, PDL performs materialized integration: it copies the data of many sources into one data
-set with a single schema and a single representation of each real-world entity
-\parencite[slides 13, 45]{peeters2026intro}.
+People Data Labs (PDL) builds person profiles from multiple sources. We want
+to build profiles of AI researchers from open scholarly data and compare
+them with PDL's profiles. We follow the integration process from the lecture
+and translate the sources into a common schema, link records about the same
+person, and group them for fusion \parencite[slides 13, 35]{peeters2026intro}.
 
+The 32,649 authors in our OpenAlex export form the \emph{seed}. We aim to
+produce one profile for each seed record. The matching run compares the seed
+with 95,312 DBLP records and 32,603 ORCID records, counted before blocking.
+A DBLP or ORCID record can enrich a profile only if it links to an OpenAlex
+record. DBLP contributes publication histories and homepages, ORCID adds
+self-reported information such as affiliations, and OpenAlex provides
+citation counts and h-indices.
 
-We focus on AI researchers. OpenAlex provides the population of our fused data
-set: from our OpenAlex export we take the 44,902 authors who have at least
-20\,\% of their topics in the subfields Artificial Intelligence and Computer
-Vision. We call them the \emph{seed}. DBLP and ORCID enrich the seed: a DBLP or
-ORCID record enters the fused data set only if it matches a seed researcher.
-The fused data set therefore holds 44,902 researchers, well below 100,000,
-although our ORCID collection alone contains 808,972 researchers. This is also
-how PDL's Person Enrichment API works: it takes a known person and adds what
-other sources know about them. The three sources differ in all the ways the lecture
-distinguishes \parencite[slides 24--30]{peeters2026intro}. Technically, DBLP is an XML dump, ORCID a
-REST API and OpenAlex a JSON export, each with its own interface. Structurally, one source stores a name as one string and another splits it into given and family name, and affiliations are a dated history in
-one source and a free-text note in another. Semantically, the same researcher appears under
-different name spellings, one name can belong to several people (DBLP numbers them, as in
-``Wei Wang 0001''), and OpenAlex sometimes merges different people into one profile.
+Names alone are often ambiguous. A researcher may publish under several
+spellings, and several researchers can share a name. DBLP distinguishes
+namesakes with suffixes such as \emph{Wei Wang 0001}, while OpenAlex sometimes
+merges different people into one record. We compare names and publication
+titles and test whether publication years, paper counts and affiliations
+improve matching. ORCID iDs are used to split records, sample pairs for
+labelling and provide reference pairs for evaluation. Manual labelling of
+the DBLP and ORCID test sets is underway.
 
-Integration gives one record per researcher with identity (name, name variants,
-ORCID iD), career (current affiliation, country, homepage) and output and impact
-(works with title, DOI, year and venue, paper count, first and last publication
-year, citation count, h-index). For the comparison we draw a random sample of
-about 100 fused records and query PDL's Person Enrichment API with the fused
-name and affiliation of each person. We measure coverage (how many of them PDL
-finds), completeness (fill rate of the attributes both sides have, such as
-current employer, country and profile links) and correctness (which side is
-right when they disagree, checked by hand against the researcher's homepage).
-
-The project follows the integration process of the lecture: schema mapping and
-data translation, identity resolution and data fusion
-\parencite[slides 35]{peeters2026intro}. For identity resolution, the name alone is not
-enough: common names such as ``Wei Wang'' belong to many researchers, and only
-22\,\% of the DBLP records carry an affiliation. We therefore compare the
-publications of two records. The OpenAlex export contains no publications, so we
-fetch the works of each seed researcher through the OpenAlex API. We compare
-records with attribute-specific similarity metrics on the name (including name
-variants), the overlap of their work titles, the first and last publication year
-and, where available, the overlap of their co-authors. Two records of the same
-person share many work titles and co-authors; two different people with the same
-name rarely do. The ORCID iD is not a matching attribute. We remove it before
-matching and use it only to evaluate the matching: 58\,\% of the DBLP and
-78\,\% of the OpenAlex researchers carry an iD, so pairs of records with the
-same or with different iDs give us labelled matches and non-matches for a test
-set. For data fusion we assess the quality of the values and apply conflict
-resolution functions \parencite[slides 43]{peeters2026intro}.
+For the comparison with PDL, we plan to sample about 100 fused profiles and
+query the Person Enrichment API using each researcher's name and affiliation.
+We will measure how often PDL finds the researcher and compare fill rates
+for fields available from both sources, such as current employer and country.
+Where values disagree, we will check the researcher's homepage or
+institutional profile.
