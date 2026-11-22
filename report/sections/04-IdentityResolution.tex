@@ -214,15 +214,15 @@ partner (0.40) and the best name variant (0.31).
 % % % % % % % % % % % % % %
 \subsection{Selection}\label{sec:selection}
 
-The winning matcher scored all candidate pairs. We then chose the threshold again, on all candidate pairs of the
+The winning matchers scored all candidate pairs: the random forest with all features for DBLP, and XGBoost with
+name and works features for ORCID. We then chose the threshold again, on all candidate pairs of the
 validation researchers. For DBLP, the best threshold was 0.6 instead of the gold threshold of 0.29. This shift shows the
 selection bias that the lecture warns about. About 40\% of the gold pairs are matches, but only about 4\% of all
 candidate pairs. At 0.29, the random forest made no error on the 31 non-matches among the validation pairs. On all
 candidate pairs, however, 289 non-matches scored above 0.29, and only 144 above 0.6. At this threshold, we compared
 local matching, which kept every pair above it, with PyDI's greedy, maximum bipartite, and stable matching. These
 kept at most one partner per record and all beat local matching. On DBLP, greedy matching reached 96.50\% against
-96.21\%, and the three differed by at most 0.11 points. Unlike the lecture, PyDI's bipartite matching ignores the
-scores when the record identifiers of both sides never overlap, as in our data.
+96.21\%, and the three differed by at most 0.11 points.
 
 % % % % % % % % % % % % % %
 % 4.6 Evaluation          %
