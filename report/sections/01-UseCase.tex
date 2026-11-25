@@ -1,0 +1,33 @@
+% !TeX root = ../main.tex
+
+\section{Use case}
+
+People Data Labs (PDL) builds person profiles from multiple sources. We want
+to build profiles of AI researchers from open scholarly data and compare
+them with PDL's profiles. We follow the integration process from the lecture
+and translate the sources into a common schema, link records about the same
+person, and group them for fusion \parencite[slides 13, 35]{peeters2026intro}.
+
+The 32,649 authors in our OpenAlex export form the \emph{seed}. We aim to
+produce one profile for each seed record. The matching run compares the seed
+with 95,312 DBLP records and 32,603 ORCID records, counted before blocking.
+A DBLP or ORCID record can enrich a profile only if it links to an OpenAlex
+record. DBLP contributes publication histories and homepages, ORCID adds
+self-reported information such as affiliations, and OpenAlex provides
+citation counts and h-indices.
+
+Names alone are often ambiguous. A researcher may publish under several
+spellings, and several researchers can share a name. DBLP distinguishes
+namesakes with suffixes such as \emph{Wei Wang 0001}, while OpenAlex sometimes
+merges different people into one record. We compare names and publication
+titles and test whether publication years, paper counts and affiliations
+improve matching. ORCID iDs are used to split records, sample pairs for
+labelling and provide reference pairs for evaluation. Manual labelling of
+the DBLP and ORCID test sets is underway.
+
+For the comparison with PDL, we plan to sample about 100 fused profiles and
+query the Person Enrichment API using each researcher's name and affiliation.
+We will measure how often PDL finds the researcher and compare fill rates
+for fields available from both sources, such as current employer and country.
+Where values disagree, we will check the researcher's homepage or
+institutional profile.

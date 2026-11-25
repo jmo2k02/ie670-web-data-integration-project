@@ -87,3 +87,49 @@ review.
 28 pair assessments from inspection of the local records, including unresolved cases, were recorded in two
 `spot_review.csv` files of that local run. This small audit is separate from the measured ORCID reference results
 and from the instructor's full manually verified gold standard.
+
+## Comparing StandardBlocker and SortedNeighbourhoodBlocker
+
+Run the standalone experiment with the three unified JSONL snapshots:
+
+```bash
+uv run python -m wdi.identity_resolution.blocking_experiment \
+  --seed path/to/openalex_recent.jsonl --dblp path/to/dblp.jsonl \
+  --orcid path/to/orcid.jsonl --out-dir outputs/blocking/comparison
+```
+
+Both PyDI blockers start with the same surname and first-initial keys, including aliases and both name
+orders. The experiment also scores both cumulative StandardBlocker configurations that add shared titles
+and rare name tokens. Each additional route contributes its own candidate pairs to the union.
+For sorted neighbourhood, PyDI sorts the combined key rows and scans up to 5, 15, or 30 rows ahead from
+each row. Rows from opposite sources yield candidate pairs. Aliases can give a researcher multiple rows.
+The experiment selects the window on validation using the existing pair-completeness and candidate-count
+rule. It tunes the weighted rule's threshold on validation with the surname-and-initial baseline and uses
+that threshold and greedy one-to-one selection for all configurations on the same target.
+
+`comparison.csv` contains the final comparison. `comparison.json` also records input hashes, the validation
+window sweep, matcher settings and held-out reference counts. Blocking time includes candidate generation,
+deduplication, and preparation of any additional blocking keys. Total runtime adds scoring and final
+selection. The timers exclude shared input preparation and parameter selection. End-to-end recall counts reference pairs missed during blocking as
+false negatives. Precision uses the ORCID-verifiable pairs, with unverified test predictions reported separately.
+
+The comparison reused the three full snapshots listed above and tried windows of 5, 15, and 30.
+Validation selected window 30 for DBLP and 15 for ORCID. The fixed matcher thresholds were 0.7 and 0.2,
+respectively. All four rows for each target used the same threshold.
+
+| Target | Blocker | Keys | Candidates | Test pair completeness | Reduction ratio | Blocking time (s) | Total time (s) | Correspondences | Test P / R / F1 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---|
+| DBLP | Standard | Surname + initial | 1,474,867 | 100.00% | 99.9526% | 3.56 | 12.33 | 12,452 | 94.29% / 98.90% / 96.54% |
+| DBLP | Standard | Add shared titles | 1,925,766 | 100.00% | 99.9381% | 14.60 | 25.95 | 12,287 | 90.06% / 94.14% / 92.06% |
+| DBLP | Standard | Add titles and rare tokens | 2,905,516 | 100.00% | 99.9066% | 18.10 | 36.66 | 12,287 | 90.06% / 94.14% / 92.06% |
+| DBLP | Sorted neighbourhood, 30 | Surname + initial | 3,144,765 | 97.49% | 99.8989% | 7.07 | 30.59 | 12,170 | 94.24% / 96.48% / 95.34% |
+| ORCID | Standard | Surname + initial | 398,501 | 98.46% | 99.9626% | 1.50 | 9.63 | 32,083 | 98.73% / 97.23% / 97.97% |
+| ORCID | Standard | Add shared titles | 554,898 | 99.28% | 99.9479% | 10.74 | 21.24 | 32,023 | 96.79% / 94.83% / 95.80% |
+| ORCID | Standard | Add titles and rare tokens | 1,323,058 | 99.70% | 99.8757% | 13.57 | 38.42 | 32,203 | 96.16% / 94.80% / 95.48% |
+| ORCID | Sorted neighbourhood, 15 | Surname + initial | 1,012,049 | 97.73% | 99.9049% | 2.45 | 20.82 | 31,989 | 97.86% / 96.14% / 96.99% |
+
+The surname-and-initial StandardBlocker had the highest final F1, the fewest candidates and the lowest
+total runtime for both targets. For ORCID, adding titles and rare tokens retained 81 more test reference
+pairs at the blocking stage but yielded 159 fewer true positives after matching. These timings are from
+one local run using PyDI 0.2.1 and pandas 2.2.3. The underlying results are in
+`outputs/blocking/all-key-configurations/`.

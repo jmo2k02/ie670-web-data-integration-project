@@ -75,6 +75,8 @@ class Stage:
     env: str = ""  # set by in_env()
     short: str = ""  # the name without the environment
     metadata: dict = field(default_factory=dict)
+    config_defaults: dict = field(default_factory=dict)
+    input_overrides: Callable[[Registry, str, dict], dict[str, Version]] | None = None
 
 
 @dataclass
@@ -236,7 +238,9 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     s = settings()
     force = cfg.pop("force", False)
     run_id = context.run.run_id
-    resolved = {a: resolve(reg, a, run_id, a in stage.optional or a in stage.skip_without) for a in stage.inputs}
+    overrides = stage.input_overrides(reg, stage.env, cfg) if stage.input_overrides else {}
+    resolved = {a: overrides[a] if a in overrides else
+                resolve(reg, a, run_id, a in stage.optional or a in stage.skip_without) for a in stage.inputs}
     if missing := [a for a in stage.skip_without if resolved[a] is None]:
         context.log.info(f"No version of {', '.join(missing)}: no version of {stage.name} (stages that read it "
                          f"run without it).")
@@ -302,6 +306,8 @@ def py_type(value):
 def config_class(stage: "Stage | Source", config: dict = CONFIG, force: bool = True):
     """A Dagster Config with the stage's config.yaml section as defaults (plus force for stages)."""
     section = config.get(stage.config, {}) if stage.config else {}
+    if isinstance(stage, Stage):
+        section = {**stage.config_defaults, **section}
     fields = {k: (py_type(v), Field(default_factory=lambda v=v: copy.deepcopy(v))) for k, v in section.items()}
     if force:
         fields["force"] = (bool, Field(False, description="Recompute even if an identical version exists"))
