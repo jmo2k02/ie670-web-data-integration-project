@@ -19,7 +19,7 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, overlap, recent_works, sample, orcid
+from wdi import dblp, openalex, openalex_works, orcid, orcid_records, overlap, recent_works, sample
 from wdi.identity_resolution import (blocking, cluster_sizes, combine_scores, decide_matches, evaluation, gold_standard,
                                      labels, probing, similarity_metrics)
 from wdi.identity_resolution.records import TARGETS
@@ -117,6 +117,58 @@ def fetch_openalex_works(run: StageRun) -> dict:
                         "works_per_author": round(works / authors, 1) if authors else 0}}
 
 
+ORCID_CHUNK = 500  # iDs per saved part of the ORCID refresh
+
+
+def fetch_orcid_records(run: StageRun) -> dict:
+    """The ORCID records of the seed's iDs from the ORCID public API, in parts of ORCID_CHUNK iDs that are saved
+    as they finish and joined in the bucket at the end (like the works detail of fetch_openalex_works)."""
+    c = run.config
+    ids = orcid_records.seed_ids(run.input("openalex_export", "authors.json"))
+    if c["max_ids"]:
+        ids = ids[:c["max_ids"]]
+    run.output("orcid_ids.txt").write_text("".join(f"{i}\n" for i in ids), encoding="utf-8")
+    client = orcid_records.client_from_env(c)
+    parts, missing, resumed, t0 = [], {}, 0, time.time()
+    folder = run.out_dir / ".parts"
+    folder.mkdir(parents=True, exist_ok=True)
+    for i in range(0, len(ids), ORCID_CHUNK):
+        name, done = f"records-{i // ORCID_CHUNK:05d}.jsonl.gz", f"missing-{i // ORCID_CHUNK:05d}.json"
+        if saved := run.saved(done):  # saved after its records part, so that one exists
+            part_missing = json.loads(saved.read_text(encoding="utf-8"))
+            resumed += 1
+        else:
+            part_missing = {}
+            with gzip.open(folder / name, "wt", encoding="utf-8", compresslevel=5) as f:
+                f.writelines(orcid_records.fetch(client, ids[i:i + ORCID_CHUNK], c["parallel_requests"],
+                                                 part_missing))
+            run.save(name, folder / name)
+            (folder / name).unlink()
+            (folder / done).write_text(json.dumps(part_missing), encoding="utf-8")
+            run.save(done, folder / done)
+        missing |= part_missing
+        parts.append(name)
+        if run.log:
+            run.log.info(f"{min(i + ORCID_CHUNK, len(ids)):,}/{len(ids):,} iDs ({client.requests:,} requests, "
+                         f"{len(missing):,} without a record, {time.time() - t0:.0f}s)")
+    if run.log:
+        run.log.info(f"Joining {len(parts)} parts in the bucket")
+    raw = run.join_saved(parts, "records.jsonl.gz")
+    return {"api": f"{orcid_records.API}/<iD>/record", "authenticated": client.token is not None,
+            "requests": client.requests, "parts_resumed": resumed, "missing": missing,
+            "fetched_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "remote_files": {"records.jsonl.gz": raw},
+            "metrics": {"seed_ids": len(ids), "records": len(ids) - len(missing), "missing": len(missing),
+                        "records_gb": round(raw["size"] / 1e9, 2)}}
+
+
+def make_orcid_export(run: StageRun) -> dict:
+    """The ORCID export (orcid.json) from the official ORCID records: to_export() of each record."""
+    with gzip.open(run.input("orcid_records", "records.jsonl.gz"), "rt", encoding="utf-8") as records:
+        counts = orcid_records.write_export(records, run.output("orcid.json"), run.config["work_types"])
+    return {"made_by": "to_export() in src/wdi/orcid_records.py", "metrics": counts}
+
+
 SOURCES = [
     Source("dblp_dump", {"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd"},
            "The full DBLP XML dump (CC0), https://dblp.org/xml/.", refresh=download_dblp, group=COLLECTION),
@@ -139,10 +191,21 @@ SOURCES = [
            inputs=["openalex_export"], records=("works.jsonl", "author_id"), group=COLLECTION,
            validate=recent_works.registration_validation,
            metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA}),
+    Source("orcid_records", {"orcid_ids.txt": "orcid/orcid_ids.txt", "records.jsonl.gz": "orcid/records.jsonl.gz"},
+           "The ORCID records of the seed authors: orcid_ids.txt, the ORCID iDs of the official openalex_export "
+           "(ORCID itself cannot be searched for AI researchers); records.jsonl.gz, the full public record of "
+           "each iD from the ORCID public API (GET /v3.0/<iD>/record), one per line, as the API returned it. iDs "
+           "without a public record are listed in the origin (missing).",
+           refresh=fetch_orcid_records, inputs=["openalex_export"], code=["orcid_records.py"],
+           config="orcid_records", group=COLLECTION),
     Source("orcid_export", {"orcid.json": "orcid/orcid.json"},
-           "An ORCID researcher export made by Lars (JSON array, one object per researcher: name, name_variants, "
-           "orcid, current_affiliation, keywords, education, works with title, DOI and year). Register a new "
-           "export with the register_dataset job.", group=COLLECTION),
+           "The ORCID researchers (JSON array, one object per researcher: name, name_variants, orcid, "
+           "current_affiliation, keywords, education, works with title, DOI and year, paper_count, country, "
+           "email, external_ids, first and last publication year). The refresh_orcid_export job makes it from "
+           "the official orcid_records (to_export() in src/wdi/orcid_records.py; works only of the configured "
+           "types); the register_dataset job takes one made elsewhere.",
+           refresh=make_orcid_export, inputs=["orcid_records"], code=["orcid_records.py"], config="orcid_export",
+           group=COLLECTION),
     Source("llm_labels", {labels.LLM_FILE: "labels/llm_labels.jsonl"},
            "Labels of the labelling pool by an LLM (docs/adr/0002): one line per pair, pair_id, label (same, "
            "different, unsure), evidence (records, web) and reason. Made by scripts/label_pool.py (headless Claude "
