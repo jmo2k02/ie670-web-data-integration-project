@@ -424,3 +424,73 @@ def test_recent_works_register_sample_and_translate_without_replacing_existing_a
         'dev/openalex_export': dev['dev/openalex_export']['version'],
         'dev/openalex_recent_works': dev['dev/openalex_recent_works']['version'],
     }
+
+
+def test_orcid_refresh_fetches_the_seed_ids_resumes_and_makes_the_export(stack, pipeline, monkeypatch):
+    from test_orcid_records import raw, work
+
+    from wdi import orcid_records
+    from wdi.pipeline import assets, jobs
+    reg, store, root = pipeline["reg"], pipeline["store"], stack["root"]
+    ids = ["0000-0002-1825-0097", "0000-0001-5109-3700", "0000-0003-0000-0001"]
+    (root / "in/orcid_seed.json").write_text(json.dumps(
+        [oa("A1", "Ada Lovelace", orcid=f"https://orcid.org/{ids[0]}"), oa("A2", "Bob Byron"),
+         oa("A3", "Cy Clone", orcid=ids[1]), oa("A4", "Ada L.", orcid=ids[0]), oa("A5", "Gone", orcid=ids[2])]))
+    run_job(pipeline["register"], {"dataset": "openalex_export", "origin": "ORCID seed",
+                                   "files": {"authors.json": str(root / "in/orcid_seed.json")}})
+    seed = reg.versions("prod/openalex_export")[0].id
+    run_job(pipeline["promote"], {"version": seed})
+
+    class FakeClient:
+        token, requests = None, 0
+
+        def __init__(self, fail_on=None):
+            self.fail_on, self.calls = fail_on, []
+
+        def record(self, orcid):
+            self.calls.append(orcid)
+            if orcid == self.fail_on:
+                raise RuntimeError(f"ORCID API down at {orcid}")
+            if orcid == ids[2]:
+                return 404, None
+            return 200, raw(orcid, works=[work(f"Paper of {orcid}"), work("A data set", "data-set")])
+
+    job = jobs.refresh_job(pipeline["datasets"]["prod/orcid_records"])
+    monkeypatch.setattr(assets, "ORCID_CHUNK", 1)  # one saved part per iD
+    cfg = {"max_ids": 0, "requests_per_second": 1000.0, "parallel_requests": 2}
+
+    # the API fails at the second iD: the first part is saved, no version is made
+    monkeypatch.setattr(orcid_records, "client_from_env", lambda c: FakeClient(fail_on=ids[1]))
+    assert f"ORCID API down at {ids[1]}" in failure(run_job(job, cfg, ok=False))
+    assert reg.versions("prod/orcid_records") == []
+
+    # the restart continues with the second iD
+    api = FakeClient()
+    monkeypatch.setattr(orcid_records, "client_from_env", lambda c: api)
+    run_job(job, cfg)
+    assert api.calls == ids[1:]
+    v = reg.versions("prod/orcid_records")[0]
+    assert v.inputs == {"prod/openalex_export": seed} and v.origin["parts_resumed"] == 1
+    assert (v.metrics["seed_ids"], v.metrics["records"], v.metrics["missing"]) == (3, 2, 1)
+    assert v.origin["missing"] == {ids[2]: 404}
+    assert store.fetch(v, "orcid_ids.txt").read_text().split() == ids  # each iD once, in export order
+    with gzip.open(store.fetch(v, "records.jsonl.gz"), "rt") as f:  # joined from the saved parts
+        assert [json.loads(line)["orcid-identifier"]["path"] for line in f] == ids[:2]
+    assert store.delete_prefix("refresh-state/prod/orcid_records") == 0
+
+    # the export is made from the official records, with the works of the configured types
+    export_job = jobs.refresh_job(pipeline["datasets"]["prod/orcid_export"])
+    assert "has none yet" in failure(run_job(export_job, {"work_types": ["journal-article"]}, ok=False))
+    run_job(pipeline["promote"], {"version": v.id})
+    run_job(export_job, {"work_types": ["journal-article"]})
+    e = reg.versions("prod/orcid_export")[0]
+    assert e.inputs == {"prod/orcid_records": v.id} and e.metrics["researchers"] == 2 and e.metrics["works"] == 2
+    researchers = json.loads(store.fetch(e, "orcid.json").read_text())
+    assert [r["orcid"] for r in researchers] == ids[:2]
+    assert researchers[0]["works"] == [{"title": f"Paper of {ids[0]}", "doi": "", "publication_year": 2020}]
+
+    # orcid_unified reads it like a registered export
+    run_job(pipeline["promote"], {"version": e.id})
+    unified = materialize(pipeline, ["prod/orcid_unified"])["prod/orcid_unified"]
+    assert unified["status"] == "computed" and unified["records"] == 2
+    assert reg.get(unified["version"]).inputs == {"prod/orcid_export": e.id}
