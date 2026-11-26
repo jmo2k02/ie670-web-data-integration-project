@@ -21,7 +21,7 @@ import dagster as dg
 
 from wdi import dblp, openalex, openalex_works, orcid, orcid_records, overlap, recent_works, sample
 from wdi.identity_resolution import (blocking, cluster_sizes, combine_scores, decide_matches, evaluation, gold_standard,
-                                     similarity_metrics)
+                                     labels, probing, similarity_metrics)
 from wdi.identity_resolution.records import TARGETS
 from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.stages import Source, Stage, StageRun, env, full_name, in_env
@@ -204,6 +204,18 @@ SOURCES = [
            "types); the register_dataset job takes one made elsewhere.",
            refresh=make_orcid_export, inputs=["orcid_records"], code=["orcid_records.py"], config="orcid_export",
            group=COLLECTION),
+    Source("llm_labels", {labels.LLM_FILE: "labels/llm_labels.jsonl"},
+           "Labels of the labelling pool by an LLM (docs/adr/0002): one line per pair, pair_id, label (same, "
+           "different, unsure), evidence (records, web) and reason. Made by scripts/label_pool.py (headless Claude "
+           "Code, outside Dagster); register it with inputs {prod/probing: the version of the pool it labels}.",
+           inputs=["probing"], records=(labels.LLM_FILE, "pair_id"), group=IDENTITY_RESOLUTION,
+           validate=labels.validate_llm_labels),
+    Source("label_checks", {labels.CHECKS_FILE: "labels/label_checks.jsonl"},
+           "People's checks of the LLM labels on the labelling page (docs/adr/0002): one line per pair and person, "
+           "pair_id, label (same, different, unsure) and labeller; a person's answer wins over the LLM's. Register "
+           "it with inputs {prod/probing: the pool, prod/llm_labels: the labels that were checked}.",
+           inputs=["probing", "llm_labels"], records=(labels.CHECKS_FILE, "pair_id"), group=IDENTITY_RESOLUTION,
+           validate=labels.validate_label_checks),
 ]
 
 # --- stages ----------------------------------------------------------------------------------------
@@ -339,30 +351,60 @@ def similarity_metrics_stage(run: StageRun) -> dict:
                if run.version(f"{source}_unified") else None for source in TARGETS}
     res = similarity_metrics.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
                                  run.config, say(run))
-    return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"]})
+    return per_target(res, lambda r: {"candidates": r["candidates"], "target_records": r["target_records"],
+                                      **{f"seconds.{k}": v for k, v in r["metric_seconds"].items()}})
+
+
+def probing_stage(run: StageRun) -> dict:
+    same_inputs(run, "blocking", RECORDS)
+    same_inputs(run, "similarity_metrics", ["blocking", *RECORDS])  # its rows name the records read here
+    targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
+                        run.input("similarity_metrics", similarity_metrics.file(source)))
+               if run.version(f"{source}_unified") else None for source in TARGETS}
+    res = probing.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets, run.out_dir,
+                      run.config, run.version("blocking").config["split_seed"], say(run))
+    return per_target(res, lambda r: {"eligible_pairs": r["eligible_pairs"], "pool": r["pool"],
+                                      "label_by_llm": r["label_by_llm"], "probes": len(r["probes"]),
+                                      **{f"pool.{k}": n for k, n in r["pool_parts"].items()}})
 
 
 def gold_standard_stage(run: StageRun) -> dict:
     same_inputs(run, "blocking", RECORDS)
-    same_inputs(run, "similarity_metrics", ["blocking", *RECORDS])
-    targets = {source: run.input(f"{source}_unified", f"{source}.jsonl") if run.version(f"{source}_unified") else None
-               for source in TARGETS}
+    same_inputs(run, "probing", ["blocking", *RECORDS])  # the pool names candidate pairs of these versions
+    same_inputs(run, "llm_labels", ["probing"])  # the labels label this pool
+    if run.version("label_checks"):
+        same_inputs(run, "label_checks", ["probing", "llm_labels"])
+    targets = {source: (run.input(f"{source}_unified", f"{source}.jsonl"),
+                        run.input("blocking", blocking.files(source)["candidates"]))
+               if run.version(f"{source}_unified") else None for source in TARGETS}
     res = gold_standard.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"), targets,
-                            outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS), run.out_dir,
-                            run.config, run.version("blocking").config["split_seed"], say(run))
+                            outputs_of(run, "probing", probing.OUTPUTS), run.input("llm_labels", labels.LLM_FILE),
+                            run.input("label_checks", labels.CHECKS_FILE) if run.version("label_checks") else None,
+                            run.out_dir, run.config, run.version("blocking").config["split_seed"], say(run))
     preview = {}
     with run.output(gold_standard.GOLD).open(encoding="utf-8") as stream:
         for line in stream:
             pair = json.loads(line)
-            preview.setdefault(pair["kind"], pair)
+            preview.setdefault((pair["kind"], pair["label"]), pair)
     return {**per_target(res, lambda r: {"pairs": r["pairs"], "known_pairs": r["known_pairs"],
+                                         "test_pairs": r["test_set"]["pairs"],
                                          **{f"{s}.{k}": n for s, m in r["split"].items() for k, n in m.items()},
-                                         **{f"kind.{k}": n for k, n in r["kind"].items()}}),
+                                         **{f"kind.{k}": n for k, n in r["kind"].items()},
+                                         **{f"label_by.{k}": n for k, n in r["label_by"].items()},
+                                         **{f"test.{k}": n for s, m in r["test_set"]["split"].items()
+                                            for k, n in m.items()}}),
             "record_preview": list(preview.values())}
 
 
+def same_rows(run: StageRun) -> None:
+    """Fail unless gold_standard and similarity_metrics read the same candidate pairs (the rows of the pair labels and
+    of the similarity table) of the same records."""
+    for asset in ("blocking", *RECORDS):
+        same_upstream(run, asset, ["gold_standard", "similarity_metrics"])
+
+
 def combine_scores_stage(run: StageRun) -> dict:
-    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    same_rows(run)
     res = combine_scores.run(outputs_of(run, "similarity_metrics", similarity_metrics.OUTPUTS),
                              outputs_of(run, "gold_standard", gold_standard.OUTPUTS), run.out_dir, run.config,
                              say(run))
@@ -378,7 +420,6 @@ def combine_scores_stage(run: StageRun) -> dict:
 
 def decide_matches_stage(run: StageRun) -> dict:
     same_inputs(run, "combine_scores", ["gold_standard"])
-    same_upstream(run, "similarity_metrics", ["combine_scores", "gold_standard"])
     res = decide_matches.run(outputs_of(run, "gold_standard", gold_standard.OUTPUTS),
                              outputs_of(run, "combine_scores", combine_scores.OUTPUTS), run.out_dir, run.config,
                              say(run))
@@ -392,9 +433,9 @@ def decide_matches_stage(run: StageRun) -> dict:
 
 
 def matching_evaluation_stage(run: StageRun) -> dict:
-    # decide_matches checked that its combine_scores read its gold_standard and that version's similarity_metrics
+    # decide_matches checked that its combine_scores read its gold_standard
     same_inputs(run, "decide_matches", ["gold_standard"])
-    same_inputs(run, "gold_standard", ["similarity_metrics"])
+    same_rows(run)
     res = evaluation.run(*(outputs_of(run, asset, module.OUTPUTS) for asset, module in (
         ("similarity_metrics", similarity_metrics), ("gold_standard", gold_standard),
         ("decide_matches", decide_matches))), run.out_dir, run.config, say(run))
@@ -499,21 +540,44 @@ STAGES = [
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
           outputs={name: f"similarity_metrics/{name}" for name in similarity_metrics.OUTPUTS},
           code=["identity_resolution/similarity_metrics.py", "identity_resolution/records.py",
-                "identity_resolution/blocking.py", "overlap.py"],
+                "identity_resolution/phonetic.py", "identity_resolution/blocking.py", "overlap.py"],
           config="similarity_metrics", group=IDENTITY_RESOLUTION,
           description="Normalize and apply attribute-specific similarity metrics (slide 21): one row per candidate "
-                      "pair of blocking with the similarity of names, work titles, years and affiliation. The "
+                      "pair of blocking with the similarity of names (edit-based, token-based, hybrid, phonetic, "
+                      "slides 45 to 64), work titles (shared titles, TF-IDF cosine), years and affiliation. The "
                       "ORCID iD is never a metric; DOIs are not used (works compared by title)."),
-    Stage("gold_standard", gold_standard_stage,
+    Stage("probing", probing_stage,
           inputs=["blocking", "similarity_metrics", "openalex_recent_unified", "dblp_unified", "orcid_unified"],
           optional=["orcid_unified"], skip_without=["blocking", "similarity_metrics", "openalex_recent_unified"],
+          outputs={name: f"probing/{name}" for name in probing.OUTPUTS},
+          code=["identity_resolution/probing.py", "identity_resolution/records.py",
+                "identity_resolution/similarity_metrics.py", "identity_resolution/decide_matches.py",
+                "identity_resolution/blocking.py", "overlap.py"],
+          config="probing", records=(probing.file("dblp"), "pair_id"), group=IDENTITY_RESOLUTION,
+          description="The labelling pool (slide 34): the candidate pairs to be labelled, from which every gold "
+                      "standard and the test set are drawn. Eligible: both records have an ORCID iD, both people "
+                      "are in one split of blocking. Random matches and non-matches by iD label; corner cases "
+                      "by the metric extremes (strategy A), by the borderline pairs of simple matching techniques "
+                      "(probes: one metric per attribute, linear or non-linear rule, threshold, selection; "
+                      "strategy B), and by today's iD rule. Every pair with what the labeller reads of both "
+                      "records (no iD value, no DOIs); probing.json explains every probe. Makes no "
+                      "correspondences."),
+    Stage("gold_standard", gold_standard_stage,
+          inputs=["blocking", "probing", "llm_labels", "label_checks", "openalex_recent_unified", "dblp_unified",
+                  "orcid_unified"],
+          optional=["orcid_unified", "label_checks"],
+          skip_without=["blocking", "probing", "llm_labels", "openalex_recent_unified"],
           outputs={name: f"gold_standard/{name}" for name in gold_standard.OUTPUTS},
-          code=["identity_resolution/gold_standard.py", "identity_resolution/records.py",
-                "identity_resolution/blocking.py"],
+          code=["identity_resolution/gold_standard.py", "identity_resolution/labels.py",
+                "identity_resolution/records.py", "identity_resolution/blocking.py"],
           config="gold_standard", records=(gold_standard.GOLD, "pair_id"), group=IDENTITY_RESOLUTION,
-          description="Gold standard (slides 34 and 36): candidate pairs labelled by ORCID iD, 20 % random matches, "
-                      "50 % corner cases, 30 % random non-matches, in the train/validation/test split of blocking; "
-                      "and the label of every candidate pair and every known pair, for the evaluation on all pairs."),
+          description="Gold standard (slides 34 and 36) from the labelling pool of probing: the train and validation "
+                      "pairs of one strategy (config strategy: metric or boundary corner cases labelled by people "
+                      "and the LLM, or id_rule, today's rule with iD labels) with the same random part, and the "
+                      "shared test set (test_set.jsonl, the same for every strategy, read only by "
+                      "matching_evaluation). A person's answer wins over the LLM's; unsure pairs are left out. Also "
+                      "the iD label of every candidate pair and every known pair, for the evaluation on all pairs. "
+                      "Reads no similarity metric. Without an official llm_labels version (dev) it makes no version."),
     Stage("combine_scores", combine_scores_stage, inputs=["similarity_metrics", "gold_standard"],
           skip_without=["similarity_metrics", "gold_standard"],
           outputs={name: f"combine_scores/{name}" for name in combine_scores.OUTPUTS},
@@ -539,7 +603,7 @@ STAGES = [
           code=["identity_resolution/evaluation.py", "identity_resolution/gold_standard.py"],
           config="matching_evaluation", group=IDENTITY_RESOLUTION,
           description="Evaluation of matching (slides 34 to 36), the only reader of the test split: the final "
-                      "matcher and the title-partner baseline on the test gold pairs and on all pairs of the test "
+                      "matcher and the title-partner baseline on the shared test set and on all pairs of the test "
                       "people, what it gets wrong (evaluation.json), and correspondences to check by hand. The models "
                       "of combine_scores come through decide_matches."),
     Stage("cluster_sizes", cluster_sizes_stage, inputs=["openalex_recent_unified", "decide_matches"],

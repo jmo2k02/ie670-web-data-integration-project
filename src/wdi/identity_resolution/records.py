@@ -3,8 +3,14 @@ candidate pairs of blocking as positions in the lists of seed authors and target
 
 Person holds no ORCID iD and no DOI: the iD is only the label (gold_standard), and DOIs are never used (course rule),
 so works are compared by their titles only.
+
+The name metrics compare the main names (Person.main, Person.tokens); the name variants (Person.names) have a metric
+of their own, because OpenAlex lists co-authors among them (docs/adr/0001). A publication year after next year is
+missing: OpenAlex has records with a last publication year of 10000 (next year is real: journal volumes are dated
+ahead).
 """
 
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,9 +29,11 @@ MAX_NAMES = 25  # some OpenAlex records merge several people and list dozens of 
 class Person:
     id: str
     name: str
-    names: list[str]
-    tokens: frozenset
+    main: str  # the normalized main name ("" without one)
+    names: list[str]  # the normalized main name and name variants
+    tokens: frozenset  # the words of the main name
     titles: frozenset  # hashes of the normalized titles (blocking.title_keys)
+    title_words: str  # every normalized title (also short ones and those not in the seed), for TF-IDF on title words
     first: int | None
     last: int | None
     papers: int | None
@@ -33,13 +41,20 @@ class Person:
     affiliation_text: str | None
 
 
+def year(value: int | None) -> int | None:
+    """A publication year, None if it is after next year."""
+    return value if value is not None and value <= time.gmtime().tm_year + 1 else None
+
+
 def person(r: dict, stop: set, min_title_tokens: int, vocabulary: set | None = None) -> Person:
+    main = normalize(r["name"])
     names = list(dict.fromkeys(n for n in map(normalize, [r["name"], *(r["name_variants"] or [])][:MAX_NAMES]) if n))
-    titles = blocking.title_keys(r["works"], min_title_tokens, vocabulary)
-    return Person(r["source_id"], r["name"] or "", names, frozenset(t for n in names for t in n.split()),
-                  frozenset(map(hash, titles)), r.get("first_publication_year"), r.get("last_publication_year"),
-                  r.get("paper_count"), frozenset(tokens(r.get("current_affiliation"), stop)),
-                  r.get("current_affiliation"))
+    every = {blocking.normalize_title(w["title"]) for w in r["works"] or [] if isinstance(w.get("title"), str)}
+    titles = {k for k in every if len(k.split()) >= min_title_tokens and (vocabulary is None or k in vocabulary)}
+    return Person(r["source_id"], r["name"] or "", main, names, frozenset(main.split()), frozenset(map(hash, titles)),
+                  " ".join(sorted(every - {""})), year(r.get("first_publication_year")),
+                  year(r.get("last_publication_year")), r.get("paper_count"),
+                  frozenset(tokens(r.get("current_affiliation"), stop)), r.get("current_affiliation"))
 
 
 def people(path: Path, stop: set, min_title_tokens: int, vocabulary: set | None = None) -> list[Person]:

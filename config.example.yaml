@@ -146,11 +146,36 @@ similarity_metrics:
   affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
                           department, dept, lab, laboratory, research, center, centre, inc, ltd, national]
 
-gold_standard:
-  # Labelled pairs of the gold standard per source (slide 34: 20 % random matches, 50 % corner cases, 30 % random
-  # non-matches).
-  gold_pairs: 1500
+probing:
+  # The labelling pool (src/wdi/identity_resolution/probing.py): candidate pairs whose records both have an ORCID iD,
+  # both people in one split. Random pairs per target, by iD label, [matches, non-matches]: of the test people (for
+  # the shared test set), and of the train and validation people together (the same for every gold standard).
+  random_test: [100, 150]
+  random_train_validation: [100, 150]
+  # Corner cases per target and strategy (metric extremes, borderline pairs of the probes), of the test people and
+  # of the train and validation people; id_rule (today's iD rule) picks corner_train_validation too.
+  corner_test: 125
+  corner_train_validation: 250
   seed: 42
+  # The probes: every metric alone, this base probe, and the base probe with one setting changed at a time.
+  base_probe: {name: name_jaro_winkler, works: title_overlap, years: last_year_sim, paper_count: paper_count_ratio,
+               affiliation: affiliation_overlap, rule: linear, selection: all_above}
+  # The non-linear rule (slide 13): the name metric must reach this value, then the other metrics decide.
+  non_linear_name_gate: 0.8
+  # A probe's borderline pairs (slide 11): alpha <= score < beta, beta the threshold of the best F1 on the train
+  # people, alpha the lowest threshold below it whose F1 is still at least band_f1 of the best.
+  band_f1: 0.9
+  # What the labeller reads: at most this many work titles per record (the shared ones first); a title is shared
+  # with at least min_title_tokens words (as in similarity_metrics).
+  display_titles: 20
+  min_title_tokens: 4
+
+gold_standard:
+  # Which train and validation pairs of the labelling pool make the gold standard, besides its random part: metric
+  # (the metric extremes, strategy A), boundary (the probes' borderline pairs, strategy B), each labelled by people and
+  # the LLM, or id_rule (today's rule, iD labels only: the gold standard before the probes). The test set is the same
+  # for all three.
+  strategy: metric
 
 combine_scores:
   # Every feature set is tried with every matcher. Feature sets: FEATURE_SETS in

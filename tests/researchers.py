@@ -98,7 +98,7 @@ def world_of_researchers(tmp_path, n: int = 150, with_orcid: bool = True) -> dic
     return paths
 
 
-STAGES = ("similarity_metrics", "gold_standard", "combine_scores", "decide_matches", "matching_evaluation")
+STAGES = ("similarity_metrics", "probing", "gold_standard", "combine_scores", "decide_matches", "matching_evaluation")
 
 
 def config(**changes) -> dict:
@@ -106,22 +106,43 @@ def config(**changes) -> dict:
     return {stage: {k: changes.get(k, v) for k, v in CONFIG[stage].items()} for stage in STAGES}
 
 
-def match(paths: dict, out_dir, c: dict) -> dict:
-    """The chain of the matching stages on world_of_researchers(): {stage: {file name: path}} in out_dir/<stage>."""
-    from wdi.identity_resolution import combine_scores, decide_matches, evaluation, gold_standard, similarity_metrics
+def llm_labels(pool_files, path, flip=(), unsure=()) -> dict:
+    """An LLM that labels every pair of the pool it is asked (label_by llm) by its iD label, except the pairs of flip
+    (the other label) and unsure; written to path as llm_labels.jsonl. Returns {pair_id: label}."""
+    from wdi.identity_resolution import labels
 
-    out = {stage: out_dir / stage for stage in STAGES}
+    said = {}
+    for p in labels.pool(pool_files).values():
+        if p["label_by"] == "llm":
+            same = bool(p["id_label"]) != (p["pair_id"] in flip)
+            said[p["pair_id"]] = "unsure" if p["pair_id"] in unsure else ("same" if same else "different")
+    path.write_text("".join(json.dumps({"pair_id": k, "label": v, "evidence": "records", "reason": "made up"}) + "\n"
+                            for k, v in said.items()))
+    return said
+
+
+def match(paths: dict, out_dir, c: dict) -> dict:
+    """The chain of the matching stages on world_of_researchers(), with an LLM that gives every pair of the pool its
+    iD label: {stage: {file name: path}} in out_dir/<stage> (and {"llm_labels.jsonl": path} as "llm_labels")."""
+    from wdi.identity_resolution import (combine_scores, decide_matches, evaluation, gold_standard, labels, probing,
+                                         similarity_metrics)
+
+    out = {stage: out_dir / stage for stage in (*STAGES, "llm_labels")}
     for d in out.values():
         d.mkdir(parents=True)
     files = {stage: {name: out[stage] / name for name in module.OUTPUTS} for stage, module in zip(
-        STAGES, (similarity_metrics, gold_standard, combine_scores, decide_matches, evaluation))}
+        STAGES, (similarity_metrics, probing, gold_standard, combine_scores, decide_matches, evaluation))}
     orcid = paths.get("orcid.jsonl")
-    similarity_metrics.run(paths["openalex_recent.jsonl"],
-                           {"dblp": (paths["dblp.jsonl"], paths["dblp_candidates"]),
-                            "orcid": (orcid, paths["orcid_candidates"]) if orcid else None},
-                           out["similarity_metrics"], c["similarity_metrics"])
-    gold_standard.run(paths["openalex_recent.jsonl"], {"dblp": paths["dblp.jsonl"], "orcid": orcid},
-                      files["similarity_metrics"], out["gold_standard"], c["gold_standard"], SPLIT)
+    targets = {"dblp": (paths["dblp.jsonl"], paths["dblp_candidates"]),
+               "orcid": (orcid, paths["orcid_candidates"]) if orcid else None}
+    similarity_metrics.run(paths["openalex_recent.jsonl"], targets, out["similarity_metrics"], c["similarity_metrics"])
+    probing.run(paths["openalex_recent.jsonl"],
+                {s: (t[0], files["similarity_metrics"][similarity_metrics.file(s)]) if t else None
+                 for s, t in targets.items()}, out["probing"], c["probing"], SPLIT)
+    files["llm_labels"] = {labels.LLM_FILE: out["llm_labels"] / labels.LLM_FILE}
+    llm_labels([files["probing"][probing.file(s)] for s in ("dblp", "orcid")], files["llm_labels"][labels.LLM_FILE])
+    gold_standard.run(paths["openalex_recent.jsonl"], targets, files["probing"], files["llm_labels"][labels.LLM_FILE],
+                      None, out["gold_standard"], c["gold_standard"], SPLIT)
     combine_scores.run(files["similarity_metrics"], files["gold_standard"], out["combine_scores"], c["combine_scores"])
     decide_matches.run(files["gold_standard"], files["combine_scores"], out["decide_matches"], c["decide_matches"])
     evaluation.run(files["similarity_metrics"], files["gold_standard"], files["decide_matches"],

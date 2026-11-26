@@ -1,0 +1,595 @@
+<title>Test Set Labels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&display=swap">
+<style>
+/* Layout: one working column. The two records sit side by side in a comparison grid (stacked per field on a phone);
+   the decision bar sticks to the bottom. Colours follow the Gold Standard Experiment page: Mannheim navy, amber for
+   "in both records", and three label colours. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --sunk: #eaeef3;
+  --fg: #0f2742;
+  --muted: #51637c;
+  --line: #d5dbe3;
+  --navy: #00325d;
+  --navy-soft: #e2e8f1;
+  --amber: #e09a00;
+  --amber-soft: rgba(246, 168, 0, 0.15);
+  --amber-text: #6f4c00;
+  --same: #1f6b45;
+  --same-soft: #ddefe4;
+  --diff: #9d3426;
+  --diff-soft: #f6e1dc;
+  --unsure: #5a5677;
+  --unsure-soft: #e9e7f1;
+  --font-title: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Source Code Pro", Consolas, "Liberation Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1722; --surface: #152130; --sunk: #101b28; --fg: #eef2f7; --muted: #a3b2c6; --line: #283a4f;
+    --navy: #9cc0ea; --navy-soft: #1b2f46; --amber: #f6b733; --amber-soft: rgba(246, 183, 51, 0.16);
+    --amber-text: #f6c55a; --same: #74c896; --same-soft: #16321f; --diff: #f0907d; --diff-soft: #3a1c17;
+    --unsure: #b9b3d9; --unsure-soft: #25223a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1722; --surface: #152130; --sunk: #101b28; --fg: #eef2f7; --muted: #a3b2c6; --line: #283a4f;
+  --navy: #9cc0ea; --navy-soft: #1b2f46; --amber: #f6b733; --amber-soft: rgba(246, 183, 51, 0.16);
+  --amber-text: #f6c55a; --same: #74c896; --same-soft: #16321f; --diff: #f0907d; --diff-soft: #3a1c17;
+  --unsure: #b9b3d9; --unsure-soft: #25223a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { margin: 0; line-height: 1.2; text-wrap: balance; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+a { color: var(--navy); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* top */
+.top { padding-block: 22px 14px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; }
+.brand { display: flex; flex-direction: column; gap: 2px; }
+h1 { font-family: var(--font-title); font-weight: 400; font-size: 2.3rem; letter-spacing: -0.005em; color: var(--navy); }
+.status { display: flex; flex-direction: column; gap: 6px; min-width: min(100%, 340px); }
+.who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.92rem; }
+.who b { font-weight: 700; }
+.linkish { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; font-size: 0.92rem; }
+.bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--navy); width: 0; transition: width 0.3s; }
+.counts { font-size: 0.88rem; color: var(--muted); }
+
+.banner { margin-block: 0 14px; padding: 10px 14px; border-radius: 6px; background: var(--amber-soft); color: var(--fg); border: 1px solid var(--amber); font-size: 0.95rem; }
+
+/* guide */
+details.guide { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 16px; }
+details.guide summary { cursor: pointer; padding: 10px 16px; font-weight: 600; list-style-position: inside; }
+.guide-body { padding: 0 16px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px 28px; font-size: 0.95rem; }
+.guide-body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.guide-body h3 { font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+kbd { font-family: var(--font-mono); font-size: 0.78em; padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+
+/* why */
+.why { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 8px; padding: 16px 20px 18px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.why h2 { font-size: 1.2rem; }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px 28px; font-size: 0.97rem; max-width: 100%; }
+.why-grid p { min-width: 0; }
+
+/* picker */
+.pick { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.pick h2 { font-size: 1.2rem; }
+.pick .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.pick button { padding: 8px 18px; border-radius: 6px; border: 1px solid var(--navy); background: var(--navy-soft); color: var(--navy); font-weight: 600; cursor: pointer; }
+.pick button:hover { background: var(--navy); color: var(--surface); }
+
+/* pair */
+.pair { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pair-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.pair-head .pos { font-weight: 700; }
+.pair-head .src { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+.chip.same { background: var(--same-soft); color: var(--same); }
+.chip.different { background: var(--diff-soft); color: var(--diff); }
+.chip.unsure { background: var(--unsure-soft); color: var(--unsure); }
+.chip.saving { background: var(--sunk); color: var(--muted); font-weight: 600; }
+
+.cmp { display: grid; grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) minmax(0, 1fr); }
+.cmp > div { padding: 9px 18px; border-bottom: 1px solid var(--line); min-width: 0; overflow-wrap: anywhere; }
+.cmp .lab { font-size: 0.82rem; color: var(--muted); padding-top: 11px; }
+.cmp .colh { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding-block: 10px 6px; }
+.cmp .name { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.cmp .variants { font-size: 0.92rem; color: var(--muted); }
+.cmp .none { color: var(--muted); font-style: italic; }
+.cmp .shared-n { font-weight: 700; }
+.cmp .shared-n.some { color: var(--amber-text); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.95rem; }
+
+.titles { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.titles section { padding: 14px 18px 18px; min-width: 0; }
+.titles section + section { border-left: 1px solid var(--line); }
+.titles h3 { font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+.titles ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.titles li { padding: 4px 8px; border-radius: 4px; font-size: 0.94rem; line-height: 1.35; overflow-wrap: anywhere; }
+.titles li.shared { background: var(--amber-soft); box-shadow: inset 3px 0 0 var(--amber); }
+.titles .hint { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+.empty { padding: 26px 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.empty h2 { font-size: 1.25rem; }
+.empty button { padding: 7px 16px; border-radius: 6px; border: 1px solid var(--navy); background: var(--navy-soft); color: var(--navy); font-weight: 600; cursor: pointer; }
+
+/* decision bar */
+.decide {
+  position: sticky; bottom: 0; z-index: 5; margin-top: 16px;
+  background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px rgba(0, 20, 40, 0.07);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.decide .wrap { padding-block: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 16px; align-items: center; }
+.choices { display: flex; gap: 8px; }
+.choice { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 7px; border: 1.5px solid; font-weight: 700; cursor: pointer; background: var(--surface); }
+.choice kbd { font-weight: 400; }
+.choice.same { border-color: var(--same); color: var(--same); }
+.choice.different { border-color: var(--diff); color: var(--diff); }
+.choice.unsure { border-color: var(--unsure); color: var(--unsure); }
+.choice.same:hover, .choice.same[aria-pressed="true"] { background: var(--same-soft); }
+.choice.different:hover, .choice.different[aria-pressed="true"] { background: var(--diff-soft); }
+.choice.unsure:hover, .choice.unsure[aria-pressed="true"] { background: var(--unsure-soft); }
+.choice[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px currentColor; }
+.choice:disabled { opacity: 0.45; cursor: not-allowed; }
+#note { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 0.95rem; }
+.nav { display: flex; gap: 6px; }
+.nav button { padding: 9px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 0.92rem; }
+.nav button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* own checks */
+.mine { margin-block: 22px; }
+.mine summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 0.8rem; color: var(--muted); font-weight: 600; background: var(--sunk); }
+td button { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; cursor: pointer; text-align: left; }
+
+footer { padding-block: 10px 30px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; font-size: 0.88rem; color: var(--muted); }
+footer button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+
+@media (max-width: 720px) {
+  h1 { font-size: 1.9rem; }
+  .cmp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cmp .lab { grid-column: 1 / -1; padding-block: 8px 0; border-bottom: 0; }
+  .cmp .corner { display: none; }
+  .cmp > div { padding-inline: 12px; }
+  .cmp .name { font-size: 1.1rem; }
+  .titles { grid-template-columns: minmax(0, 1fr); }
+  .titles section + section { border-left: 0; border-top: 1px solid var(--line); }
+  .decide .wrap { grid-template-columns: minmax(0, 1fr); }
+  .choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choice { justify-content: center; padding-inline: 6px; }
+  .choice kbd, .choice .long { display: none; }
+  .nav { justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">WEB-13 · the test set, labelled by hand</span>
+      <h1>Same Researcher?</h1>
+    </div>
+    <div class="status">
+      <div class="who" id="who"><span>Loading…</span></div>
+      <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+      <div class="counts num" id="counts">&nbsp;</div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <section class="why" aria-labelledby="why-h">
+    <h2 id="why-h">Why we label the whole test set</h2>
+    <div class="why-grid">
+      <p>The test set grades our final matcher: <b class="num">1,000</b> pairs, 500 per target. So far an LLM labelled most of them, and people checked only <b class="num">141</b>. The lecturer wants the whole test set labelled by hand.</p>
+      <p>This page holds the other <b class="num">859</b> pairs. With six of us, that is about <b class="num">143</b> each. Everyone starts at their own part of the list, so you rarely meet a pair someone else is checking.</p>
+      <p>Your answer becomes the pair's label in the test set. The report's test-set F1 then rests on people only. An unsure pair leaves the test set, so say unsure rather than guess.</p>
+    </div>
+  </section>
+
+  <section class="pick" id="pick" hidden>
+    <h2>Who is checking?</h2>
+    <p>Your name goes with every answer you save on this page, and it picks your part of the list.</p>
+    <div class="row">
+      <button type="button" data-name="Leart">Leart</button>
+      <button type="button" data-name="Simon">Simon</button>
+      <button type="button" data-name="Justus">Justus</button>
+      <button type="button" data-name="Hazar">Hazar</button>
+      <button type="button" data-name="Lars">Lars</button>
+      <button type="button" data-name="Omar">Omar</button>
+    </div>
+  </section>
+
+  <details class="guide" id="guide" open>
+    <summary>How to decide</summary>
+    <div class="guide-body">
+      <div>
+        <h3>Labels</h3>
+        <ul>
+          <li><b>Same person</b>: the DBLP or ORCID record belongs to the main person of the OpenAlex record (the one most of its works belong to), even if one record also holds a few works of someone else.</li>
+          <li><b>Different people</b>: two people. Co-authors share titles too, and common names (Wei Wang, Li Zhang) belong to many people.</li>
+          <li><b>Unsure</b>: only when the records and the web do not tell, for example a profile that mixes several people so much that no main person is clear. Unsure pairs are left out of the test set.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Evidence</h3>
+        <ul>
+          <li>Start with the records: titles in both (marked), topics, affiliations, years. Open the profile links or search the web when they do not decide.</li>
+          <li>Never decide by ORCID iDs or DOIs (course rule). OpenAlex and ORCID pages show an iD: ignore it.</li>
+          <li>OpenAlex lists works of the last ten years only (at most 50), and its other names often include co-authors. ORCID lists what the person entered, often little or nothing.</li>
+          <li>You never see the other person's answer or the LLM's, so every check is your own.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Keys</h3>
+        <ul>
+          <li><kbd>S</kbd> same · <kbd>D</kbd> different · <kbd>U</kbd> unsure. The page saves and opens the next pair.</li>
+          <li><kbd>←</kbd> back · <kbd>→</kbd> skip for now.</li>
+          <li>Changed your mind? Open the pair under “Your checks” and choose again.</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <main id="pair" aria-live="polite"></main>
+</div>
+
+<div class="decide" id="decide" hidden>
+  <div class="wrap">
+    <div class="choices" role="group" aria-label="Label">
+      <button type="button" class="choice same" data-label="same" aria-pressed="false"><kbd>S</kbd>Same<span class="long">&nbsp;person</span></button>
+      <button type="button" class="choice different" data-label="different" aria-pressed="false"><kbd>D</kbd>Different<span class="long">&nbsp;people</span></button>
+      <button type="button" class="choice unsure" data-label="unsure" aria-pressed="false"><kbd>U</kbd>Unsure</button>
+    </div>
+    <input id="note" type="text" maxlength="500" autocomplete="off" placeholder="Note, optional (e.g. 12 titles in both, both at KIT)" aria-label="Note">
+    <div class="nav">
+      <button type="button" id="back">← Back</button>
+      <button type="button" id="skip">Skip →</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <details class="mine" id="mine">
+    <summary id="mine-sum">Your checks</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>OpenAlex</th><th>Other record</th><th>Your label</th><th>Note</th></tr></thead>
+      <tbody id="mine-rows"></tbody>
+    </table></div>
+  </details>
+  <footer>
+    <span id="foot">Test pairs of prod/probing@20261114-020209-03db8a10.</span>
+    <button type="button" id="download" hidden>Download test labels (JSON Lines)</button>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const LABELS = { same: "Same person", different: "Different people", unsure: "Unsure" };
+const SOURCES = { dblp: "DBLP", orcid: "ORCID" };
+const NAMES = ["Leart", "Simon", "Justus", "Hazar", "Lars", "Omar"];
+const S = {
+  pairs: [], byKey: new Map(), docs: new Map(), pending: new Map(),
+  db: null, uid: null, downloads: null, labeller: null, picking: false,
+  loaded: false, canWrite: false, current: null, shownKey: null,
+  history: [], skipped: new Set(), second: false, chain: Promise.resolve(), saving: 0,
+};
+const $ = (s) => document.querySelector(s);
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid instanceof Node ? kid : String(kid));
+  return e;
+}
+
+function banner(text) { const b = $("#banner"); b.textContent = text || ""; b.hidden = !text; }
+
+// --- state ------------------------------------------------------------------------------------------
+
+function myAnswers() {
+  const saved = (S.uid && S.docs.get(S.uid)?.answers) || {};
+  return { ...saved, ...Object.fromEntries(S.pending) };
+}
+function checkedByAnyone() {
+  const keys = new Set(S.pending.keys());
+  for (const d of S.docs.values()) for (const k of Object.keys(d?.answers || {})) keys.add(k);
+  return keys;
+}
+function nextKey(exclude) {
+  const mine = myAnswers(), anyone = checkedByAnyone();
+  const at = Math.max(0, NAMES.indexOf(S.labeller)), start = Math.floor(at * S.pairs.length / NAMES.length);
+  const list = [...S.pairs.slice(start), ...S.pairs.slice(0, start)];  // each person starts at their own sixth
+  const open = (p) => p.k !== exclude && !mine[p.k] && (S.second || !anyone.has(p.k));
+  return (list.find((p) => open(p) && !S.skipped.has(p.k)) || list.find(open))?.k || null;
+}
+function go(k, remember = true) {
+  if (remember && S.current && S.current !== k) S.history.push(S.current);
+  S.current = k;
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+// --- rendering --------------------------------------------------------------------------------------
+
+function years(r) {
+  if (r.first_year == null && r.last_year == null) return el("span", { class: "none" }, "not known");
+  return el("span", { class: "num" }, `${r.first_year ?? "?"} – ${r.last_year ?? "?"}`);
+}
+function text(v) { return v == null || v === "" ? el("span", { class: "none" }, "not known") : v; }
+function linkName(url) {
+  let host = url;
+  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { /* keep the url */ }
+  return { "openalex.org": "OpenAlex profile", "dblp.org": "DBLP page", "orcid.org": "ORCID record" }[host] || host;
+}
+function links(r) {
+  const ls = r.links || [];
+  if (!ls.length) return el("span", { class: "none" }, "none");
+  return el("div", { class: "links" }, ls.map((u) => el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, linkName(u) + " ↗")));
+}
+function titleList(r) {
+  const ts = r.titles || [];
+  if (!ts.length) return el("p", { class: "none" }, "No titles in this record.");
+  return el("ol", {}, ts.map((t) => el("li", { class: t.shared ? "shared" : null, title: t.shared ? "In both records" : null }, t.title)));
+}
+
+function renderPair() {
+  const main = $("#pair");
+  main.replaceChildren();
+  if (!S.pairs.length) return;
+  if (!S.current) {
+    if (!S.loaded) { main.append(el("div", { class: "pair" }, el("div", { class: "empty" }, el("p", {}, "Loading the saved checks…")))); return; }
+    const mine = Object.keys(myAnswers()).length;
+    const box = el("div", { class: "empty" });
+    if (S.second) {
+      box.append(el("h2", {}, "You have checked every pair."), el("p", {}, `${mine} checks saved under ${S.labeller}. Thank you.`));
+    } else {
+      box.append(el("h2", {}, "Every pair has a check."),
+        el("p", {}, `You saved ${mine}. If you have time, give a second opinion on pairs someone else checked: you still won't see their answer.`),
+        el("button", { type: "button", onclick: () => { S.second = true; go(nextKey(), false); } }, "Give a second opinion"));
+    }
+    main.append(el("div", { class: "pair" }, box));
+    return;
+  }
+  const p = S.byKey.get(S.current), a = p.openalex, t = p.target, src = SOURCES[p.target_source] || p.target_source;
+  const mine = myAnswers()[p.k];
+  const head = el("div", { class: "pair-head" },
+    el("span", { class: "pos num" }, `Pair ${p.n} of ${S.pairs.length}`),
+    el("span", { class: "src" }, `OpenAlex ↔ ${src}`),
+    mine ? el("span", { class: "chip " + (S.pending.has(p.k) ? "saving" : mine.label) },
+      S.pending.has(p.k) ? "Saving…" : "You said: " + LABELS[mine.label]) : null,
+    S.second ? el("span", { class: "chip saving" }, "Second opinion") : null);
+  const row = (label, f) => [el("div", { class: "lab" }, label), el("div", {}, f(a)), el("div", {}, f(t))];
+  const cmp = el("div", { class: "cmp" },
+    el("div", { class: "colh corner" }), el("div", { class: "colh" }, "OpenAlex"), el("div", { class: "colh" }, src),
+    row("Name", (r) => el("div", { class: "name" }, r.name || "—")),
+    row("Other names", (r) => r.name_variants?.length ? el("div", { class: "variants" }, r.name_variants.join(" · ")) : el("span", { class: "none" }, "none")),
+    row("Affiliation", (r) => text(r.affiliation)),
+    row("Publishing", years),
+    row("Papers", (r) => el("span", { class: "num" }, r.paper_count ?? "not known")),
+    row("Titles in both", (r) => el("span", { class: "num shared-n" + (r.shared_titles ? " some" : "") }, r.shared_titles ?? 0)),
+    row("Profiles", links));
+  const titles = el("div", { class: "titles" },
+    el("section", {}, el("h3", {}, "OpenAlex titles"), titleList(a), el("p", { class: "hint" }, "Works of the last ten years; marked titles are in both records.")),
+    el("section", {}, el("h3", {}, `${src} titles`), titleList(t), el("p", { class: "hint" }, `Up to 20: those in both first, then the newest.`)));
+  main.append(el("article", { class: "pair", "aria-label": `Pair ${p.n}` }, head, cmp, titles));
+}
+
+function renderDecide() {
+  const show = !!S.current && S.loaded && !!S.labeller && !S.picking;
+  $("#decide").hidden = !show;
+  if (!show) return;
+  const mine = myAnswers()[S.current];
+  for (const b of document.querySelectorAll(".choice")) {
+    b.setAttribute("aria-pressed", String(mine?.label === b.dataset.label));
+    b.disabled = !S.canWrite;
+  }
+  if (S.shownKey !== S.current) { $("#note").value = mine?.note || ""; S.shownKey = S.current; }
+  $("#back").disabled = !S.history.length;
+}
+
+function renderStatus() {
+  const who = $("#who");
+  who.replaceChildren();
+  if (!S.db) who.append(el("span", {}, S.loaded ? "Reading only" : "Connecting…"));
+  else if (S.labeller) who.append(el("span", {}, "Checking as ", el("b", {}, S.labeller)),
+    el("button", { type: "button", class: "linkish", onclick: () => { S.picking = true; render(); } }, "change"));
+  else who.append(el("span", {}, "Choose your name below"));
+  const anyone = checkedByAnyone().size, n = S.pairs.length || 1;
+  $("#bar").style.width = `${Math.round(100 * anyone / n)}%`;
+  const per = [...S.docs.values()].filter((d) => d?.labeller)
+    .map((d) => `${d.labeller} ${Object.keys(d.answers || {}).length}`);
+  $("#counts").textContent = S.pairs.length
+    ? `${anyone} of ${S.pairs.length} pairs checked${per.length ? " · " + per.join(" · ") : ""}${S.saving ? " · saving…" : ""}`
+    : " ";
+}
+
+function renderMine() {
+  const mine = myAnswers();
+  const keys = Object.keys(mine).filter((k) => S.byKey.has(k)).sort((x, y) => String(mine[y].at).localeCompare(String(mine[x].at)));
+  $("#mine-sum").textContent = `Your checks (${keys.length})`;
+  $("#mine").hidden = !keys.length;
+  $("#mine-rows").replaceChildren(...keys.map((k) => {
+    const p = S.byKey.get(k);
+    return el("tr", {},
+      el("td", { class: "num" }, el("button", { type: "button", onclick: () => go(k) }, p.n)),
+      el("td", {}, p.openalex.name), el("td", {}, `${p.target.name} (${SOURCES[p.target_source]})`),
+      el("td", {}, el("span", { class: "chip " + mine[k].label }, LABELS[mine[k].label])),
+      el("td", {}, mine[k].note || ""));
+  }));
+}
+
+function render() {
+  $("#pick").hidden = !(S.db && S.loaded && (!S.labeller || S.picking));
+  renderStatus(); renderPair(); renderDecide(); renderMine();
+}
+
+// --- saving -----------------------------------------------------------------------------------------
+
+function writeFailed(e) {
+  const code = e && e.code;
+  if (code === "invalid_argument" || code === "not_granted" || code === "revoked") {
+    S.canWrite = false;
+    banner("This page can't save your checks: your access lets you read only. Ask the page owner to invite you as an Editor.");
+  } else if (code === "quota_exceeded") {
+    banner("The page's storage is full, so this check was not saved. Tell the page owner.");
+  } else {
+    banner("A check could not be saved. Check your connection and choose the label again.");
+  }
+}
+function write(fn) {
+  S.saving++;
+  S.chain = S.chain.then(async () => {
+    try { await fn(); }
+    catch (e) {
+      if (e && e.code === "unavailable") {
+        await new Promise((r) => setTimeout(r, 800 + Math.random() * 800));
+        await fn();
+      } else throw e;
+    }
+  }).catch(writeFailed).finally(() => { S.saving--; render(); });
+  return S.chain;
+}
+function answer(label) {
+  if (!S.current || !S.canWrite || !S.labeller) return;
+  const k = S.current;
+  const entry = { label, note: $("#note").value.trim().slice(0, 500), at: new Date().toISOString() };
+  S.pending.set(k, entry);
+  const ref = S.db.doc("checks/" + S.uid);
+  write(() => ref.update({ labeller: S.labeller, answers: { [k]: entry } })).then(() => { S.pending.delete(k); render(); });
+  go(nextKey(k));
+}
+async function pick(name) {
+  S.labeller = name; S.picking = false;
+  render();
+  const ref = S.db.doc("checks/" + S.uid);
+  await write(async () => {
+    const snap = await ref.get();
+    if (snap.exists) await ref.update({ labeller: name });
+    else await ref.set({ labeller: name, answers: {} });
+  });
+  go(nextKey(), false);
+}
+
+function download() {
+  const rows = [];
+  for (const d of S.docs.values()) {
+    for (const [k, a] of Object.entries(d?.answers || {})) {
+      const p = S.byKey.get(k);
+      if (p && d.labeller) rows.push({ pair_id: p.pair_id, label: a.label, labeller: d.labeller, note: a.note || "", checked_at: a.at });
+    }
+  }
+  rows.sort((x, y) => x.pair_id.localeCompare(y.pair_id) || x.labeller.localeCompare(y.labeller));
+  const data = rows.map((r) => JSON.stringify(r)).join("\n") + "\n";
+  S.downloads.save({ filename: "label_checks_test.txt", data }).catch((e) => {
+    if (e && e.code !== "declined") banner("The download did not start. Try again in a moment.");
+  });
+}
+
+// --- start ------------------------------------------------------------------------------------------
+
+async function connect() {
+  const use = window.claude && window.claude.use;
+  if (!use) { S.loaded = true; S.current = S.pairs[0]?.k || null; banner("Saving is off here. Open this page on claude.ai, signed in, to save checks."); render(); return; }
+  const [db, user, downloads] = await Promise.all([use("db"), use("user"), use("downloads")]);
+  S.downloads = downloads;
+  $("#download").hidden = !downloads;
+  const uid = user ? await user.id() : null;
+  if (!db || !uid) {
+    S.loaded = true; S.current = S.pairs[0]?.k || null;
+    banner("Saving is off in this view. Open the page on claude.ai while signed in to save checks.");
+    render(); return;
+  }
+  S.db = db; S.uid = uid;
+  const canWrite = await user.can("data.write");
+  S.canWrite = canWrite !== false;
+  if (canWrite === false) banner("You can read this page but not save checks. Ask the page owner to invite you as an Editor.");
+  let timer = setTimeout(() => banner("The saved checks can't be reached yet. The page keeps trying."), 10000);
+  db.collection("checks").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache && timer) { clearTimeout(timer); timer = null; if (/can't be reached/.test($("#banner").textContent)) banner(""); }
+    S.docs = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    const own = S.docs.get(S.uid);
+    if (!S.labeller && own?.labeller) S.labeller = own.labeller;
+    const first = !S.loaded;
+    S.loaded = true;
+    if (first || !S.current) S.current = S.labeller ? nextKey() : (S.current || S.pairs[0]?.k || null);
+    render();
+  }, (e) => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    S.loaded = true;
+    banner("The saved checks can't be read right now. Reload the page to try again.");
+    render();
+  });
+}
+
+async function boot() {
+  try {
+    const inline = document.getElementById("pairs-data");  // the published page has the pairs inline
+    if (inline) S.pairs = JSON.parse(inline.textContent);
+    else {
+      const r = await fetch("pairs.json");
+      if (!r.ok) throw new Error(r.status);
+      S.pairs = await r.json();
+    }
+  } catch (e) {
+    banner("The pairs could not be loaded. Reload the page.");
+    return;
+  }
+  S.pairs.forEach((p, i) => { p.n = i + 1; S.byKey.set(p.k, p); });
+  $("#foot").textContent = `${S.pairs.length} test pairs that nobody has checked yet: random pairs and corner cases of both targets, mixed.`;
+  render();
+  connect();
+}
+
+try { if (localStorage.getItem("guide") === "closed") $("#guide").open = false; } catch (e) { /* no storage */ }
+$("#guide").addEventListener("toggle", () => { try { localStorage.setItem("guide", $("#guide").open ? "open" : "closed"); } catch (e) { /* no storage */ } });
+for (const b of document.querySelectorAll(".choice")) b.addEventListener("click", () => answer(b.dataset.label));
+for (const b of document.querySelectorAll("#pick button")) b.addEventListener("click", () => pick(b.dataset.name));
+$("#back").addEventListener("click", () => { if (S.history.length) go(S.history.pop(), false); });
+$("#skip").addEventListener("click", () => { if (S.current) { S.skipped.add(S.current); go(nextKey(S.current)); } });
+$("#download").addEventListener("click", download);
+document.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $("#decide").hidden) return;
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;
+  const key = e.key.toLowerCase();
+  if (key === "s" || key === "1") answer("same");
+  else if (key === "d" || key === "2") answer("different");
+  else if (key === "u" || key === "3") answer("unsure");
+  else if (e.key === "ArrowLeft") $("#back").click();
+  else if (e.key === "ArrowRight") $("#skip").click();
+  else return;
+  e.preventDefault();
+});
+boot();
+</script>

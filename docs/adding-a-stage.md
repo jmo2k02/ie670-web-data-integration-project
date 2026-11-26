@@ -79,8 +79,8 @@ promoted. That is fine for experimenting.
 ## Adding a similarity metric or a matcher
 
 Matching is not one stage but the stages of the lecture's process (WDI05, slide 21), one module each in
-`src/wdi/identity_resolution/`: `similarity_metrics` -> `gold_standard` -> `combine_scores` -> `decide_matches` ->
-`matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version.
+`src/wdi/identity_resolution/`: `similarity_metrics` -> `probing` -> (labels) -> `gold_standard` -> `combine_scores` ->
+`decide_matches` -> `matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version.
 Each reads as few stages as it can: `decide_matches` reads only `combine_scores` and `gold_standard`, so what it needs
 of a pair is in the scores of `combine_scores`; `matching_evaluation` gets the models of `combine_scores` from
 `decision.json` of `decide_matches`:
@@ -90,9 +90,11 @@ of a pair is in the scores of `combine_scores`; `matching_evaluation` gets the m
   that list try it. The module docstring has the details.
 - **A matcher** (WEB-29): `combine_scores.py`. Add the model and its hyperparameter grid to `learner()`, then its
   name to `matchers` in the `combine_scores` section of `config.yaml`.
-- **Hand labels or a hand-made test set** (WEB-30): `gold_standard.py`; its docstring says where they plug in.
+- **Labels** (WEB-30): the LLM's (`llm_labels`) and people's checks (`label_checks`) are sources registered against
+  a `probing` version; `gold_standard.py` says how they make the label of a pair.
 
-The ORCID iD is only the label: only `blocking.py` and `gold_standard.py` read it (a test checks this).
+The ORCID iD is never a matching attribute: only `blocking.py`, `probing.py` and `gold_standard.py` read it (a test
+checks this).
 
 ## Sources and MapForce outputs
 

@@ -1,8 +1,9 @@
 """Evaluation of matching (WDI05, section 4), the stage matching_evaluation: the only reader of the test split.
 
 Per target, evaluation.json holds the baseline (the title partner of CONTEXT.md), every model of combine_scores, the
-threshold sweep and the selections of decide_matches, and the final matcher on the test people: on the test gold
-pairs (with PyDI's evaluator) and on all their pairs (slide 36), plus what it gets wrong. hand_check.jsonl lists
+threshold sweep and the selections of decide_matches, and the final matcher on the test people: on the shared test set
+of gold_standard (with PyDI's evaluator; the same pairs whatever the strategy of the gold standard) and on all their
+pairs (slide 36), plus what it gets wrong. hand_check.jsonl lists
 correspondences of target records without an iD, which no label can check, for checking by hand (same_person).
 
 Reads similarity_metrics, gold_standard and decide_matches; the models of combine_scores come from decision.json,
@@ -72,21 +73,26 @@ def errors(table: pd.DataFrame, final: pd.DataFrame, world: gs.AllPairs, seed: i
             "sample_false_negatives": [show(p) for p in rng.sample(sorted(missed), min(n, len(missed)))]}
 
 
-def evaluate(records: dict, table: pd.DataFrame, pairs: pd.DataFrame, world: gs.AllPairs, decision: dict,
-             final: pd.DataFrame, c: dict) -> dict:
+def counted(pairs: pd.DataFrame) -> dict:
+    return {"pairs": len(pairs),
+            "split": pairs.groupby("split").label.agg(["size", "sum"]).astype(int).to_dict("index"),
+            "kind": pairs.kind.value_counts().to_dict()}
+
+
+def evaluate(records: dict, table: pd.DataFrame, pairs: pd.DataFrame, test: pd.DataFrame, world: gs.AllPairs,
+             decision: dict, final: pd.DataFrame, c: dict) -> dict:
     """The evaluation of one target. records: its counts in similarity_metrics.json; table: its similarity table;
-    pairs: its gold pairs (gold_standard.labelled); decision: its entry in decision.json, with the models of
-    combine_scores; final: the rows of table that became correspondences, with their score."""
+    pairs: its gold pairs, test: its test set (gold_standard.labelled); decision: its entry in decision.json, with
+    the models of combine_scores; final: the rows of table that became correspondences, with their score."""
     baseline = title_partners(table, c["baseline_min_shared_titles"])
-    test = pairs[pairs.split == "test"]
     is_final = pd.Series(test.index.isin(final.index), index=test.index)
     winner, known = decision["winner"], world.known
     evaluation = {
         "records": {"seed": records["seed_records"], "target": records["target_records"], "candidates": len(table),
                     "known_pairs": len(known),
                     "known_pairs_per_split": {k: int((known.target_split == k).sum()) for k in gs.SPLITS}},
-        "gold": {"pairs": len(pairs), "split": pairs.groupby("split").label.agg(["size", "sum"]).astype(int).to_dict("index"),
-                 "kind": pairs.kind.value_counts().to_dict()},
+        "gold": counted(pairs),
+        "test_set": counted(test),
         "baseline": {"name": "title partner", "min_shared_titles": c["baseline_min_shared_titles"],
                      "pairs": int(baseline.sum()), "test_all_pairs": world.score(table[baseline], "test"),
                      "test": gs.on_gold(test.label.to_numpy(), baseline.loc[test.index].to_numpy()),
@@ -137,10 +143,11 @@ def run(similarities: dict[str, Path], gold: dict[str, Path], decided: dict[str,
                 evaluation[source] = decision
                 continue
             table = pd.read_parquet(similarities[sm.file(source)])
-            pairs = gs.labelled(source, table, gs.read_gold(gold[gs.GOLD], source, gs.SPLITS))
+            pairs = gs.labelled(source, table, gs.read_gold(gold[gs.GOLD], source, ("train", "validation")))
+            test = gs.labelled(source, table, gs.read_gold(gold[gs.TEST], source, ("test",)))
             world = gs.AllPairs.read(*(gold[f] for f in gs.files(source).values()))
             final = final_pairs(source, table, decided[dm.OUTPUTS[0]])
-            evaluation[source] = evaluate(records[source], table, pairs, world, decision, final, c)
+            evaluation[source] = evaluate(records[source], table, pairs, test, world, decision, final, c)
             test = evaluation[source]["final"]["test_all_pairs"]
             say(f"{source}: test precision {test['precision']}, recall {test['recall']}, F1 {test['f1']}")
             out.writelines(json.dumps(r, ensure_ascii=False) + "\n"

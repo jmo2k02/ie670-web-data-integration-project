@@ -25,16 +25,20 @@ OUTPUTS = ("correspondences.jsonl", "decision.json")
 
 
 def select(pairs: pd.DataFrame, how: str) -> pd.DataFrame:
-    """The pairs that become correspondences. all_above: local matching; the others global 1:1 matching (slide 19)."""
+    """The pairs that become correspondences. all_above: local matching; the others global 1:1 matching (slide 19).
+    The records are passed to PyDI as integers (seed s, target -(t + 1)): PyDI's bipartite matching walks a set of the
+    ids, and the order of a set of strings changes with Python's hash seed, so string ids broke ties differently in
+    every process."""
     if how == "all_above" or pairs.empty:
         return pairs
     from PyDI.entitymatching import GreedyOneToOneMatchingAlgorithm, MaximumBipartiteMatching, StableMatching
 
     clusterer = {"greedy": GreedyOneToOneMatchingAlgorithm, "bipartite": MaximumBipartiteMatching,
                  "stable": StableMatching}[how]()
-    out = clusterer.cluster(pd.DataFrame({"id1": "s" + pairs.s.astype(str), "id2": "t" + pairs.t.astype(str),
-                                          "score": pairs.score.astype(float), "notes": ""}))
-    keep = set(zip(out.id1.str[1:].astype(int), out.id2.str[1:].astype(int)))
+    out = clusterer.cluster(pd.DataFrame({"id1": pairs.s.astype(int).to_numpy(),
+                                          "id2": -(pairs.t.astype(int).to_numpy() + 1),
+                                          "score": pairs.score.astype(float).to_numpy(), "notes": ""}))
+    keep = set(zip(out.id1.astype(int), -(out.id2.astype(int)) - 1))
     return pairs[[p in keep for p in zip(pairs.s, pairs.t)]]
 
 
