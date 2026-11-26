@@ -47,6 +47,8 @@ teammate, is in the shared history.
 | `run_pipeline` | prod, dev | all stages of the location (prod: full data; dev: samples of the official prod data) |
 | `refresh_dblp_dump` | prod | fetch the current dump from dblp.org as a new version |
 | `refresh_openalex_works` | prod | fetch the works of the seed authors of the official export from the OpenAlex API (needs `OPENALEX_API_KEY`; ~26,000 requests for the high-profile export = 3 days of a free key's budget; resumes where it stopped; `max_authors` for a quick try) |
+| `refresh_orcid_records` | prod | fetch the ORCID record of every ORCID iD of the official OpenAlex export from the ORCID public API (32,611 iDs; `ORCID_CLIENT_ID`/`ORCID_CLIENT_SECRET` optional; resumes where it stopped; `max_ids` for a quick try) |
+| `refresh_orcid_export` | prod | make the ORCID export (`orcid.json`, input of `orcid_unified`) from the official ORCID records |
 | `register_dataset` | prod | upload files made elsewhere (an OpenAlex export, a MapForce output) as a new version |
 | `promote_version` | prod, dev | make a version official; stages and notebooks read official versions |
 | `compare_versions` | prod, dev | report on two or more versions: config, input versions, metrics, changed records |
