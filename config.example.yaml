@@ -87,6 +87,25 @@ openalex_works:
   requests_per_second: 8.0
   parallel_requests: 4
 
+orcid_records:
+  # The ORCID records of the seed (refresh_orcid_records job; never part of a normal run): the ORCID iDs of the
+  # official openalex_export, then the full record of each from the ORCID public API (src/wdi/orcid_records.py).
+  # With ORCID_CLIENT_ID and ORCID_CLIENT_SECRET in .env it reads with a token, else anonymously.
+  # Only the first N iDs (0 = all, 32,611 for the high-profile export). For trying it out quickly.
+  max_ids: 0
+  # Requests per second over all threads and parallel requests (ORCID's public API allows 24 per second).
+  requests_per_second: 12.0
+  parallel_requests: 8
+
+orcid_export:
+  # The ORCID export made from the official orcid_records (refresh_orcid_export job): the works it keeps, by
+  # ORCID work type (JOURNAL_ARTICLE, Journal Article and journal-article are the same type).
+  work_types:
+    - journal-article
+    - conference-paper
+    - book-chapter
+    - review
+
 overlap:
   # Words ignored when two current affiliations are compared to pick one of several name candidates.
   affiliation_stopwords: [university, of, the, and, institute, for, de, technology, college, school,
