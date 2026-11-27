@@ -39,12 +39,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from wdi import dblp, orcid
-from wdi.data_fusion import datafusion
+from wdi.core.schema import ATTRIBUTES, read
+from wdi.data_fusion import fusion as datafusion
 from wdi.identity_resolution import blocking, combine_scores as cs, decide_matches as dm, evaluation as ev
 from wdi.identity_resolution import gold_standard as gs, similarity_metrics as sm
 from wdi.identity_resolution.records import TARGETS
-from wdi.schema import ATTRIBUTES, read
+from wdi.translation import dblp, orcid
 
 OUTPUTS = ("robustness.json", "profiles_changed.jsonl", "identification.jsonl", "fused_changes.jsonl",
            "correspondences.jsonl", datafusion.FUSED_AUTHORS)

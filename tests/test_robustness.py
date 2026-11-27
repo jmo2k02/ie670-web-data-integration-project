@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from wdi import robustness as rb
+from wdi.reports import robustness as rb
 from wdi.identity_resolution import combine_scores as cs
 from wdi.identity_resolution import similarity_metrics as sm
 

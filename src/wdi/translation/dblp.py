@@ -30,46 +30,27 @@ Mapping
 
 import argparse
 import gzip
-import shutil
 import time
-import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from lxml import etree
 
-from wdi import DATA
-from wdi.config import DBLP
-from wdi.schema import Writer, bare_doi, bare_orcid, clean_name, print_profile, record, variants
+from wdi.core.schema import Writer, bare_doi, bare_orcid, clean_name, print_profile, record, variants
+from wdi.core.settings import load_pipeline_config
+from wdi.sources.dblp import DTD_URL, DUMP_DIR, DUMP_URL, UA, download
 
-DUMP_URL = "https://dblp.org/xml/dblp.xml.gz"
-DTD_URL = "https://dblp.org/xml/dblp.dtd"
-DUMP_DIR = DATA / "dblp"
+_DBLP_CFG = load_pipeline_config().dblp
 
 # AI conferences (conf/<key>/) and AI journals by subcategory (journals/<key>/), see config.yaml
-AI_VENUES = tuple(DBLP["ai_venues"])
+AI_VENUES = tuple(_DBLP_CFG.ai_venues)
 AI_PREFIXES = tuple(f"conf/{v}/" for v in AI_VENUES)
-AI_JOURNALS = {cat: tuple(js) for cat, js in DBLP["ai_journals"].items()}
+AI_JOURNALS = {cat: tuple(js) for cat, js in _DBLP_CFG.ai_journals.items()}
 JOURNAL_PREFIXES = tuple(f"journals/{j}/" for js in AI_JOURNALS.values() for j in js)
 TAGS = ("article", "inproceedings", "proceedings", "book", "incollection", "phdthesis", "mastersthesis", "data", "www")
 VENUE_TAGS = ("booktitle", "journal", "school", "publisher")
 PROFILE_SITES = ("orcid.org", "scholar.google", "wikidata.org", "wikipedia.org", "twitter.com", "x.com/",
                  "github.com", "linkedin.com", "openreview.net", "dl.acm.org", "researchgate.net", "mathgenealogy.org")
-UA = {"User-Agent": "uni-mannheim-ie670-student-project (dump download)"}
-
-
-def download(dump_dir: Path) -> Path:
-    dump_dir.mkdir(parents=True, exist_ok=True)
-    for url in (DTD_URL, DUMP_URL):
-        target = dump_dir / url.rsplit("/", 1)[-1]
-        if target.exists():
-            continue
-        print(f"downloading {url} ...", flush=True)
-        part = target.with_suffix(target.suffix + ".part")
-        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, open(part, "wb") as f:
-            shutil.copyfileobj(r, f, 1 << 20)
-        part.rename(target)
-    return dump_dir / "dblp.xml.gz"
 
 
 def records(dump: Path):
@@ -200,7 +181,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="DBLP XML dump -> data/unified/<name>.jsonl (integrated schema)")
     ap.add_argument("--dump-dir", type=Path, default=DUMP_DIR, help="folder with dblp.xml.gz and dblp.dtd "
                     "(downloaded there if missing; default data/dblp)")
-    ap.add_argument("--min-ai-papers", type=int, default=DBLP["min_ai_papers"],
+    ap.add_argument("--min-ai-papers", type=int, default=load_pipeline_config().dblp.min_ai_papers,
                     help="papers at the AI conferences and journals of config.yaml (default: config.yaml)")
     ap.add_argument("--name", default="dblp", help="output name (default dblp)")
     args = ap.parse_args()

@@ -18,7 +18,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from wdi import datasets as ds
+from wdi.core import datasets as ds
 from wdi.identity_resolution import blocking, probing, similarity_metrics
 
 S = Path(sys.argv[1])

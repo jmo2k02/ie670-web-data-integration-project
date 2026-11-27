@@ -27,8 +27,8 @@ from pathlib import Path
 
 import ijson
 
-from wdi.openalex import AI_SUBFIELDS, RepairedJson, ai_share, short
-from wdi.schema import bare_doi
+from wdi.core.schema import bare_doi
+from wdi.translation.openalex import AI_SUBFIELDS, RepairedJson, ai_share, short
 
 API = "https://api.openalex.org"
 # fields of a work we fetch (OpenAlex `select`): parse_work() reads some, the detail file keeps all of them

@@ -34,12 +34,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from wdi import DATA
-from wdi.config import OVERLAP
-from wdi.overlap_schema import OverlapResult
-from wdi.schema import UNIFIED, read
+from wdi.core.schema import UNIFIED, read
+from wdi.core.settings import load_pipeline_config
+from wdi.reports.overlap_schema import OverlapResult
 
+_OVERLAP_CFG = load_pipeline_config().overlap
 OUT = DATA / "overlap"
-STOP = set(OVERLAP["affiliation_stopwords"])  # see config.yaml
+STOP = set(_OVERLAP_CFG.affiliation_stopwords)  # see config.yaml
 NAME_MATCHES = ("name_unique", "name_affiliation")
 
 
@@ -146,8 +147,9 @@ def precision(check: Counter) -> float | None:
 def overlap(left_path: Path, right_path: Path, affiliation_stopwords=None, sample_size: int | None = None,
             seed: int | None = None, min_shared_dois: int | None = None) -> dict:
     """The parameters default to the overlap section of config.yaml."""
+    cfg = load_pipeline_config().overlap
     stop = STOP if affiliation_stopwords is None else set(affiliation_stopwords)
-    min_shared = OVERLAP["min_shared_dois"] if min_shared_dois is None else min_shared_dois
+    min_shared = cfg.min_shared_dois if min_shared_dois is None else min_shared_dois
     left, right = list(read(left_path)), list(read(right_path))
     lo, ro = {r["orcid"] for r in left if r["orcid"]}, {r["orcid"] for r in right if r["orcid"]}
     idx, didx = NameIndex(right, stop), DoiMatcher(left, right)
@@ -171,8 +173,8 @@ def overlap(left_path: Path, right_path: Path, affiliation_stopwords=None, sampl
     matched = sum(status[s] for s in NAME_MATCHES)
     p, dp = precision(check), precision(doi_check)
     confirmed = len(lo & ro)
-    rng = random.Random(OVERLAP["seed"] if seed is None else seed)
-    n = OVERLAP["sample_size"] if sample_size is None else sample_size
+    rng = random.Random(cfg.seed if seed is None else seed)
+    n = cfg.sample_size if sample_size is None else sample_size
     res = {
         "left": {"file": left_path.name, "records": len(left), "with_orcid": len(lo)},
         "right": {"file": right_path.name, "records": len(right), "with_orcid": len(ro)},

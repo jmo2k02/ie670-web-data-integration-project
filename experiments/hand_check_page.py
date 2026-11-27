@@ -15,10 +15,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from wdi import datasets as ds
-from wdi.config import CONFIG
+from wdi.core import datasets as ds
+from wdi.core.schema import read
+from wdi.core.settings import load_pipeline_config
 from wdi.identity_resolution import labels, probing
-from wdi.schema import read
 
 FILES = {"prod/openalex_recent_unified": "openalex_recent.jsonl", "prod/dblp_unified": "dblp.jsonl"}
 
@@ -37,7 +37,7 @@ def main() -> int:
     files = {name: ds.path(ds.version(metrics.inputs[name]).id, f) for name, f in FILES.items()}
     seed = probing.records_at(files["prod/openalex_recent_unified"], {s for s, _ in pos})
     other = probing.records_at(files["prod/dblp_unified"], {t for _, t in pos})
-    c = CONFIG["probing"]
+    c = load_pipeline_config().probing.model_dump()
     pairs = []
     for r, (s, t) in zip(rows, pos):
         pair_id = f"dblp|{r['source_id']}|{r['openalex_id']}"

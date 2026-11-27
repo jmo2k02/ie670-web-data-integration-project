@@ -61,7 +61,7 @@ from wdi.identity_resolution import blocking
 from wdi.identity_resolution import decide_matches as dm
 from wdi.identity_resolution import similarity_metrics as sm
 from wdi.identity_resolution.records import MAX_NAMES, TARGETS, NotEnoughData, year
-from wdi.schema import read
+from wdi.core.schema import read
 
 GROUPS = {"test": ("test",), "train_validation": ("train", "validation")}
 HIDDEN = re.compile(r"\[?\b\d{4}-\d{4}-\d{4}-\d{3}[\dXx]\b\]?|\b10\.\d{4,9}/\S+")  # an ORCID iD or a DOI in a text

@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import ijson
 
-from wdi.schema import Writer, bare_doi, bare_orcid, record
+from wdi.core.schema import Writer, bare_doi, bare_orcid, record
 
 
 def text(value):

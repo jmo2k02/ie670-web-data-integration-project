@@ -18,8 +18,8 @@ from pathlib import Path
 
 import ijson
 
-from wdi.openalex import RepairedJson, short
-from wdi.schema import bare_orcid
+from wdi.core.schema import bare_orcid
+from wdi.translation.openalex import RepairedJson, short
 
 TAGS = "article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|data"
 RECORD = re.compile(rf"<({TAGS})\s[^>]*>.*?</\1>", re.S)

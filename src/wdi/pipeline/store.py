@@ -20,7 +20,7 @@ import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
-from wdi.pipeline.settings import Settings
+from wdi.core.settings import RuntimeSettings
 
 
 def version_key(asset: str, version: str, name: str) -> str:
@@ -28,7 +28,7 @@ def version_key(asset: str, version: str, name: str) -> str:
 
 
 class Store:
-    def __init__(self, s: Settings, client=None):
+    def __init__(self, s: RuntimeSettings, client=None):
         self.bucket, self.prefix, self.cache = s.s3_bucket, s.s3_prefix, s.data / ".versions"
         self.client = client or boto3.client(
             "s3", endpoint_url=s.s3_endpoint, region_name=s.s3_region,

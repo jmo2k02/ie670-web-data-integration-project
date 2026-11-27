@@ -14,17 +14,18 @@ import warnings
 
 import numpy as np
 
-from wdi import datasets as ds
-from wdi.config import CONFIG
+from wdi.core import datasets as ds
+from wdi.core.settings import load_pipeline_config
 from wdi.identity_resolution import combine_scores as cs
 from wdi.identity_resolution import gold_standard as gs
 from wdi.identity_resolution import similarity_metrics as sm
 
 warnings.filterwarnings("ignore")
+_CFG = load_pipeline_config()
 GOLD = ds.version("prod/gold_standard@20261116-164936-9136d15e")
 SIM = ds.version("prod/similarity_metrics@20261114-013441-be4101b6")
-c = CONFIG["combine_scores"]
-sweep = CONFIG["decide_matches"]["thresholds"]
+c = _CFG.combine_scores.model_dump()
+sweep = _CFG.decide_matches.thresholds
 SETTINGS = [("random_forest", {"n_estimators": n}) for n in (100, 300, 1000)] + \
            [("xgboost", {"learning_rate": lr}) for lr in (0.05, 0.1, 0.3)]
 original = cs.learner

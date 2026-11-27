@@ -19,14 +19,15 @@ import urllib.request
 
 import dagster as dg
 
-from wdi import dblp, openalex, openalex_works, orcid, orcid_records, overlap, recent_works, robustness, sample
-from wdi.identity_resolution import (blocking, cluster_sizes, combine_scores, decide_matches, evaluation, gold_standard,
+from wdi.data_fusion import fusion as datafusion
+from wdi.identity_resolution import (blocking, combine_scores, decide_matches, evaluation, gold_standard,
                                      labels, probing, similarity_metrics)
 from wdi.identity_resolution.records import TARGETS
 from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.stages import Source, Stage, StageRun, env, full_name, in_env
-
-from wdi.data_fusion import datafusion
+from wdi.reports import cluster_sizes, overlap, robustness
+from wdi.sources import dblp as dblp_source, openalex_works, orcid_records, sample
+from wdi.translation import dblp, openalex, orcid, recent_works
 
 RECENT_WORKS_SCHEMA = dg.TableSchema(columns=[
     dg.TableColumn('author_id', 'string', description='Short OpenAlex author ID; joins to the original export'),
@@ -57,9 +58,9 @@ RECENT_UNIFIED_SCHEMA = dg.TableSchema(columns=[
 def download_dblp(run: StageRun) -> dict:
     """Download dblp.xml.gz and dblp.dtd from dblp.org; returns the origin."""
     origin = {}
-    for url in (dblp.DTD_URL, dblp.DUMP_URL):
+    for url in (dblp_source.DTD_URL, dblp_source.DUMP_URL):
         target = run.output(url.rsplit("/", 1)[-1])
-        with urllib.request.urlopen(urllib.request.Request(url, headers=dblp.UA), timeout=120) as r, \
+        with urllib.request.urlopen(urllib.request.Request(url, headers=dblp_source.UA), timeout=120) as r, \
                 open(target, "wb") as f:
             shutil.copyfileobj(r, f, 1 << 20)
             origin[target.name] = {"url": url, "last_modified": r.headers.get("Last-Modified")}
@@ -181,7 +182,7 @@ SOURCES = [
            "API, one line per author; works_detail.jsonl.gz: every work as the API returned it (also type, "
            "language, citations, topics, keywords, authorships with institutions), one per line. The query is "
            "works_request() in src/wdi/openalex_works.py.",
-           refresh=fetch_openalex_works, inputs=["openalex_export"], code=["openalex_works.py"],
+           refresh=fetch_openalex_works, inputs=["openalex_export"], code=["sources/openalex_works.py"],
            config="openalex_works", records=("works.jsonl", "author_id"), group=COLLECTION),
     Source("openalex_recent_works", {"works.jsonl": "openalex/recent_works.jsonl",
                                       "manifest.json": "openalex/recent_works_manifest.json"},
@@ -196,15 +197,15 @@ SOURCES = [
            "(ORCID itself cannot be searched for AI researchers); records.jsonl.gz, the full public record of "
            "each iD from the ORCID public API (GET /v3.0/<iD>/record), one per line, as the API returned it. iDs "
            "without a public record are listed in the origin (missing).",
-           refresh=fetch_orcid_records, inputs=["openalex_export"], code=["orcid_records.py"],
+           refresh=fetch_orcid_records, inputs=["openalex_export"], code=["sources/orcid_records.py"],
            config="orcid_records", group=COLLECTION),
     Source("orcid_export", {"orcid.json": "orcid/orcid.json"},
            "The ORCID researchers (JSON array, one object per researcher: name, name_variants, orcid, "
            "current_affiliation, keywords, education, works with title, DOI and year, paper_count, country, "
            "email, external_ids, first and last publication year). The refresh_orcid_export job makes it from "
-           "the official orcid_records (to_export() in src/wdi/orcid_records.py; works only of the configured "
+           "the official orcid_records (to_export() in src/wdi/sources/orcid_records.py; works only of the configured "
            "types); the register_dataset job takes one made elsewhere.",
-           refresh=make_orcid_export, inputs=["orcid_records"], code=["orcid_records.py"], config="orcid_export",
+           refresh=make_orcid_export, inputs=["orcid_records"], code=["sources/orcid_records.py"], config="orcid_export",
            group=COLLECTION),
     Source("llm_labels", {labels.LLM_FILE: "labels/llm_labels.jsonl"},
            "Labels of the labelling pool by an LLM (docs/adr/0002): one line per pair, pair_id, label (same, "
@@ -571,19 +572,19 @@ STAGES = [
     Stage("dblp_unified", dblp_unified, inputs=["dblp_dump"], group=TRANSLATION,
           outputs={"dblp.jsonl": "unified/dblp.jsonl", "dblp_profile.json": "unified/dblp_profile.json",
                    "schema.json": "unified/schema.json"},
-          code=["dblp.py", "schema.py"], config="dblp", records=("dblp.jsonl", "source_id"),
+          code=["translation/dblp.py", "core/schema.py"], config="dblp", records=("dblp.jsonl", "source_id"),
           description="AI researchers of DBLP in the integrated schema: persons with at least min_ai_papers "
                       "papers at the AI venues and journals, with all their works."),
     Stage("openalex_unified", openalex_unified, inputs=["openalex_export", "openalex_works"],
           optional=["openalex_works"], group=TRANSLATION,
           outputs={"openalex.jsonl": "unified/openalex.jsonl", "openalex_profile.json": "unified/openalex_profile.json"},
-          code=["openalex.py", "schema.py"], config="openalex", records=("openalex.jsonl", "source_id"),
+          code=["translation/openalex.py", "core/schema.py"], config="openalex", records=("openalex.jsonl", "source_id"),
           description="The OpenAlex export in the integrated schema, filtered by the share of AI topics; works "
                       "from openalex_works (null while it has no official version)."),
     Stage("orcid_unified", orcid_unified, inputs=["orcid_export"], skip_without=["orcid_export"],
         group=TRANSLATION,
         outputs={"orcid.jsonl": "unified/orcid.jsonl", "orcid_profile.json": "unified/orcid_profile.json"},
-        code=["orcid.py", "schema.py"], records=("orcid.jsonl", "source_id"),
+        code=["translation/orcid.py", "core/schema.py"], records=("orcid.jsonl", "source_id"),
         description="The ORCID researcher export in the integrated schema."),
 
     Stage("openalex_recent_unified", openalex_recent_unified,
@@ -591,7 +592,7 @@ STAGES = [
           outputs={"openalex_recent.jsonl": "unified/openalex_recent.jsonl",
                    "openalex_recent_profile.json": "unified/openalex_recent_profile.json",
                    "schema.json": "unified/openalex_recent_schema.json"},
-          code=["recent_works.py", "openalex.py", "schema.py"], records=("openalex_recent.jsonl", "source_id"),
+          code=["translation/recent_works.py", "translation/openalex.py", "core/schema.py"], records=("openalex_recent.jsonl", "source_id"),
           group=TRANSLATION, metadata={'dagster/column_schema': RECENT_UNIFIED_SCHEMA},
           description="The same original author export in the integrated schema with the separate 10-year/50-work "
                       "collection. Lifetime paper_count/years/impact stay from the author export; works are a "
@@ -609,7 +610,7 @@ STAGES = [
                       "the test result. ORCID iDs and DOIs are never blocking keys. Without an orcid_unified "
                       "version only DBLP is blocked."),
     Stage("overlap", overlap_stage, inputs=["dblp_unified", "openalex_unified"],
-          outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["overlap.py", "overlap_schema.py"], config="overlap",
+          outputs={"overlap.json": "overlap/dblp__openalex.json"}, code=["reports/overlap.py", "reports/overlap_schema.py"], config="overlap",
           group=REPORTS,
           description="Overlap of DBLP and OpenAlex, to check that the data sets meet the project requirements: "
                       "confirmed by ORCID iD, by DOI (a DOI partner with at least min_shared_dois shared DOIs) "
@@ -619,7 +620,7 @@ STAGES = [
           optional=["orcid_unified"], skip_without=["blocking", "openalex_recent_unified"],
           outputs={name: f"similarity_metrics/{name}" for name in similarity_metrics.OUTPUTS},
           code=["identity_resolution/similarity_metrics.py", "identity_resolution/records.py",
-                "identity_resolution/phonetic.py", "identity_resolution/blocking.py", "overlap.py"],
+                "identity_resolution/phonetic.py", "identity_resolution/blocking.py", "reports/overlap.py"],
           config="similarity_metrics", group=IDENTITY_RESOLUTION,
           description="Normalize and apply attribute-specific similarity metrics (slide 21): one row per candidate "
                       "pair of blocking with the similarity of names (edit-based, token-based, hybrid, phonetic, "
@@ -631,7 +632,7 @@ STAGES = [
           outputs={name: f"probing/{name}" for name in probing.OUTPUTS},
           code=["identity_resolution/probing.py", "identity_resolution/records.py",
                 "identity_resolution/similarity_metrics.py", "identity_resolution/decide_matches.py",
-                "identity_resolution/blocking.py", "overlap.py"],
+                "identity_resolution/blocking.py", "reports/overlap.py"],
           config="probing", records=(probing.file("dblp"), "pair_id"), group=IDENTITY_RESOLUTION,
           description="The labelling pool (slide 34): the candidate pairs to be labelled, from which every gold "
                       "standard and the test set are drawn. Eligible: both records have an ORCID iD, both people "
@@ -690,7 +691,7 @@ STAGES = [
         optional=["orcid_unified"],
         skip_without=["decide_matches", "gold_standard", "openalex_recent_unified", "dblp_unified"],
         outputs={name: f"data_fusion/{name}" for name in datafusion.OUTPUTS},
-        code=["data_fusion/datafusion.py"], records=(datafusion.FUSED_AUTHORS, "_id"), group=FUSION,
+        code=["data_fusion/fusion.py"], config="data_fusion", records=(datafusion.FUSED_AUTHORS, "_id"), group=FUSION,
         description="One record per matched author, fused from OpenAlex, DBLP and ORCID along the correspondences "
                     "of decide_matches. Works are merged by DOI, then by normalized title and year; OpenAlex works "
                     "that neither DBLP nor ORCID confirm are dropped, unless the author has no works there."),
@@ -699,9 +700,10 @@ STAGES = [
           optional=["similarity_metrics", "blocking", *RECORDS, *REFRESHED],
           skip_without=list(BASELINE), input_overrides=robustness_inputs, config="robustness",
           outputs={name: f"robustness/{name}" for name in robustness.OUTPUTS},
-          code=["robustness.py", "dblp.py", "orcid.py", "schema.py", "data_fusion/datafusion.py",
-                "identity_resolution/blocking.py", "identity_resolution/similarity_metrics.py",
-                "identity_resolution/records.py", "identity_resolution/phonetic.py", "overlap.py",
+          code=["reports/robustness.py", "translation/dblp.py", "translation/orcid.py", "core/schema.py",
+                "data_fusion/fusion.py", "identity_resolution/blocking.py",
+                "identity_resolution/similarity_metrics.py", "identity_resolution/records.py",
+                "identity_resolution/phonetic.py", "reports/overlap.py",
                 "identity_resolution/gold_standard.py", "identity_resolution/combine_scores.py",
                 "identity_resolution/decide_matches.py", "identity_resolution/evaluation.py"],
           records=("identification.jsonl", "openalex_id"), group=REPORTS,
@@ -716,7 +718,7 @@ STAGES = [
           config_defaults={"decision_version": ""}, input_overrides=cluster_size_inputs,
           outputs={name: f"cluster_sizes/{name}" for name in (cluster_sizes.DISTRIBUTION_FILE,
                                                               cluster_sizes.MEMBERSHIP_FILE)},
-          code=["identity_resolution/cluster_sizes.py"], group=FUSION,
+          code=["reports/cluster_sizes.py"], group=FUSION,
           description="PyDI record groups and their size distribution, including unmatched OpenAlex seeds. "
                       "Materialize separately. Set decision_version to use a saved decide_matches version and its seed."),
 ]
@@ -770,24 +772,24 @@ SAMPLES = [
     Stage("dblp_dump", sample_dblp_dump, inputs=["prod/dblp_unified", "prod/dblp_dump"], group=COLLECTION,
           outputs={"dblp.xml.gz": "dblp/dblp.xml.gz", "dblp.dtd": "dblp/dblp.dtd",
                    "persons.json": "dblp/sample_persons.json"},
-          code=["sample.py"], config="dev_sample",
+          code=["sources/sample.py"], config="dev_sample",
           description="Sample of the DBLP dump: dblp_persons random persons of prod/dblp_unified, with their "
                       "person records and all their publications, cut byte for byte out of prod/dblp_dump."),
     Stage("openalex_export", sample_openalex_export, inputs=["dblp_dump", "prod/openalex_export"],
-          group=COLLECTION, outputs={"authors.json": "openalex/authors.json"}, code=["sample.py"],
+          group=COLLECTION, outputs={"authors.json": "openalex/authors.json"}, code=["sources/sample.py"],
           config="dev_sample",
           description="Sample of the OpenAlex export: its authors with the ORCID iD of a sampled DBLP person, "
                       "plus openalex_random_authors random others."),
     Stage("openalex_works", sample_openalex_works, inputs=["openalex_export", "prod/openalex_works"],
           skip_without=["prod/openalex_works"], group=COLLECTION, outputs={"works.jsonl": "openalex/works.jsonl"},
-          code=["sample.py"], records=("works.jsonl", "author_id"),
+          code=["sources/sample.py"], records=("works.jsonl", "author_id"),
           description="The works of the sampled OpenAlex authors, from prod/openalex_works (no version while "
                       "that has none)."),
     Stage("openalex_recent_works", sample_openalex_recent_works,
           inputs=["openalex_export", "prod/openalex_export", "prod/openalex_recent_works"],
           skip_without=["prod/openalex_recent_works"], group=COLLECTION,
           outputs={"works.jsonl": "openalex/recent_works.jsonl", "manifest.json": "openalex/recent_works_manifest.json"},
-          code=["recent_works.py", "sample.py"], records=("works.jsonl", "author_id"),
+          code=["translation/recent_works.py", "sources/sample.py"], records=("works.jsonl", "author_id"),
           metadata={'dagster/column_schema': RECENT_WORKS_SCHEMA},
           description="Recent works of the existing development author sample, including empty results. "
                       "Checks source versions and preserves the original collection policy in the sample manifest."),

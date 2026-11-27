@@ -23,7 +23,7 @@ from types import SimpleNamespace
 import pandas as pd
 from PyDI.fusion import DataFusionEngine, DataFusionEvaluator
 
-from wdi.data_fusion import datafusion
+from wdi.data_fusion import fusion as datafusion
 
 # The test set with the expected values, maintained by hand. It is in git: data/ is not.
 TEST_SET = Path(__file__).with_name("fusion_test_set.jsonl")
@@ -211,7 +211,7 @@ def read_correspondences(correspondences_path, openalex_ids, with_orcid=True):
 
 def inputs_of_fusion_run(env):
     """The input files of the newest data_fusion run, so the test fuses exactly what that run fused."""
-    from wdi import datasets as ds
+    from wdi.core import datasets as ds
 
     newest = ds.versions("data_fusion", env=env, limit=1)
     if newest.empty:

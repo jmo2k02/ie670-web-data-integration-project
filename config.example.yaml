@@ -205,6 +205,12 @@ matching_evaluation:
   hand_check_pairs: 50
   seed: 42
 
+data_fusion:
+  # Latest plausible publication year (OpenAlex has outliers such as 3020 or 10000).
+  last_valid_year: 2027
+  # Write PyDI's fusion_debug.jsonl inside the stage output directory only when enabled.
+  debug: false
+
 robustness:
   # The baseline run (one version each; the stage reads exactly these and the versions they name) and the
   # refreshed sources. A source pinned to the version the baseline read is not refreshed.

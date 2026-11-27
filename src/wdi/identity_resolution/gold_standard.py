@@ -48,7 +48,7 @@ import pandas as pd
 from wdi.identity_resolution import blocking
 from wdi.identity_resolution import labels as lb
 from wdi.identity_resolution.records import TARGETS, NotEnoughData
-from wdi.schema import read
+from wdi.core.schema import read
 
 SPLITS = ("train", "validation", "test")
 STRATEGIES = ("metric", "boundary", "id_rule")

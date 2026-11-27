@@ -23,7 +23,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from wdi.schema import read
+from wdi.core.schema import read
 
 LABELS = ("same", "different", "unsure")
 EVIDENCE = ("records", "web")

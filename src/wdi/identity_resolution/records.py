@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from wdi.core.schema import read
 from wdi.identity_resolution import blocking
-from wdi.overlap import normalize, tokens
-from wdi.schema import read
+from wdi.reports.overlap import normalize, tokens
 
 TARGETS = ("dblp", "orcid")
 MAX_NAMES = 25  # some OpenAlex records merge several people and list dozens of name variants

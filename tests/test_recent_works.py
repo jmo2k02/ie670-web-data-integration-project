@@ -37,7 +37,7 @@ def bundle(tmp_path):
 
 
 def test_recent_bundle_validation_preserves_empty_authors_and_lifetime_attributes(tmp_path):
-    from wdi import recent_works
+    from wdi.translation import recent_works
     source, works, manifest = bundle(tmp_path)
     info = recent_works.validate_bundle(source, works, manifest)
     assert info['counts'] == {'authors': 2, 'works': 1, 'authors_without_recent_works': 1}
@@ -57,7 +57,7 @@ def test_recent_bundle_validation_preserves_empty_authors_and_lifetime_attribute
 @pytest.mark.parametrize('damage', ['source', 'checksum', 'date', 'year', 'type', 'duplicate_author',
                                     'missing_author', 'duplicate_work', 'cap', 'count', 'collection', 'scope'])
 def test_invalid_recent_bundle_cannot_be_translated(tmp_path, damage):
-    from wdi import recent_works
+    from wdi.translation import recent_works
     source, works, manifest = bundle(tmp_path)
     rows = [json.loads(r) for r in works.read_text().splitlines()]
     meta = json.loads(manifest.read_text())
@@ -89,7 +89,7 @@ def test_invalid_recent_bundle_cannot_be_translated(tmp_path, damage):
 
 
 def test_recent_sampling_keeps_empty_results_and_records_the_sample_export_hash(tmp_path):
-    from wdi import recent_works
+    from wdi.translation import recent_works
     source, works, manifest = bundle(tmp_path)
     sample = tmp_path / 'sample_authors.json'
     sample.write_text(json.dumps([oa('A2', 'Bob Byron')]))

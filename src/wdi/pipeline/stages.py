@@ -32,11 +32,10 @@ from pathlib import Path
 import dagster as dg
 from pydantic import Field, create_model
 
-from wdi.config import CONFIG
+from wdi.core.settings import get_runtime_settings, load_pipeline_config
 from wdi.pipeline import preview
 from wdi.pipeline.provenance import provenance
 from wdi.pipeline.registry import Registry, Version
-from wdi.pipeline.settings import settings
 from wdi.pipeline.store import Store, version_key
 
 CODE = Path(__file__).resolve().parents[1]  # src/wdi
@@ -154,7 +153,7 @@ class StageRun:
 
 @cache
 def env() -> tuple[Store, Registry]:
-    s = settings()
+    s = get_runtime_settings()
     return Store(s), Registry(s.pg_conninfo)
 
 
@@ -235,7 +234,7 @@ def metadata(store: Store, v: Version, reused: bool = False) -> dict:
 
 def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.MaterializeResult:
     store, reg = env()
-    s = settings()
+    s = get_runtime_settings()
     force = cfg.pop("force", False)
     run_id = context.run.run_id
     overrides = stage.input_overrides(reg, stage.env, cfg) if stage.input_overrides else {}
@@ -303,9 +302,10 @@ def py_type(value):
     return str
 
 
-def config_class(stage: "Stage | Source", config: dict = CONFIG, force: bool = True):
+def config_class(stage: "Stage | Source", config: dict | None = None, force: bool = True):
     """A Dagster Config with the stage's config.yaml section as defaults (plus force for stages)."""
-    section = config.get(stage.config, {}) if stage.config else {}
+    cfg_dict = load_pipeline_config().model_dump() if config is None else config
+    section = cfg_dict.get(stage.config, {}) if stage.config else {}
     if isinstance(stage, Stage):
         section = {**stage.config_defaults, **section}
     fields = {k: (py_type(v), Field(default_factory=lambda v=v: copy.deepcopy(v))) for k, v in section.items()}
@@ -314,7 +314,7 @@ def config_class(stage: "Stage | Source", config: dict = CONFIG, force: bool = T
     return create_model(f"{op_name(stage.name)}_config", __base__=dg.Config, **fields)
 
 
-def stage_asset(stage: Stage, config: dict = CONFIG):
+def stage_asset(stage: Stage, config: dict | None = None):
     Cfg = config_class(stage, config)
 
     @dg.asset(key=asset_key(stage.name), deps=[asset_key(a) for a in stage.inputs], description=stage.description,

@@ -24,7 +24,7 @@ from wdi.identity_resolution import labels
 def pool_files(ref: str) -> list[Path]:
     if Path(ref).exists():
         return [Path(ref)]
-    from wdi import datasets as ds
+    from wdi.core import datasets as ds
 
     v = ds.version(ref)
     return [ds.path(v.id, name) for name in sorted(v.files) if name.endswith("_labelling_pool.jsonl")]

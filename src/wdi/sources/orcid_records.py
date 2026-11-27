@@ -23,7 +23,7 @@ from pathlib import Path
 
 import ijson
 
-from wdi.openalex import RepairedJson
+from wdi.translation.openalex import RepairedJson
 
 API = "https://pub.orcid.org/v3.0"
 TOKEN_URL = "https://orcid.org/oauth/token"

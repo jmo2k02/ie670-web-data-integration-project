@@ -57,8 +57,9 @@ def stack(tmp_path_factory, request):
                  "POSTGRES_USER": "postgres", "POSTGRES_PASSWORD": "wdi-test", "POSTGRES_SSLMODE": "disable",
                  "WDI_USER": "tester", "WDI_DATA": str(root / "data"), "WDI_REPO": str(repo)}.items():
         mp.setenv(k, v)
-    from wdi.pipeline import settings, stages
-    settings.settings.cache_clear()
+    from wdi.core import settings
+    from wdi.pipeline import stages
+    settings.get_runtime_settings.cache_clear()
     stages.env.cache_clear()
 
     (root / "in").mkdir()
@@ -69,7 +70,7 @@ def stack(tmp_path_factory, request):
     (root / "in/other.json").write_text(json.dumps([oa("A9", "Other Person")]))
     yield {"root": root, "repo": repo, "tag": tag}
     mp.undo()
-    settings.settings.cache_clear()
+    settings.get_runtime_settings.cache_clear()
     stages.env.cache_clear()
 
 
@@ -274,7 +275,7 @@ def test_dev_lineage_runs_on_samples_of_the_official_prod_data(stack, pipeline):
 
 
 def test_notebooks_load_any_version(stack, pipeline):
-    from wdi import datasets as ds
+    from wdi.core import datasets as ds
     reg = pipeline["reg"]
 
     df = ds.load("dblp_unified")
@@ -311,7 +312,7 @@ def test_notebooks_load_any_version(stack, pipeline):
 def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatch):
     from test_openalex_works import FakeAPI
 
-    from wdi import openalex_works
+    from wdi.sources import openalex_works
     from wdi.pipeline import assets, jobs
     reg, store = pipeline["reg"], pipeline["store"]
     src = pipeline["datasets"]["prod/openalex_works"]
@@ -429,7 +430,7 @@ def test_recent_works_register_sample_and_translate_without_replacing_existing_a
 def test_orcid_refresh_fetches_the_seed_ids_resumes_and_makes_the_export(stack, pipeline, monkeypatch):
     from test_orcid_records import raw, work
 
-    from wdi import orcid_records
+    from wdi.sources import orcid_records
     from wdi.pipeline import assets, jobs
     reg, store, root = pipeline["reg"], pipeline["store"], stack["root"]
     ids = ["0000-0002-1825-0097", "0000-0001-5109-3700", "0000-0003-0000-0001"]

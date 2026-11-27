@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "src/wdi/identity_resolution/cluster_sizes.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "src/wdi/reports/cluster_sizes.py"
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
@@ -157,7 +157,7 @@ class ClusterSizesTest(unittest.TestCase):
         config = {"ops": {"prod__cluster_sizes": {"config": {"decision_version": decision.id}}}}
         with patch.object(stages, "env", return_value=(store, registry)), \
                 patch.object(assets, "env", return_value=(store, registry)), \
-                patch.object(stages, "settings", return_value=SimpleNamespace(
+                patch.object(stages, "get_runtime_settings", return_value=SimpleNamespace(
                     data=self.output, repo=self.output, user="test")), \
                 patch.object(stages, "provenance", return_value=({"dirty": True, "changed_files": []}, "")):
             result = dg.materialize([asset], run_config=config)

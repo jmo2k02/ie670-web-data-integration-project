@@ -16,9 +16,9 @@ import pandas as pd
 import yaml
 
 from wdi import ROOT
+from wdi.core.schema import read
 from wdi.identity_resolution import blocking, combine_scores, decide_matches, gold_standard, similarity_metrics
 from wdi.identity_resolution.records import person
-from wdi.schema import read
 
 
 STANDARD = "StandardBlocker"

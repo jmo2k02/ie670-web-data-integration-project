@@ -15,9 +15,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from wdi import datasets as ds
+from wdi.core import datasets as ds
+from wdi.core.schema import read
 from wdi.identity_resolution import labels
-from wdi.schema import read
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 """Every version of every dataset, for notebooks. Reads the shared history (Postgres) and the bucket, with the
 settings of .env; files are downloaded once into data/.versions/ (versions never change).
 
-    from wdi import datasets as ds
+    from wdi.core import datasets as ds
 
     ds.datasets("prod")                             # every dataset of an environment: files, official, newest
     ds.official()                                   # the official version of every dataset
@@ -97,7 +97,7 @@ def _records(p: Path, name: str):
         with open(p, encoding="utf-8") as f:
             yield from map(json.loads, f)
     else:
-        from wdi.openalex import RepairedJson
+        from wdi.translation.openalex import RepairedJson
         with open(p, "rb") as raw:
             yield from ijson.items(RepairedJson(raw), "item", use_float=True)
 

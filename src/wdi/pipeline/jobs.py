@@ -16,12 +16,11 @@ from pathlib import Path
 import dagster as dg
 from pydantic import Field
 
-from wdi.config import CONFIG
+from wdi.core.settings import get_runtime_settings, load_pipeline_config
 from wdi.pipeline import preview
 from wdi.pipeline.compare import compare
 from wdi.pipeline.provenance import file_provenance, on_origin, provenance
 from wdi.pipeline.registry import Registry, Version
-from wdi.pipeline.settings import settings
 from wdi.pipeline.stages import (CODE, Source, StageRun, asset_key, config_class, env, fingerprint, full_name,
                                  metadata, new_version_id, sha256_file, upload_version)
 from wdi.pipeline.store import Store
@@ -53,7 +52,7 @@ def add_source_version(store: Store, reg: Registry, src: Source, paths: dict[str
                        metrics: dict | None = None, remote: dict[str, dict] | None = None) -> tuple[Version, bool]:
     """Record files as a version of a source; returns (version, reused). The same content made from the same
     inputs and config is not stored twice. remote: files only in the bucket ({name: {"key", "sha256", "size"}})."""
-    s = settings()
+    s = get_runtime_settings()
     remote = remote or {}
     if missing := set(src.outputs) - set(paths) - set(remote):
         raise dg.Failure(f"'{src.name}' needs the files {', '.join(sorted(src.outputs))}; missing: "
@@ -101,7 +100,7 @@ def refresh_job(src: Source):
         code = {f: sha256_file(CODE / f) for f in src.code}
         key = fingerprint(code, cfg, {a: v.id for a, v in inputs.items()})[:16]
         state = f"refresh-state/{src.name}/{key}"
-        folder = settings().data / "work" / context.run.run_id / src.name
+        folder = get_runtime_settings().data / "work" / context.run.run_id / src.name
         folder.mkdir(parents=True, exist_ok=True)
         try:
             origin = src.refresh(StageRun(store, inputs, folder, cfg, context.log, state, src.env))
@@ -117,7 +116,8 @@ def refresh_job(src: Source):
 
     @dg.job(name=f"refresh_{src.short}", description=f"Fetch a new version of {src.name}. It becomes official "
                                                      f"only when promoted.",
-            config=example(f"refresh_{src.short}_op", CONFIG.get(src.config, {}) if src.config else {}))
+            config=example(f"refresh_{src.short}_op",
+                           load_pipeline_config().model_dump().get(src.config, {}) if src.config else {}))
     def job():
         refresh()
 
@@ -141,7 +141,7 @@ def register_job(sources: dict[str, Source]):
     @dg.op
     def register_dataset_op(context: dg.OpExecutionContext, config: RegisterConfig) -> None:
         store, reg = env()
-        s = settings()
+        s = get_runtime_settings()
         src = sources.get(full_name(config.dataset, "prod"))
         if src is None:
             raise dg.Failure(f"'{config.dataset}' is not a source or external dataset "
@@ -238,7 +238,7 @@ def promote_job(datasets: dict, env_name: str = "prod"):
     @dg.op
     def promote_version_op(context: dg.OpExecutionContext, config: PromoteConfig) -> None:
         store, reg = env()
-        s = settings()
+        s = get_runtime_settings()
         v = version_in(reg, newest(reg, config.version, env_name)[0], env_name)
         context.log.info(f"Promoting {v.id} (made {v.created_at:%Y-%m-%d %H:%M} by {v.created_by})")
         chain, problems, todo = [], [], [v]
@@ -321,7 +321,7 @@ def compare_job(datasets: dict, env_name: str = "prod"):
 def pull(datasets: dict, assets: list[str] | None = None, log=print) -> list[Path]:
     """Download the official versions to data/<published path>, skipping files that are up to date."""
     store, reg = env()
-    s = settings()
+    s = get_runtime_settings()
     done = []
     for asset, row in reg.all_official().items():
         if (assets and asset not in assets) or asset not in datasets:

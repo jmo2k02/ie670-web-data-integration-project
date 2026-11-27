@@ -8,7 +8,8 @@ from pathlib import Path
 
 import ijson
 
-from wdi import openalex, sample
+from wdi.sources import sample
+from wdi.translation import openalex
 
 TYPES = {'article', 'conference-paper', 'review', 'book-chapter', 'data-paper', 'software-paper'}
 
