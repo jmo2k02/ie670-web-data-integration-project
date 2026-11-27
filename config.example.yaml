@@ -205,6 +205,18 @@ matching_evaluation:
   hand_check_pairs: 50
   seed: 42
 
+robustness:
+  # The baseline run (one version each; the stage reads exactly these and the versions they name) and the
+  # refreshed sources. A source pinned to the version the baseline read is not refreshed.
+  # Baseline: prod run 125bf67c (official since 2026-11-27); DBLP dump of 2026-11-25, ORCID export of the
+  # ORCID records of 2026-11-26.
+  decide_matches: prod/decide_matches@20261127-003442-125bf67c
+  gold_standard: prod/gold_standard@20261127-002302-125bf67c
+  combine_scores: prod/combine_scores@20261127-002403-125bf67c
+  data_fusion: prod/data_fusion@20261127-003642-125bf67c
+  dblp_dump: prod/dblp_dump@20261127-002612-15f876b1
+  orcid_export: prod/orcid_export@20261127-002926-f690f698
+
 dev_sample:
   # The dev lineage (dev/...) runs every stage on small samples of the official prod data (src/wdi/sample.py).
   # DBLP: this many random persons of prod/dblp_unified, with all their publications.
