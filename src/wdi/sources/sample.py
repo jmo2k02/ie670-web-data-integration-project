@@ -18,7 +18,7 @@ from pathlib import Path
 
 import ijson
 
-from wdi.core.schema import bare_orcid
+from wdi.core.schema import bare_orcid, read
 from wdi.translation.openalex import RepairedJson, short
 
 TAGS = "article|inproceedings|proceedings|book|incollection|phdthesis|mastersthesis|www|data"
@@ -41,12 +41,8 @@ def reservoir(items, n: int, rng: random.Random) -> list:
 
 def dblp_persons(unified: Path, n: int, seed: int) -> list[dict]:
     """n random persons of a DBLP translation: [{"dblp_id", "name", "orcid"}]."""
-    def persons():
-        with open(unified, encoding="utf-8") as f:
-            for line in f:
-                r = json.loads(line)
-                yield {"dblp_id": r["source_id"], "name": r["name"], "orcid": r["orcid"]}
-    return reservoir(persons(), n, random.Random(seed))
+    persons = ({"dblp_id": r["source_id"], "name": r["name"], "orcid": r["orcid"]} for r in read(unified))
+    return reservoir(persons, n, random.Random(seed))
 
 
 def records(dump: Path):

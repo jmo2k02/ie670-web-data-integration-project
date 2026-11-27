@@ -35,8 +35,14 @@ WORK_TYPES = ["journal-article", "conference-paper", "book-chapter", "review"]
 # --- 1. the iDs of the seed --------------------------------------------------------------------------------
 
 
-def orcid_id(value) -> str | None:
-    """The iD in a URL or string ('https://orcid.org/0000-0002-9322-3515' -> '0000-0002-9322-3515')."""
+def extract_orcid_id(value) -> str | None:
+    """Extract an uppercase ORCID iD from a URL or string for ORCID API fetching.
+
+    Example: `'https://orcid.org/0000-0002-9322-3515'` -> `'0000-0002-9322-3515'`.
+    Intentionally distinct from `wdi.core.schema.bare_orcid` (case-sensitive regex that filters
+    `0000-0000-0000*` placeholders) and `wdi.identity_resolution.blocking.checked_orcid` (strict host
+    and ISO 7064 checksum check): API seed collection normalizes lowercase `x` and lets the API answer.
+    """
     m = ORCID_ID.search(value) if isinstance(value, str) else None
     return m.group(0).upper() if m else None
 
@@ -46,7 +52,7 @@ def seed_ids(authors: Path) -> list[str]:
     seen, ids = set(), []
     with open(authors, "rb") as raw:
         for author in ijson.items(RepairedJson(raw), "item"):
-            if (i := orcid_id(author.get("orcid"))) and i not in seen:
+            if (i := extract_orcid_id(author.get("orcid"))) and i not in seen:
                 seen.add(i)
                 ids.append(i)
     return ids

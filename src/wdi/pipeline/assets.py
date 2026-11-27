@@ -457,9 +457,11 @@ def data_fusion_stage(run: StageRun) -> dict:
     same_inputs(run, "decide_matches", ["gold_standard"])
     same_inputs(run, "gold_standard", RECORDS)  # the correspondences name the records of these versions
     orcid = run.input("orcid_unified", "orcid.jsonl") if run.version("orcid_unified") else None
+    c = run.config
     return datafusion.run(run.input("openalex_recent_unified", "openalex_recent.jsonl"),
                           run.input("dblp_unified", "dblp.jsonl"), orcid,
-                          run.input("decide_matches", "correspondences.jsonl"), run.out_dir, say(run))
+                          run.input("decide_matches", "correspondences.jsonl"), run.out_dir, say(run),
+                          last_valid_year=c["last_valid_year"], debug=c["debug"])
 
 
 BASELINE = ("decide_matches", "gold_standard", "combine_scores", "data_fusion")  # pinned in the robustness config

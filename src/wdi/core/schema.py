@@ -86,7 +86,13 @@ def variants(name: str | None, names) -> list[str]:
 
 
 def bare_orcid(value: str | None) -> str | None:
-    """'https://orcid.org/0000-0002-1825-0097' -> '0000-0002-1825-0097'; placeholders -> None."""
+    """Extract a bare ORCID iD for schema translation, dropping `0000-0000-0000*` placeholders.
+
+    Example: `'https://orcid.org/0000-0002-1825-0097'` -> `'0000-0002-1825-0097'`.
+    Intentionally distinct from `wdi.sources.orcid_records.extract_orcid_id` (case-insensitive API
+    seed extraction that retains raw exported IDs) and `wdi.identity_resolution.blocking.checked_orcid`
+    (which additionally enforces `orcid.org` URL hosts and the ISO 7064 checksum).
+    """
     m = re.search(r"(\d{4}-\d{4}-\d{4}-\d{3}[\dX])", value or "")
     return m.group(1) if m and not m.group(1).startswith("0000-0000-0000") else None
 

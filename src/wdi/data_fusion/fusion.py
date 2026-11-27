@@ -1,6 +1,4 @@
-import json
 import re
-import time
 import unicodedata
 from pathlib import Path
 
@@ -15,7 +13,10 @@ from PyDI.fusion import (
     maximum,
 )
 
+from wdi.core.schema import read
+
 FUSED_AUTHORS = "fused_authors.jsonl"
+DEBUG_FILE = "fusion_debug.jsonl"
 OUTPUTS = (FUSED_AUTHORS,)
 
 # The column order of fused_authors.jsonl: the id, the attributes of the integrated schema, then the provenance
@@ -41,13 +42,13 @@ COLUMN_ORDER = [
 SOURCES_BY_PRIORITY = ["dblp", "orcid", "openalex"]
 TRUSTED_SOURCES = ["orcid", "dblp"]
 
-#Trust per dataset, used by prefer_higher_trust (higher means more trusted)
+# Trust per dataset, used by prefer_higher_trust (higher means more trusted)
 TRUST_SCORES = {"openalex": 3, "orcid": 2, "dblp": 1}
 
 # Plausible publication years. OpenAlex has authors with the years 10000, 3020 or 1812, which minimum and maximum
 # would pick. Next year is still plausible: journals date their volumes ahead.
 FIRST_VALID_YEAR = 1900
-LAST_VALID_YEAR = time.gmtime().tm_year + 1
+DEFAULT_LAST_VALID_YEAR = 2027
 
 
 def convert_works_to_tuple(works):
@@ -68,7 +69,13 @@ def convert_works_to_tuple(works):
     return works_as_tuples
 
 
-def normalize_title(title):
+def normalize_fusion_title(title: str | None) -> str:
+    """Normalize a work title for fusion deduplication (NFKD + casefold + ASCII alphanumeric regex).
+
+    Intentionally distinct from `wdi.identity_resolution.blocking.normalize_blocking_title`, which uses
+    NFKC + `html.unescape` + Unicode `isalnum`. Fusion preserves the exact NFKD/ASCII-regex behavior
+    (without HTML unescaping) used to deduplicate `(normalized_title, year)` keys across fused works.
+    """
     if title is None:
         return ""
 
@@ -158,7 +165,7 @@ def fuse_works(values, sources, source_datasets, **kwargs):
 
         # create a normalized title_year_key
         title_year_key = None
-        normalized_title = normalize_title(title=title)
+        normalized_title = normalize_fusion_title(title=title)
         if normalized_title:
             title_year_key = (normalized_title, year)
 
@@ -231,29 +238,29 @@ def fuse_works(values, sources, source_datasets, **kwargs):
     return fused_works, confidence, metadata
 
 
-def valid_years(values):
-    """The years among values between FIRST_VALID_YEAR and LAST_VALID_YEAR, as whole numbers."""
+def valid_years(values, last_valid_year: int = DEFAULT_LAST_VALID_YEAR):
+    """The years among values between FIRST_VALID_YEAR and last_valid_year, as whole numbers."""
     years = []
     for value in values:
         if value is None or pd.isna(value):
             continue
         year = int(value)
-        if FIRST_VALID_YEAR <= year <= LAST_VALID_YEAR:
+        if FIRST_VALID_YEAR <= year <= last_valid_year:
             years.append(year)
     return years
 
 
-def earliest_valid_year(values, **kwargs):
+def earliest_valid_year(values, last_valid_year: int = DEFAULT_LAST_VALID_YEAR, **kwargs):
     """Conflict resolution for first_publication_year: the earliest plausible year of all sources."""
-    years = valid_years(values)
+    years = valid_years(values, last_valid_year=last_valid_year)
     if len(years) == 0:
         return None, 0.0, {"rule": "earliest_valid_year", "reason": "no_valid_year"}
     return min(years), 1.0, {"rule": "earliest_valid_year", "ignored": len(values) - len(years)}
 
 
-def latest_valid_year(values, **kwargs):
+def latest_valid_year(values, last_valid_year: int = DEFAULT_LAST_VALID_YEAR, **kwargs):
     """Conflict resolution for last_publication_year: the latest plausible year of all sources."""
-    years = valid_years(values)
+    years = valid_years(values, last_valid_year=last_valid_year)
     if len(years) == 0:
         return None, 0.0, {"rule": "latest_valid_year", "reason": "no_valid_year"}
     return max(years), 1.0, {"rule": "latest_valid_year", "ignored": len(values) - len(years)}
@@ -268,13 +275,7 @@ def favour_datasets(values, source_preferences, sources, source_datasets, **kwar
 
 
 def load_records(path):
-    records = []
-
-    with open(path, encoding="utf-8") as file:
-        for line in file:
-            records.append(json.loads(line))
-
-    return pd.DataFrame(records).convert_dtypes()
+    return pd.DataFrame(list(read(Path(path)))).convert_dtypes()
 
 
 def prepare_records(path, dataset_name, trust_score, matched_ids=None):
@@ -299,23 +300,23 @@ def prepare_correspondences(correspondences):
     return correspondences.rename(columns={"openalex_id": "id1", "source_id": "id2"})
 
 
-def build_strategy():
-    #All conflict resolution rules of the fusion, one per attribute
+def build_strategy(last_valid_year: int = DEFAULT_LAST_VALID_YEAR):
+    # All conflict resolution rules of the fusion, one per attribute
     strategy = DataFusionStrategy("author_fusion_strategy")
     strategy.add_attribute_fuser("name", longest_string)
     strategy.add_attribute_fuser("name_variants", union)
     strategy.add_attribute_fuser("current_affiliation", favour_datasets, source_preferences=["orcid", "dblp", "openalex"])
     strategy.add_attribute_fuser("orcid", favour_datasets, source_preferences=["orcid", "dblp", "openalex"])
-    strategy.add_attribute_fuser("country", favour_datasets,source_preferences=["orcid", "dblp", "openalex"])
+    strategy.add_attribute_fuser("country", favour_datasets, source_preferences=["orcid", "dblp", "openalex"])
     strategy.add_attribute_fuser("works", fuse_works)
-    strategy.add_attribute_fuser("first_publication_year", earliest_valid_year)
-    strategy.add_attribute_fuser("last_publication_year", latest_valid_year)
+    strategy.add_attribute_fuser("first_publication_year", earliest_valid_year, last_valid_year=last_valid_year)
+    strategy.add_attribute_fuser("last_publication_year", latest_valid_year, last_valid_year=last_valid_year)
     strategy.add_attribute_fuser("paper_count", maximum)
     return strategy
 
 
 def openalex_id_of(record_ids, dataset_names):
-    #Provenance: the OpenAlex author a fused record is built around
+    # Provenance: the OpenAlex author a fused record is built around
     for record_id, dataset_name in zip(record_ids, dataset_names):
         if dataset_name == "openalex":
             return str(record_id)
@@ -330,7 +331,7 @@ def add_openalex_id(fused):
     return fused
 
 
-def add_values_from_works(fused):
+def add_values_from_works(fused, last_valid_year: int = DEFAULT_LAST_VALID_YEAR):
     """first_publication_year, last_publication_year and paper_count from the fused works, so they describe exactly
     the works of the record: the earliest and latest plausible year of a work and the number of works. A researcher
     without fused works (or without a plausible year) keeps the value fused from the sources by build_strategy()."""
@@ -347,7 +348,7 @@ def add_values_from_works(fused):
         fused["works"], fused["first_publication_year"], fused["last_publication_year"], fused["paper_count"]
     ):
         if isinstance(works, list) and len(works) > 0:
-            years = valid_years([work.get("year") for work in works])
+            years = valid_years([work.get("year") for work in works], last_valid_year=last_valid_year)
             if len(years) > 0:
                 first_year = min(years)
                 last_year = max(years)
@@ -382,7 +383,12 @@ def run(
     correspondences_path,
     out_dir,
     say=lambda message: None,
+    *,
+    last_valid_year: int = DEFAULT_LAST_VALID_YEAR,
+    debug: bool = False,
 ):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     correspondences = prepare_correspondences(load_records(correspondences_path))
 
     # dev may have no ORCID version, then its matches cannot be fused
@@ -401,7 +407,8 @@ def run(
         datasets.append(prepare_records(orcid_path, "orcid", TRUST_SCORES["orcid"], orcid_ids))
 
     say(f"Fusing {len(correspondences):,} correspondences")
-    engine = DataFusionEngine(build_strategy(),debug=True, debug_file="fusion_debug.jsonl")
+    engine_kwargs = {"debug": True, "debug_file": str(out_dir / DEBUG_FILE)} if debug else {"debug": False}
+    engine = DataFusionEngine(build_strategy(last_valid_year=last_valid_year), **engine_kwargs)
     fused = engine.run(
         datasets=datasets, correspondences=correspondences, id_column="source_id"
     )
@@ -409,16 +416,16 @@ def run(
     # The metadata column repeats every input value
     fused = fused.drop(columns=["_fusion_metadata"], errors="ignore")
     # Dropping the ids and scores we no longer need
-    fused = fused.drop(columns=["source", "source_id", "trust_score","_id"], errors="ignore")
+    fused = fused.drop(columns=["source", "source_id", "trust_score", "_id"], errors="ignore")
 
-    fused = add_values_from_works(fused)
+    fused = add_values_from_works(fused, last_valid_year=last_valid_year)
     fused = add_openalex_id(fused)
     # Columns in COLUMN_ORDER first; a column that is not in the list comes last, so none is lost
     ordered = [column for column in COLUMN_ORDER if column in fused.columns]
     others = [column for column in fused.columns if column not in ordered]
     fused = fused[ordered + others]
     fused.to_json(
-        Path(out_dir) / FUSED_AUTHORS, orient="records", lines=True, force_ascii=False
+        out_dir / FUSED_AUTHORS, orient="records", lines=True, force_ascii=False
     )
 
     number_of_works, authors_without_works = count_works(fused)
@@ -426,6 +433,6 @@ def run(
     return {
         "authors": len(fused),
         "works": number_of_works,
-        "works_per_author": round(number_of_works / len(fused), 1),
+        "works_per_author": round(number_of_works / len(fused), 1) if len(fused) else 0.0,
         "authors_without_works": authors_without_works,
     }

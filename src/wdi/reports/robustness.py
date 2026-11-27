@@ -87,7 +87,7 @@ def work_keys(works) -> set:
     out = set()
     for w in works or []:
         title, year = (w.get("title"), w.get("year")) if isinstance(w, dict) else (w[0], w[2])
-        out.add((datafusion.normalize_title(title), number(year)))
+        out.add((datafusion.normalize_fusion_title(title), number(year)))
     return out
 
 

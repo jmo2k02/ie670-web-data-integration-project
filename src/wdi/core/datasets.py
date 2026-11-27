@@ -25,6 +25,7 @@ from pathlib import Path
 import ijson
 import pandas as pd
 
+from wdi.core.schema import read
 from wdi.pipeline.registry import Version
 
 
@@ -94,8 +95,7 @@ def path(ref: str, file: str | None = None, env: str = "prod", run: str | None =
 def _records(p: Path, name: str):
     """The records of a JSON Lines file or of a JSON array (also the broken arrays of some OpenAlex exports)."""
     if name.endswith(".jsonl"):
-        with open(p, encoding="utf-8") as f:
-            yield from map(json.loads, f)
+        yield from read(p)
     else:
         from wdi.translation.openalex import RepairedJson
         with open(p, "rb") as raw:

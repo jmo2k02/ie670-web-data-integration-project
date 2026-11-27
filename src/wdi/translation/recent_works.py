@@ -8,6 +8,7 @@ from pathlib import Path
 
 import ijson
 
+from wdi.core.schema import read
 from wdi.sources import sample
 from wdi.translation import openalex
 
@@ -57,28 +58,26 @@ def validate_bundle(authors: Path, works: Path, manifest: Path, *, scope: str = 
         raise ValueError('Author count differs from the collection manifest')
     counts = {'authors': 0, 'works': 0, 'authors_without_recent_works': 0}
     seen = set()
-    with works.open(encoding='utf-8') as stream:
-        for line in stream:
-            record = json.loads(line)
-            aid, entries = record['author_id'], record['works']
-            if aid not in expected or aid in seen or not isinstance(entries, list) or len(entries) > 50:
-                raise ValueError('Unexpected, duplicate, or invalid author result in recent works')
-            seen.add(aid)
-            prior, work_ids = None, set()
-            for work in entries:
-                published = date.fromisoformat(work['publication_date'])
-                if (not re.fullmatch(r'W\d+', work['id']) or work['id'] in work_ids
-                        or not lower <= published <= upper or (prior is not None and published > prior)
-                        or type(work['year']) is not int or work['year'] != published.year
-                        or work['type'] not in TYPES or work.get('coauthors') is not None):
-                    raise ValueError(f'Invalid recent publication for {aid}')
-                if any(work[k] is not None and not isinstance(work[k], str) for k in ('title', 'doi', 'venue')):
-                    raise ValueError(f'Invalid publication metadata for {aid}')
-                prior = published
-                work_ids.add(work['id'])
-            counts['authors'] += 1
-            counts['works'] += len(entries)
-            counts['authors_without_recent_works'] += not entries
+    for record in read(works):
+        aid, entries = record['author_id'], record['works']
+        if aid not in expected or aid in seen or not isinstance(entries, list) or len(entries) > 50:
+            raise ValueError('Unexpected, duplicate, or invalid author result in recent works')
+        seen.add(aid)
+        prior, work_ids = None, set()
+        for work in entries:
+            published = date.fromisoformat(work['publication_date'])
+            if (not re.fullmatch(r'W\d+', work['id']) or work['id'] in work_ids
+                    or not lower <= published <= upper or (prior is not None and published > prior)
+                    or type(work['year']) is not int or work['year'] != published.year
+                    or work['type'] not in TYPES or work.get('coauthors') is not None):
+                raise ValueError(f'Invalid recent publication for {aid}')
+            if any(work[k] is not None and not isinstance(work[k], str) for k in ('title', 'doi', 'venue')):
+                raise ValueError(f'Invalid publication metadata for {aid}')
+            prior = published
+            work_ids.add(work['id'])
+        counts['authors'] += 1
+        counts['works'] += len(entries)
+        counts['authors_without_recent_works'] += not entries
     if seen != expected or counts != meta['counts']:
         raise ValueError('Recent works are incomplete or their manifest counts do not match')
     return meta
@@ -93,8 +92,7 @@ def sample_bundle(authors: Path, works: Path, manifest: Path, sampled_authors: P
     meta = validate_bundle(authors, works, manifest)
     ids = sample.author_ids(sampled_authors)
     counts = sample.works(works, ids, out / 'works.jsonl')
-    counts['authors_without_recent_works'] = sum(
-        not json.loads(line)['works'] for line in (out / 'works.jsonl').read_text(encoding='utf-8').splitlines())
+    counts['authors_without_recent_works'] = sum(not r['works'] for r in read(out / 'works.jsonl'))
     sampled = {**meta, 'scope': 'sample', 'author_source_sha256': digest(sampled_authors),
                'works_sha256': digest(out / 'works.jsonl'), 'counts': counts}
     (out / 'manifest.json').write_text(json.dumps(sampled, indent=2) + '\n', encoding='utf-8')
