@@ -270,6 +270,16 @@ def known_matches(seed: pd.DataFrame, target: pd.DataFrame, table: pd.DataFrame,
                         compared=[p in compared for p in zip(known.s, known.t)])[KNOWN_COLUMNS]
 
 
+def build_world(openalex: Path, records: Path, candidates: Path, split_seed: str) -> AllPairs:
+    """Build an AllPairs evaluator from unified records and blocking candidate pairs."""
+    seed, target = orcids(openalex), orcids(records)
+    table = candidate_table(seed, target, candidates)
+    return AllPairs(
+        pair_labels(seed, target, table, split_seed)[["label", "target_split", "known"]],
+        known_matches(seed, target, table, split_seed),
+    )
+
+
 def counts(pairs: pd.DataFrame) -> dict:
     return {"pairs": len(pairs),
             "split": {s: {"matches": int((g.label == 1).sum()), "non_matches": int((g.label == 0).sum())}
