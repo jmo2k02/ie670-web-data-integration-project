@@ -1,2 +1,53 @@
 
 \section{Data fusion}
+% % % % % % % % % % % % % % % % % % % % %
+% Robustness to newer source data      %
+% % % % % % % % % % % % % % % % % % % % %
+% Draft for the team. Source of all numbers: docs/report-notes/robustness.md
+% (prod/robustness@20261127-013028-b2053f9e; baseline: prod run 125bf67c).
+\providecommand{\flag}[1]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+  \small\textbf{Note for the team:} #1}}\par\smallskip}
+
+\subsection{Robustness to newer source data}\label{sec:robustness}
+
+\flag{Draft for the team: shorten, merge with the fusion results, or drop. Numbers from
+docs/report-notes/robustness.md.}
+
+We ran identity resolution and fusion again on newer data. DBLP moved from the dump of 23 October to that of
+25 November 2026. ORCID moved from the records of 31 October to those of 26 November. The OpenAlex seed, the labels
+and the code stayed the same. A label belongs to a candidate pair, so it carried over whenever blocking produced the
+pair again. Only 2 of 1,914 labelled pairs were lost, both non-matches whose DBLP record no longer existed.
+
+We first checked the setup. We refitted the old winning matchers on the old data. They reproduced the old
+correspondences exactly. We then compared two variants. Variant (b) scored the new data with the old models, so only
+the data changed. Variant (a) retrained and tuned the matchers on the same labels, as a rerun of our pipeline would.
+
+\begin{table}[htbp]
+\caption{Old against new source data. Identified differently: seed researchers matched to another record, newly
+matched or no longer matched, out of 32,649. F1 on the test set; values are percentages.}
+\label{tab:robustness}
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+ & DBLP & ORCID \\
+\midrule
+Records in candidate pairs changed & 37.8 & 19.9 \\
+Identified differently, (b) old models & 0.21 & 0.13 \\
+Identified differently, (a) retrained & 0.26 & 0.94 \\
+Test-set F1, old / (a) & 96.93 / 96.93 & 95.50 / 95.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The sources changed a lot in four weeks, but mostly by new papers (Table~\ref{tab:robustness}). Most added works
+dated from 2026. Still, the old models identified at least 99.8\% of the researchers as before. In 13 of 16 DBLP switches, DBLP
+had split a profile of several namesakes, and the match moved to one part. In the case we checked, that part had the
+researcher's ORCID iD. On DBLP,
+retraining changed little. On ORCID, the grid search picked other hyperparameters. The threshold then fell from 0.5
+to 0.3, which added 194 correspondences. The test-set F1 stayed at 95.5\%. The matchers are thus robust to the data,
+but model selection is not. The few validation pairs often tie, and small changes decide the tie.
+
+Of 32,032 fused authors, 33.7\% changed, mostly by new works. We traced every change to its cause. A changed source
+explained 10,406 changes, a changed match 378. One change had no visible cause. There, a duplicate ORCID work had
+gained a DOI, so the fusion merged it. The fusion itself was stable.
