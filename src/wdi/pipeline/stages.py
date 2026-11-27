@@ -18,16 +18,19 @@ in_env() makes the dataset of one environment. Inside a stage, short names mean 
 full names (prod/dblp_dump) a dataset of another one.
 """
 
+import ast
 import copy
 import hashlib
 import json
 import shutil
 import time
 import uuid
-from collections.abc import Callable
+from collections import deque
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
+from types import ModuleType
 
 import dagster as dg
 from pydantic import Field, create_model
@@ -39,6 +42,111 @@ from wdi.pipeline.registry import Registry, Version
 from wdi.pipeline.store import Store, version_key
 
 CODE = Path(__file__).resolve().parents[1]  # src/wdi
+
+
+def _is_excluded_module(module: str) -> bool:
+    return module == "wdi.pipeline" or module.startswith("wdi.pipeline.")
+
+
+def _module_to_path(module: str, code_root: Path = CODE) -> tuple[Path | None, bool]:
+    """Resolve a dotted `wdi` module name to `(source_file, is_package)` below `code_root`.
+
+    Returns `(None, False)` for third-party/stdlib modules or excluded `wdi.pipeline.*` orchestration glue.
+    """
+    if _is_excluded_module(module):
+        return None, False
+    if module == "wdi":
+        init = code_root / "__init__.py"
+        return (init, True) if init.is_file() else (None, False)
+    if not module.startswith("wdi."):
+        return None, False
+    parts = module.split(".")[1:]
+    pkg_init = code_root.joinpath(*parts, "__init__.py")
+    if pkg_init.is_file():
+        return pkg_init, True
+    py_file = code_root.joinpath(*parts).with_suffix(".py")
+    if py_file.is_file():
+        return py_file, False
+    return None, False
+
+
+def _imported_wdi_modules(path: Path, module: str, is_package: bool, code_root: Path = CODE) -> list[str]:
+    """Extract all local `wdi.*` modules imported statically from `path` (including relative & function-local)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    pkg_parts = module.split(".") if is_package else module.split(".")[:-1]
+    found: list[str] = []
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = alias.name
+                if (name == "wdi" or name.startswith("wdi.")) and not _is_excluded_module(name):
+                    found.append(name)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level > 0:
+                up = node.level - 1
+                if up > len(pkg_parts):
+                    continue
+                anchor = pkg_parts[: len(pkg_parts) - up]
+                rel = node.module.split(".") if node.module else []
+                base = ".".join([*anchor, *rel])
+            else:
+                base = node.module or ""
+
+            if not (base == "wdi" or base.startswith("wdi.")) or _is_excluded_module(base):
+                continue
+
+            submodules = []
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                candidate = f"{base}.{alias.name}"
+                sub_path, _ = _module_to_path(candidate, code_root)
+                if sub_path is not None:
+                    submodules.append(candidate)
+            found.extend(submodules)
+            # Also include the base module/package itself when it resolves to a file (e.g. symbols imported from
+            # a module or a package's __init__.py).
+            base_path, _ = _module_to_path(base, code_root)
+            if base_path is not None:
+                found.append(base)
+    return found
+
+
+def resolve_stage_code(entrypoints: Iterable[str | ModuleType], code_root: Path = CODE) -> list[str]:
+    """Statically resolve transitive local `wdi.*` source files reachable from `entrypoints`.
+
+    Excludes `wdi.pipeline.*` orchestration glue. Returns deterministic sorted POSIX paths relative to `code_root`.
+    """
+    queue: deque[str] = deque()
+    for ep in entrypoints:
+        name = ep.__name__ if isinstance(ep, ModuleType) else str(ep)
+        path, _ = _module_to_path(name, code_root)
+        if path is None:
+            raise ValueError(f"Unknown or excluded stage entrypoint module: {name!r}")
+        queue.append(name)
+
+    visited: set[str] = set()
+    files: dict[str, Path] = {}
+    while queue:
+        mod = queue.popleft()
+        if mod in visited or _is_excluded_module(mod):
+            continue
+        visited.add(mod)
+        path, is_pkg = _module_to_path(mod, code_root)
+        if path is None:
+            continue
+        rel = path.relative_to(code_root).as_posix()
+        files[rel] = path
+        for dep in _imported_wdi_modules(path, mod, is_pkg, code_root):
+            if dep not in visited:
+                queue.append(dep)
+    return sorted(files)
+
+
+def stage_code_hashes(entrypoints: Iterable[str | ModuleType], code_root: Path = CODE) -> dict[str, str]:
+    """Compute `{relative_path: sha256}` for all local `wdi.*` files reachable from `entrypoints`."""
+    return {rel: sha256_file(code_root / rel) for rel in resolve_stage_code(entrypoints, code_root)}
 
 
 def full_name(name: str, env: str) -> str:
@@ -61,7 +169,7 @@ class Stage:
     fn: Callable[["StageRun"], dict | None]  # returns metrics
     inputs: list[str]
     outputs: dict[str, str | None]  # file name -> published path below data/ (None: not published)
-    code: list[str]  # files in src/wdi/ whose change makes a new version
+    entrypoints: list[str] = field(default_factory=list)  # domain `wdi.*` modules fingerprinted via AST
     config: str | None = None  # section of config.yaml; editable per run in the launchpad
     records: tuple[str, str] | None = None  # (JSON Lines file, key field) for record-level comparison
     description: str = ""
@@ -77,6 +185,10 @@ class Stage:
     config_defaults: dict = field(default_factory=dict)
     input_overrides: Callable[[Registry, str, dict], dict[str, Version]] | None = None
 
+    @property
+    def code(self) -> list[str]:
+        return resolve_stage_code(self.entrypoints)
+
 
 @dataclass
 class Source:
@@ -86,7 +198,7 @@ class Source:
     kind: str = "source"  # "source" (raw data) or "external" (made outside, e.g. by a MapForce mapping)
     refresh: Callable[["StageRun"], dict] | None = None  # writes the files into run.out_dir, returns the origin
     inputs: list[str] = field(default_factory=list)  # datasets the refresh reads (their official versions)
-    code: list[str] = field(default_factory=list)  # files in src/wdi/ of the refresh (part of its fingerprint)
+    entrypoints: list[str] = field(default_factory=list)  # domain `wdi.*` modules of the refresh
     config: str | None = None  # section of config.yaml for the refresh job
     records: tuple[str, str] | None = None
     group: str = "1_data_collection_and_profiling"
@@ -95,6 +207,10 @@ class Source:
     # Optional boundary validation for files registered outside the pipeline; returns config/metrics.
     validate: Callable[[dict[str, Path], dict[str, dict[str, Path]]], dict] | None = None
     metadata: dict = field(default_factory=dict)
+
+    @property
+    def code(self) -> list[str]:
+        return resolve_stage_code(self.entrypoints)
 
 
 def in_env(ds: "Stage | Source", env: str):
@@ -249,7 +365,7 @@ def run_stage(stage: Stage, context: dg.AssetExecutionContext, cfg: dict) -> dg.
     for a in resolved.keys() - inputs.keys():
         context.log.info(f"Optional input '{a}' has no official version: running without it.")
     git, diff = provenance(s.repo)
-    code = {f: sha256_file(CODE / f) for f in stage.code}
+    code = stage_code_hashes(stage.entrypoints)
     fp = fingerprint(code, cfg, {a: v.id if v else None for a, v in resolved.items()})
 
     if not git["dirty"] and not force and (old := reg.find_reusable(stage.name, fp)):

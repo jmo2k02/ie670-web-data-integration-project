@@ -313,11 +313,12 @@ def test_works_refresh_records_its_input_and_resumes(stack, pipeline, monkeypatc
     from test_openalex_works import FakeAPI
 
     from wdi.sources import openalex_works
-    from wdi.pipeline import assets, jobs
+    from wdi.pipeline import jobs
+    from wdi.pipeline.assets import sources as assets_sources
     reg, store = pipeline["reg"], pipeline["store"]
     src = pipeline["datasets"]["prod/openalex_works"]
     job = jobs.refresh_job(src)
-    monkeypatch.setattr(assets, "CHUNK", 1)  # one saved part per author
+    monkeypatch.setattr(assets_sources, "CHUNK", 1)  # one saved part per author
     seed = reg.official("prod/openalex_export")
     cfg = {"max_works_per_author": 3, "requests_per_second": 1000.0}
 
@@ -431,7 +432,8 @@ def test_orcid_refresh_fetches_the_seed_ids_resumes_and_makes_the_export(stack, 
     from test_orcid_records import raw, work
 
     from wdi.sources import orcid_records
-    from wdi.pipeline import assets, jobs
+    from wdi.pipeline import jobs
+    from wdi.pipeline.assets import sources as assets_sources
     reg, store, root = pipeline["reg"], pipeline["store"], stack["root"]
     ids = ["0000-0002-1825-0097", "0000-0001-5109-3700", "0000-0003-0000-0001"]
     (root / "in/orcid_seed.json").write_text(json.dumps(
@@ -457,7 +459,7 @@ def test_orcid_refresh_fetches_the_seed_ids_resumes_and_makes_the_export(stack, 
             return 200, raw(orcid, works=[work(f"Paper of {orcid}"), work("A data set", "data-set")])
 
     job = jobs.refresh_job(pipeline["datasets"]["prod/orcid_records"])
-    monkeypatch.setattr(assets, "ORCID_CHUNK", 1)  # one saved part per iD
+    monkeypatch.setattr(assets_sources, "ORCID_CHUNK", 1)  # one saved part per iD
     cfg = {"max_ids": 0, "requests_per_second": 1000.0, "parallel_requests": 2}
 
     # the API fails at the second iD: the first part is saved, no version is made
