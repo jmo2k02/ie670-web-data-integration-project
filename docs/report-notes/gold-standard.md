@@ -175,6 +175,52 @@ targets, so one run is promoted. We chose `metric` (run `9136d15e`, 2026-11-16):
 The test columns agree with the choice: on the shared test set `metric` is best or tied on both targets (DBLP 0.975,
 ORCID 0.969), but the choice rests on validation only.
 
+### Why the iD labels hurt DBLP but not ORCID
+
+Counted on 2026-11-22 over all candidate pairs of blocking (`prod/similarity_metrics@20261114-013441-be4101b6`,
+labels from `prod/gold_standard@20261116-164936-9136d15e`, all splits). "Reference pairs" are the known pairs; an
+iD non-match is a pair whose two records carry different iDs (label 0).
+
+| Target | Reference pairs | Median shared titles | No shared title | iD non-matches, ≥ 5 shared titles | Per 100 reference pairs |
+|---|---:|---:|---:|---:|---:|
+| DBLP | 11,333 | 31 | 0.3 % | 897 | 7.9 |
+| ORCID | 32,037 | 9 | 27.2 % | 103 | 0.3 |
+
+On random pairs the iD is about as good on both targets (95.7 % and 95.4 %, see the label checks). The difference
+is the corner case that misled the first DBLP matcher: different iDs with many shared titles, which teaches a
+matcher to distrust shared titles. ORCID has about 25 times fewer of these per reference pair.
+
+### Test set labelled by hand
+
+On 2026-11-25 people had labelled the remaining 859 test pairs on a second page (`scripts/test_label_page.html`,
+pairs from `scripts/label_page.py --rest-of-test`), blind as before, one check per pair. With the 325 checks of the
+first page that makes 1,184 checks of 1,119 pairs (`data/labels/label_checks_with_test.jsonl`), and every one of
+the 1,000 test pairs has a person's label. Not yet registered as a `label_checks` version.
+
+| Test pairs | Pairs | People sure | LLM agrees with the people | iD agrees with the people |
+|---|---:|---:|---:|---:|
+| DBLP | 500 | 496 | 482 / 490 (98.4 %) | 472 / 496 (95.2 %) |
+| ORCID | 500 | 453 | 437 / 446 (98.0 %) | 433 / 453 (95.6 %) |
+| All | 1,000 | 949 | 919 / 936 (98.2 %) | 905 / 949 (95.4 %) |
+
+Against the test set of the runs above (LLM labels where nobody had checked), 12 labels flipped (DBLP 3, ORCID 9)
+and 20 pairs became unsure (DBLP 2, ORCID 18). The new labels touch test pairs only, so the gold standards, models,
+thresholds and selections, the validation F1 and the reference-pair F1 stay as they were. The test-set columns
+were recomputed with `evaluation.run` on each run's own files and only `test_set.jsonl` replaced
+(`data/labels/rescore_2026-11-25/`); with the old checks the rebuilt `test_set.jsonl` equals each run's own.
+
+| Strategy | Target | Test pairs | Test set P | Test set R | Test set F1 (before) |
+|---|---|---:|---:|---:|---:|
+| metric | DBLP | 496 | 0.993 | 0.947 | 0.969 (0.975) |
+| boundary | DBLP | 496 | 0.993 | 0.947 | 0.969 (0.975) |
+| id_rule | DBLP | 496 | 0.977 | 0.760 | 0.855 (0.861) |
+| metric | ORCID | 453 | 0.960 | 0.950 | 0.955 (0.969) |
+| boundary | ORCID | 453 | 0.960 | 0.945 | 0.952 (0.962) |
+| id_rule | ORCID | 453 | 0.955 | 0.940 | 0.947 (0.960) |
+
+Title-partner baseline on the test set: DBLP 0.935 (0.940), ORCID 0.762 (0.746). `metric` is still best or tied
+on both targets.
+
 ## PyDI's bipartite matching maximises the number of pairs
 
 `decide_matches` offers PyDI's `MaximumBipartiteMatching` as one of the 1:1 selections (slide 19). Its docstring
@@ -183,6 +229,34 @@ promises the matching with the maximum total weight, but `cluster` calls `networ
 `max_weight_matching` only when the two sides share ids, and ours never do (seed records are positive integers,
 target records negative). So `bipartite` keeps the largest set of 1:1 pairs above the threshold, not the best-scored
 one. We keep PyDI's implementation and note the difference; `stable` and `greedy` do use the scores.
+
+## Tuned and swept threshold of every combination
+
+`scripts/matcher_sweep.py` (2026-11-22, output `matcher_sweep.json`) retrained all 12 combinations per target on
+the gold standard of `metric` (run `9136d15e`). It scores each one on all pairs twice: at the threshold tuned on the
+validation gold pairs ("tuned"), and at the best threshold of the `decide_matches` sweep ("swept", local
+selection). The swept values are the "Swept" column of the matcher table in the report; Gold and Tuned there come
+from the run itself. The rule and logistic regression reproduce the run exactly. The random forest does not
+quite: its retrained gold F1 differs by up to 1.1 points (DBLP name+works 99.10 instead of 100.00), but its swept
+F1 equals that of `matcher_sensitivity.py` below.
+
+**All-pairs F1**, as `gold_standard.AllPairs.score(…, "validation")` computes it:
+
+- Predicted: every candidate pair of blocking whose score is at least the threshold (no 1:1 selection), whose
+  target record (DBLP or ORCID) carries an iD that the hash puts into validation.
+- True positive: a predicted known pair. Known pairs are pairs whose iD occurs exactly once among the OpenAlex
+  records and once among the target records.
+- False positive: a predicted pair where both records carry an iD and the iDs differ.
+- Neither: a predicted pair with the same iD that is not a known pair (the iD is on several records), and an
+  unverified pair (no iD on the OpenAlex record).
+- False negative: every known pair of the validation split that was not predicted, including known pairs that
+  blocking never compared.
+
+Precision = TP / (TP + FP), recall = TP / known pairs of the split, F1 their harmonic mean.
+
+At the tuned threshold, logistic regression on DBLP with all features (0.032) kept 32,667 pairs, 20,194 of them
+not mutual best partners (62 %); the rule (0.536) kept 12,868, 242 of them not mutual best partners (2 %). These
+counts cover all splits.
 
 ## Sensitivity of the hand-set settings
 
@@ -221,3 +295,33 @@ tuned on the validation gold pairs. The 300-tree and 0.05 rows reproduce the run
 After the sweep the F1 moves by at most 0.57 points across the values; 1,000 trees gain at most 0.10 points over
 300 at about three times the time. At the tuned threshold the F1 swings widely (XGBoost on DBLP, all features:
 26.32 % to 80.86 %), another sign that thresholds tuned on the gold pairs do not carry over to all pairs.
+
+## Learning curve
+
+`scripts/learning_curve.py` (2026-11-22) retrained the two winning matchers (DBLP: random forest, all features;
+ORCID: XGBoost, name+works) of the `metric` run `9136d15e` on 10/25/50/75 % of the training pairs, drawn as whole
+OpenAlex records, five draws each, plus the full set once. Same procedure as `matcher_sensitivity.py`. "Best" is the
+F1 on all pairs of the validation people after the threshold sweep (local selection), "tuned" the same F1 at the
+threshold tuned on the validation gold pairs. The 100 % rows reproduce the run (DBLP 96.21 / 93.81, ORCID 97.14 /
+97.11).
+
+| Target | Share | Train pairs | All pairs, best (mean) | Best, min–max | All pairs, tuned (mean) | Gold F1 (mean) |
+|---|---:|---:|---:|---:|---:|---:|
+| DBLP | 10 % | 41 | 95.76 | 95.25–96.08 | 70.14 | 99.29 |
+| DBLP | 25 % | 102 | 95.76 | 94.94–96.11 | 73.90 | 99.28 |
+| DBLP | 50 % | 204 | 95.59 | 95.02–96.15 | 90.57 | 99.82 |
+| DBLP | 75 % | 305 | 96.21 | 96.15–96.31 | 85.44 | 100.00 |
+| DBLP | 100 % | 409 | 96.21 | 96.21 | 93.81 | 100.00 |
+| ORCID | 10 % | 39 | 94.66 | 93.64–95.31 | 94.23 | 96.07 |
+| ORCID | 25 % | 98 | 96.41 | 94.81–97.53 | 96.10 | 97.83 |
+| ORCID | 50 % | 197 | 97.06 | 96.31–97.39 | 96.10 | 98.27 |
+| ORCID | 75 % | 296 | 97.16 | 97.12–97.21 | 96.92 | 98.92 |
+| ORCID | 100 % | 394 | 97.14 | 97.14 | 97.11 | 98.92 |
+
+After the sweep the curve is flat: with half of the pairs both targets are within 0.7 points of the full F1, and
+DBLP reaches 95.76 % with 41 pairs. More pairs mainly narrow the spread between draws. More training labels would
+help little; the labels being added now go to the test set anyway. At the tuned threshold the DBLP F1 is unstable
+at every size, the same selection bias as in the threshold section.
+
+The raw rows are in `docs/report-notes/learning_curve.json`. `scripts/learning_curve_plot.py` draws the report's
+figure from them (`report/figures/learning_curve.pdf`, Fig. `fig:learning-curve`).

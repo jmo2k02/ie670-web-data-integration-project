@@ -58,7 +58,8 @@ kept standard blocking on surname and first initial.
 % The gold standard supplies the labels for step 3; the evaluation follows step 4.
 % Writing rules: active voice, at most 20 words per sentence, one idea per sentence, past tense, the same word for
 % the same thing (record, researcher, candidate pair, feature, score, threshold, correspondence, label, reference
-% pair, gold standard, test set). Sources of all numbers: docs/report-notes/gold-standard.md (run 9136d15e).
+% pair, gold standard, test set). Sources of all numbers: docs/report-notes/gold-standard.md (run 9136d15e;
+% test-set columns: section "Test set labelled by hand", 2026-11-25).
 % The long version of this section (before the cut to 4-5 pages): docs/report-notes/04-IdentityResolution-long.tex.
 
 % A note for the team that shows in the PDF; remove before submission.
@@ -137,15 +138,14 @@ an ORCID iD or a DOI. It labelled 2,490 pairs and was unsure about 76. Six team 
 without seeing either label. On 194 random pairs, the LLM and the ORCID iD both agreed with the people in about
 96\% of cases. On 66 test pairs, the two labels differed, and the people mostly sided with the LLM. The LLM agreed
 on 24 of 27 sure pairs, the ORCID iD on 10 of 40. Overall, the LLM agreed with the people on 95.1\% of the pairs,
-the ORCID iD on 82.7\%. A person's answer overrode the LLM label, and pairs that stayed unsure were removed. The test
-set kept 498 DBLP and 471 ORCID pairs.
+the ORCID iD on 82.7\%. A person's answer overrode the LLM label, and pairs that stayed unsure were removed.
+We then labelled the remaining 859 test pairs by hand, again without seeing either label. Every test label thus
+came from a person, and people checked 1,119 pairs in all. On the test set, the LLM agreed with the people on
+98.2\% of the sure pairs, the ORCID iD on 95.4\%. People stayed unsure on 51 test pairs, 47 of them ORCID pairs.
+The test set kept 496 DBLP and 453 ORCID pairs.
 
 \flag{Add citations on LLMs as labellers here. A candidate from slide 88: Peeters et al., Entity Matching using
 Large Language Models, EDBT 2025.}
-
-\flag{The lecture asks to verify more than 500 pairs by hand (slide 34). People checked 260; the LLM labelled the
-rest. We report this as a deviation. Option: check the remaining test pairs by hand (about 860), so that the test
-set is fully manual.}
 
 % % % % % % % % % % % % % %
 % 4.4 Matching Score      %
@@ -231,7 +231,10 @@ kept at most one partner per record and all beat local matching. On DBLP, greedy
 
 We measured precision, recall, and F1 on the test researchers in two ways. The reference-pair F1 compares the
 correspondences with the reference pairs of Section~\ref{sec:blocking} and inherits the errors of the ORCID iD. The
-test-set F1 uses the 969 labelled test pairs, which only the final evaluation read. As a baseline, we used the
+test-set F1 uses the 949 hand-labelled test pairs, which only the final evaluation read. Before, people had checked
+part of the test set, and LLM labels filled the rest. With those labels, the test-set F1 was 97.46\% on DBLP and
+96.94\% on ORCID. Labelled fully by hand, it was 96.93\% and 95.50\%. Twelve labels flipped (DBLP 3, ORCID 9), and
+20 pairs became unsure. As a baseline, we used the
 title partner: the mutual best partner with at least five shared titles. We ran the pipeline once per corner-case
 strategy, so only the gold standard differed between the runs (Table~\ref{tab:ir-results}).
 
@@ -250,11 +253,11 @@ percentages; bold marks the best per column.}
 Gold standard & Gold pairs & Valid. & Ref. & Test set & Gold pairs & Valid. & Ref. & Test set \\
 \midrule
 First run (ORCID labels)   & 1,094/205 & 78.40 & 78.32 & --    & 927/187  & \textbf{97.86} & \textbf{97.95} & -- \\
-ORCID labels only          & 432/68   & 87.86 & 89.32 & 86.06 & 396/68   & 97.82 & 97.71 & 95.98 \\
-Boundary pairs             & 413/79   & 96.09 & 96.75 & \textbf{97.46} & 411/78   & 97.16 & 97.02 & 96.21 \\
-Metric extremes            & 409/87   & \textbf{96.50} & \textbf{96.93} & \textbf{97.46} & 394/75 & 97.56 & 97.67 & \textbf{96.94} \\
+ORCID labels only          & 432/68   & 87.86 & 89.32 & 85.49 & 396/68   & 97.82 & 97.71 & 94.74 \\
+Boundary pairs             & 413/79   & 96.09 & 96.75 & \textbf{96.93} & 411/78   & 97.16 & 97.02 & 95.24 \\
+Metric extremes            & 409/87   & \textbf{96.50} & \textbf{96.93} & \textbf{96.93} & 394/75 & 97.56 & 97.67 & \textbf{95.50} \\
 \midrule
-Title-partner baseline     & --       & --    & 95.93 & 94.01 & --       & --    & 73.90 & 74.64 \\
+Title-partner baseline     & --       & --    & 95.93 & 93.46 & --       & --    & 73.90 & 76.22 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -262,13 +265,17 @@ Title-partner baseline     & --       & --    & 95.93 & 94.01 & --       & --   
 \paragraph{Results.}
 We chose the gold standard by validation F1, without the test set. One strategy serves both targets, so we took the
 best mean. Metric extremes reached 97.03\%, boundary pairs 96.63\%, and ORCID labels only 92.84\%. On the test set,
-metric extremes was best or tied on both targets. On DBLP, the new features alone raised the reference-pair F1 of
-the first run from 78.32\% to 89.32\%. The checked labels of metric extremes raised it to 96.93\%, and the test-set
-recall from 76.60\% to 95.39\%. On ORCID, the strategies differed by at most 0.69 points. ORCID records list few
-titles, and their ORCID labels were mostly correct.
+metric extremes was best or tied on both targets. On DBLP, the labels made the largest difference. With ORCID
+labels, the new features and the rebuilt pool raised the reference-pair F1 from 78.32\% to 89.32\%. With LLM
+labels, it rose to 96.93\% for metric extremes and 96.75\% for boundary pairs. The gain came from recall, which
+rose from 75.97\% to 94.70\% on the test set. Precision stayed above 97\%. The ORCID labels had taught the matcher
+to distrust shared titles. On ORCID, the strategies differed by at most
+0.76 points on every measure. ORCID records list fewer titles: reference pairs share a median of 9 titles, against
+31 on DBLP. Pairs with different iDs and at least five shared titles are thus rare: 0.3 per 100 reference pairs,
+against 7.9 on DBLP.
 
 \paragraph{Errors.}
-On DBLP, the reference-pair precision was 95.24\%, but the test-set precision 99.63\%. The matcher made 566
+On DBLP, the reference-pair precision was 95.24\%, but the test-set precision 99.26\%. The matcher made 566
 correspondences that contradict the ORCID iD. In 526 of them, both records had the same name, and many shared dozens
 of titles. Our checks suggest that many are one person with two iDs. On ORCID, recall was the weak side. Of 1,329
 missed reference pairs, blocking had never compared 508, and another 752 shared no title. The final run produced
@@ -280,8 +287,8 @@ wrong, and 4 stayed unsure. The precision on the sure pairs was 97.8\% (95\% con
 We retrained the winning matchers on 10, 25, 50, and 75\% of the training pairs, with five draws each
 (Figure~\ref{fig:learning-curve}). With half of the pairs, the F1 on all pairs came within 0.7 points of the full
 F1. With 10\%, DBLP still reached 95.76\%. More pairs mainly reduced the spread between the draws, so more labels
-would help little. The limits lie elsewhere. People checked 260 pairs, fewer than the 500 that the lecture
-suggests, and the 87 validation pairs could not separate the best DBLP matchers.
+would help little. The limits lie elsewhere. People checked only a sample of the training and validation labels,
+and the 87 validation pairs could not separate the best DBLP matchers.
 
 \begin{figure}[htbp]
 \centering
