@@ -1,7 +1,10 @@
 # Credentials and local environment files
 .env
 .env.*
+.env.dev
+.env.prod
 !.env.example
+!.env.test
 
 # Large source data and reproducible generated data
 /datasets/
@@ -21,13 +24,14 @@ dist/
 .ruff_cache/
 .coverage
 htmlcov/
+.ipynb_checkpoints/
 
 # OS/editor files
 .DS_Store
 .idea/
 .vscode/
 
-# Shared pipeline files and local test services
+# Shared pipeline files and local services
 # Large data files (keep out of git)
 all_authors_by_subfield.json
 openalex_ai_authors*.json
@@ -38,17 +42,11 @@ dblp_ai_persons.json
 data/*
 !data/.gitkeep
 
-# Python
-.venv/
-__pycache__/
-.pytest_cache/
-.ipynb_checkpoints/
-
-# local credentials and parameters (.env.example and config.example.yaml are the templates)
-.env
+# local parameters (.env.example and config.example.yaml are the templates)
 config.yaml
 
-# local test stack data
+# local dev and test stack data
+data-dev/
 data-test/*
 !data-test/.gitkeep
 

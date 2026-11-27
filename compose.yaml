@@ -1,25 +1,30 @@
-# docker compose up -d  ->  the pipeline UI (Dagster) on http://127.0.0.1:3000
-# Run history: the shared Postgres; data and run logs: the S3 bucket (both from .env).
+# Production stack: Dagster UI on http://localhost:3000 (override with DAGSTER_PORT)
+# connected to external Postgres and S3 configured in .env.prod.
+# Start with: make up
 services:
   dagster:
+    image: wdi-pipeline:local
     build: .
-    env_file: .env
+    env_file:
+      - path: .env.prod
+        required: false
     environment:
-      # run logs: S3_ENDPOINT must be a host name here (the test stack sets the full URL itself)
-      WDI_LOG_ENDPOINT_URL: ${WDI_LOG_ENDPOINT_URL:-https://${S3_ENDPOINT}}
-      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
-      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      # run logs: S3_ENDPOINT is a host name in prod (dev/test stacks set WDI_LOG_ENDPOINT_URL directly)
+      WDI_LOG_ENDPOINT_URL: ${WDI_LOG_ENDPOINT_URL:-https://${S3_ENDPOINT:-localhost}}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       DAGSTER_LOG_PREFIX: ${S3_PREFIX:-ie670-wdi}/run-logs
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       PGSSLMODE: ${POSTGRES_SSLMODE:-require}
+      WDI_ENV_FILE: /dev/null
     # run as your user, so files in ./data stay yours (Linux; Docker Desktop maps it anyway)
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
       - .:/app:ro             # code, config.yaml, .git (commit of each run); edits need no rebuild
       - ./data:/app/data      # cache of the bucket; pull_official puts the official versions here
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${DAGSTER_PORT:-3000}:3000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/server_info')"]
       interval: 5s
