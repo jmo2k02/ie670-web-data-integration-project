@@ -5,9 +5,11 @@ import hashlib
 import json
 import random
 
-from wdi.config import CONFIG
+from wdi.core.schema import FIELDS
+from wdi.core.settings import load_pipeline_config
 from wdi.identity_resolution import blocking
-from wdi.schema import FIELDS
+
+CONFIG = load_pipeline_config().model_dump()
 
 B = CONFIG["blocking"]
 SPLIT = B["split_seed"]

@@ -21,7 +21,7 @@ import pandas as pd
 from wdi.identity_resolution import decide_matches as dm
 from wdi.identity_resolution import gold_standard as gs
 from wdi.identity_resolution import similarity_metrics as sm
-from wdi.schema import read
+from wdi.core.schema import read
 
 OUTPUTS = ("hand_check.jsonl", "evaluation.json")
 

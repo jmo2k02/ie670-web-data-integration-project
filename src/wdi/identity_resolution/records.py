@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from wdi.core.schema import read
 from wdi.identity_resolution import blocking
-from wdi.overlap import normalize, tokens
-from wdi.schema import read
+from wdi.reports.overlap import normalize, tokens
 
 TARGETS = ("dblp", "orcid")
 MAX_NAMES = 25  # some OpenAlex records merge several people and list dozens of name variants
@@ -49,7 +49,7 @@ def year(value: int | None) -> int | None:
 def person(r: dict, stop: set, min_title_tokens: int, vocabulary: set | None = None) -> Person:
     main = normalize(r["name"])
     names = list(dict.fromkeys(n for n in map(normalize, [r["name"], *(r["name_variants"] or [])][:MAX_NAMES]) if n))
-    every = {blocking.normalize_title(w["title"]) for w in r["works"] or [] if isinstance(w.get("title"), str)}
+    every = {blocking.normalize_blocking_title(w["title"]) for w in r["works"] or [] if isinstance(w.get("title"), str)}
     titles = {k for k in every if len(k.split()) >= min_title_tokens and (vocabulary is None or k in vocabulary)}
     return Person(r["source_id"], r["name"] or "", main, names, frozenset(main.split()), frozenset(map(hash, titles)),
                   " ".join(sorted(every - {""})), year(r.get("first_publication_year")),

@@ -4,7 +4,7 @@ import urllib.error
 
 import pytest
 
-from wdi import orcid_records as orc
+from wdi.sources import orcid_records as orc
 
 
 def raw(orcid, given="Ada", family="Lovelace", works=(), employments=(), **person):

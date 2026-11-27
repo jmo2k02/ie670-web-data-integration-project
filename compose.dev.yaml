@@ -1,0 +1,95 @@
+# Self-contained local development & demo stack:
+# Postgres 17 + SeaweedFS (S3) + s3-init + Dagster UI on http://localhost:3000 (override with DAGSTER_PORT).
+# Reads .env.dev (created with working local defaults by `make setup`). Never touches external prod resources.
+# Start with: make dev
+services:
+  dagster:
+    image: wdi-pipeline:local
+    build: .
+    env_file:
+      - path: .env.dev
+        required: false
+    environment:
+      WDI_LOG_ENDPOINT_URL: ${WDI_LOG_ENDPOINT_URL:-http://s3:9000}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-wdi-dev}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-wdi-dev-secret}
+      DAGSTER_LOG_PREFIX: ${S3_PREFIX:-ie670-wdi}/run-logs
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-wdi}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wdi-dev}
+      PGSSLMODE: ${POSTGRES_SSLMODE:-disable}
+      WDI_ENV_FILE: /dev/null
+      OMP_NUM_THREADS: "1"
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - .:/app:ro
+      - ./data-dev:/app/data
+    ports:
+      - "127.0.0.1:${DAGSTER_PORT:-3000}:3000"
+    depends_on:
+      s3-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/server_info')"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+  s3:
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/s3.json -master.volumeSizeLimitMB=1024
+    volumes:
+      - ./dagster/s3.dev.json:/etc/s3.json:ro
+      - dev-s3-data:/data
+    ports:
+      - "127.0.0.1:${DEV_S3_PORT:-19000}:9000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9000/status || wget -q -S -O /dev/null http://127.0.0.1:9000/ 2>&1 | grep -q HTTP"]
+      interval: 2s
+      retries: 60
+
+  s3-init:
+    image: wdi-pipeline:local
+    depends_on:
+      s3: {condition: service_healthy}
+    env_file:
+      - path: .env.dev
+        required: false
+    command:
+      - python
+      - -c
+      - |
+        import os, boto3
+        bucket = os.environ.get("S3_BUCKET_NAME", "wdi-dev")
+        c = boto3.client(
+            "s3",
+            endpoint_url=os.environ.get("S3_ENDPOINT", "http://s3:9000"),
+            region_name=os.environ.get("S3_REGION", "us-east-1"),
+            aws_access_key_id=os.environ.get("S3_ACCESS_KEY_ID", "wdi-dev"),
+            aws_secret_access_key=os.environ.get("S3_SECRET_ACCESS_KEY", "wdi-dev-secret"),
+        )
+        existing = [b["Name"] for b in c.list_buckets().get("Buckets", [])]
+        if bucket not in existing:
+            c.create_bucket(Bucket=bucket)
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wdi-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-wdi}
+    volumes:
+      - dev-pg-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DEV_POSTGRES_PORT:-15432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-wdi}"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  dev-s3-data:
+  dev-pg-data:
