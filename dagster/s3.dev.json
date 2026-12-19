@@ -1,0 +1,3 @@
+{"identities": [{"name": "wdi-dev",
+                 "credentials": [{"accessKey": "wdi-dev", "secretKey": "wdi-dev-secret"}],
+                 "actions": ["Admin", "Read", "Write", "List", "Tagging"]}]}

@@ -56,6 +56,21 @@ def decide(scored: pd.DataFrame, tuned: float, world: gs.AllPairs, c: dict) -> t
             "correspondences": len(final)}, final
 
 
+def format_correspondences(source: str, final: pd.DataFrame, matcher: str) -> list[dict]:
+    """Format decided pairs as the JSONL records written to correspondences.jsonl."""
+    return [
+        {
+            "pair_id": f"{source}|{b}|{a}",
+            "openalex_id": a,
+            "source": source,
+            "source_id": b,
+            "score": round(float(score), 4),
+            "matcher": matcher,
+        }
+        for a, b, score in zip(final.openalex_id, final.source_id, final.score)
+    ]
+
+
 def run(gold: dict[str, Path], combined: dict[str, Path], out_dir: Path, c: dict, say=lambda m: None) -> dict:
     """The correspondences of every target that combine_scores did not skip, from the files of gold_standard and
     combine_scores. Writes OUTPUTS into out_dir; decision.json is the result."""
@@ -73,10 +88,8 @@ def run(gold: dict[str, Path], combined: dict[str, Path], out_dir: Path, c: dict
             decision[source] = {**decided, "winner": winner, "models": model["models"]}
             say(f"{source}: threshold {decided['threshold']}, {decided['selection']}: {len(final):,} correspondences")
             matcher = f"{winner['matcher']}/{winner['features']}"
-            for a, b, score in zip(final.openalex_id, final.source_id, final.score):
-                out.write(json.dumps({"pair_id": f"{source}|{b}|{a}", "openalex_id": a, "source": source,
-                                      "source_id": b, "score": round(float(score), 4), "matcher": matcher},
-                                     ensure_ascii=False) + "\n")
+            for row in format_correspondences(source, final, matcher):
+                out.write(json.dumps(row, ensure_ascii=False) + "\n")
     (out_dir / "decision.json").write_text(json.dumps(decision, indent=2, ensure_ascii=False, default=str) + "\n",
                                            encoding="utf-8")
     return decision

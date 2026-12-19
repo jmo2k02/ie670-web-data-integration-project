@@ -1,7 +1,7 @@
 """The labels of the labelling pool (CONTEXT.md: label), made outside the pipeline and registered as sources
 (docs/adr/0002):
 
-- llm_labels: an LLM labels the pool, label() below (scripts/label_pool.py runs it): headless Claude Code, one batch
+- llm_labels: an LLM labels the pool, label() below (auxiliary-datasets/labelling/label_pool.py runs it): headless Claude Code, one batch
   of pairs per call, every answer appended to llm_labels.jsonl. A pair already answered is skipped, so a restart
   after a usage limit continues where it stopped.
 - label_checks: people check a sample of the LLM's labels on the labelling page; a person's answer wins.
@@ -23,12 +23,12 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from wdi.schema import read
+from wdi.core.schema import read
 
 LABELS = ("same", "different", "unsure")
 EVIDENCE = ("records", "web")
 LLM_FILE, CHECKS_FILE = "llm_labels.jsonl", "label_checks.jsonl"
-PROMPT = Path(__file__).resolve().parents[3] / "scripts" / "label_prompt.md"
+PROMPT = Path(__file__).resolve().parents[3] / "auxiliary-datasets" / "labelling" / "label_prompt.md"
 ANSWERS = {  # the JSON Schema of the LLM's answer to one batch (claude --json-schema)
     "type": "object", "additionalProperties": False, "required": ["labels"],
     "properties": {"labels": {"type": "array", "items": {

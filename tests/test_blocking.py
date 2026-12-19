@@ -3,10 +3,12 @@ import json
 import sqlite3
 from types import SimpleNamespace
 
+from wdi.core.settings import load_pipeline_config
 from wdi.identity_resolution import blocking as b
 from wdi.identity_resolution.blocking import Record
-from wdi.config import CONFIG
 from wdi.pipeline import assets
+
+CONFIG = load_pipeline_config().model_dump()
 
 C = CONFIG["blocking"]
 

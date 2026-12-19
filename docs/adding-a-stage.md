@@ -1,57 +1,65 @@
 # Adding a stage
 
-A stage turns input datasets into a new dataset. You write one Python function and declare it in
-`src/wdi/pipeline/assets.py`; the pipeline does the rest: it resolves which input versions to read,
-skips the stage when an identical version already exists, uploads the result as a new version, records
-who made it with which code and config, and shows it all in the UI. Every stage exists in two lineages:
-`prod/<name>` on the full data and `dev/<name>` on small samples of it. Background: [pipeline-design.md](pipeline-design.md).
+A stage turns input datasets into a new versioned dataset. You implement the domain logic in the matching package under `src/wdi/`, write a thin stage wrapper, and declare a `Stage` in the matching module under `src/wdi/pipeline/assets/`. The pipeline handles input version resolution, automatic AST-based code fingerprinting, reuse of unchanged versions, S3 upload, provenance recording, and Dagster UI rendering. Every stage automatically exists in both `prod/<name>` (full data) and `dev/<name>` (coordinated samples). Background: [pipeline-design.md](pipeline-design.md).
 
-## 1. The function
+## 1. Domain logic and stage function
+
+Keep the computation itself in its domain package (`src/wdi/translation/`, `src/wdi/identity_resolution/`, `src/wdi/data_fusion/`, or `src/wdi/reports/`) so it can be unit-tested cleanly without Dagster.
+
+Then add a thin stage wrapper in the corresponding module under `src/wdi/pipeline/assets/` (`translation.py`, `identity_resolution.py`, `fusion.py`, or `reports.py`):
 
 ```python
+import json
+
+from wdi.identity_resolution import matches as match_mod
 from wdi.pipeline.stages import StageRun
 
-def matches(run: StageRun) -> dict:
-    dblp = run.input("dblp_unified", "dblp.jsonl")         # local Path, downloaded on first use
+
+def matches_stage(run: StageRun) -> dict:
+    dblp = run.input("dblp_unified", "dblp.jsonl")       # local Path, downloaded & cached on first use
     oa = run.input("openalex_unified", "openalex.jsonl")
-    threshold = run.config["threshold"]                     # your section of config.yaml (or the launchpad)
+    threshold = run.config["threshold"]                  # resolved section from PipelineConfig / launchpad
 
     n = 0
-    with open(run.output("matches.jsonl"), "w") as out:     # write every declared output into run.output(...)
-        for pair in match(dblp, oa, threshold):
+    with open(run.output("matches.jsonl"), "w", encoding="utf-8") as out:
+        for pair in match_mod.match(dblp, oa, threshold):
             out.write(json.dumps(pair) + "\n")
             n += 1
-    return {"pairs": n, "precision": ..., "recall": ..., "f1": ...}   # metrics: numbers, plotted over runs
+    return {"pairs": n, "precision": ..., "recall": ..., "f1": ...}  # numeric metrics plotted over runs
 ```
 
-Name inputs by their short name (`dblp_unified`): in `prod/matches` that means `prod/dblp_unified`, in
-`dev/matches` `dev/dblp_unified`. `run.version("dblp_unified")` gives the input's version record (id, config,
-inputs), `None` for an optional input without a version.
+- Name inputs by their short name (`dblp_unified`): in `prod/matches` this resolves to `prod/dblp_unified`, and in `dev/matches` to `dev/dblp_unified`.
+- `run.version("dblp_unified")` returns the resolved input `Version` record (ID, config, inputs), or `None` for an optional input without an official version.
+- Every version shows a **record preview** in the UI: the first three records of `records[0]` (or the first JSONL/JSON/CSV/Parquet/XML output), with long lists truncated to three items. Return a `record_preview` key in the metrics dict to customize it.
 
-Every version shows a **record preview** in the UI: the first three records of the `records` file (else of the first
-output that is JSON Lines, JSON, CSV, Parquet or XML), with long lists cut to three items. Return a `record_preview` metric
-to show something else (`openalex_recent_unified` does).
+## 2. Declare the stage
 
-Keep the logic itself in its own module (`src/wdi/matches.py`), like `dblp.py` and `overlap.py`, so it can be
-used and tested without the pipeline. The stage function only connects it to inputs, config and outputs.
-
-## 2. The declaration
-
-Add it to `STAGES` in `src/wdi/pipeline/assets.py`:
+Add the `Stage` to the group's list in `src/wdi/pipeline/assets/<group>.py` (assembled into `STAGES` by `src/wdi/pipeline/assets/__init__.py`):
 
 ```python
-Stage("matches", matches,
-      inputs=["dblp_unified", "openalex_unified"],          # datasets it reads (stages or sources)
-      outputs={"matches.jsonl": "matching/matches.jsonl"},   # file -> path in data/ and the bucket when official
-      code=["matches.py"],                                   # files in src/wdi/ whose change means new results
-      config="matches",                                      # section in config.example.yaml
-      records=("matches.jsonl", "pair_id"),                  # JSON Lines file + key, for record-level comparison
-      description="Pairs of DBLP and OpenAlex records of the same researcher."),
+Stage(
+    "matches",
+    matches_stage,
+    inputs=["dblp_unified", "openalex_unified"],           # datasets read (stages or sources)
+    outputs={"matches.jsonl": "matching/matches.jsonl"},   # file -> published path in data/ and S3 when official
+    entrypoints=["wdi.identity_resolution.matches"],       # domain module(s) for automatic AST code fingerprinting
+    config="matches",                                      # section in PipelineConfig & config.example.yaml
+    records=("matches.jsonl", "pair_id"),                  # JSON Lines file + key for record-level comparison
+    group=IDENTITY_RESOLUTION,
+    description="Pairs of DBLP and OpenAlex records of the same researcher.",
+)
 ```
 
-## 3. The config
+### Automatic AST code fingerprinting
 
-Add a section with documented defaults to `config.example.yaml` (and your own `config.yaml`):
+Stages do **not** declare a manual `code=[...]` file list. Instead, each stage declares its domain `entrypoints` module(s), and `src/wdi/pipeline/stages.py` statically parses their AST and recursively follows all local `wdi.*` imports (excluding `wdi.pipeline.*` orchestration glue), hashing every transitively imported domain file in sorted order. Changes to any domain module the stage depends on automatically produce a new fingerprint and recompute the stage; changes to unrelated modules or pipeline glue do not invalidate cached versions.
+
+## 3. Typed configuration
+
+If your stage takes parameters:
+
+1. Add a typed Pydantic `BaseModel` section to `PipelineConfig` in `src/wdi/core/settings.py` (loaded via `load_pipeline_config()`).
+2. Document the matching defaults in `config.example.yaml` (and copy the section into your local `config.yaml` if you have one):
 
 ```yaml
 matches:
@@ -59,65 +67,43 @@ matches:
   threshold: 0.8
 ```
 
-Every value becomes a field in the Dagster launchpad, prefilled with this default.
+Every field in the config model automatically becomes a typed field in the Dagster Launchpad prefilled with the resolved value, and can also be overridden via environment variables (`WDI_MATCHES__THRESHOLD=0.85`).
 
-## 4. Try it
+## 4. Run and iterate
 
-1. In the UI (http://127.0.0.1:3000), click **Reload definitions**: the new stage appears in both code
-   locations, as `dev/matches` and `prod/matches`.
-2. **Materialize** `dev/matches` first: it runs on the samples within seconds. Its inputs are read from their
-   official versions (or from this run, if you selected them too).
-3. Change a value in the launchpad (shift-click Materialize) and run again: a second version. Compare both
-   with the `compare_versions` job, or in a notebook with `ds.compare(...)` (`from wdi import datasets as ds`).
-4. When dev looks right, materialize `prod/matches` on the full data.
-5. Commit, push, and promote the version you want as official with the `promote_version` job of the prod
-   location (`prod/matches@…`).
+1. Start the local stack with `make setup && make dev` (or use the prod stack with `make up`).
+2. In the Dagster UI (`http://localhost:3000`), click **Reload definitions**: your stage appears as `dev/matches` and `prod/matches` (code edits under `src/` are bind-mounted and need no image rebuild).
+3. **Materialize** `dev/matches` first on the small samples, or run `make run-demo` to seed the local dev stack.
+4. Override parameters for a single run via the Launchpad (Shift-click **Materialize**), then compare versions using `compare_versions` or `wdi.core.datasets.compare(v1, v2)`.
+5. When ready for production, materialize `prod/matches`, commit and push your changes, and promote the version with `promote_version`.
 
-While your code has uncommitted changes, every run computes a fresh version that is never reused or
-promoted. That is fine for experimenting.
+While tracked code has uncommitted changes, every run computes a fresh version that is neither reused nor promotable.
 
-## Adding a similarity metric or a matcher
+## Extending identity resolution or data fusion
 
-Matching is not one stage but the stages of the lecture's process (WDI05, slide 21), one module each in
-`src/wdi/identity_resolution/`: `similarity_metrics` -> `probing` -> (labels) -> `gold_standard` -> `combine_scores` ->
-`decide_matches` -> `matching_evaluation` (`evaluation.py`). Most changes go into one of them, and the stages after it run again on its new version.
-Each reads as few stages as it can: `decide_matches` reads only `combine_scores` and `gold_standard`, so what it needs
-of a pair is in the scores of `combine_scores`; `matching_evaluation` gets the models of `combine_scores` from
-`decision.json` of `decide_matches`:
+Identity resolution follows the lecture workflow with one module per step under `src/wdi/identity_resolution/`:
+`blocking` → `similarity_metrics` → `probing` → (`llm_labels` / `label_checks`) → `gold_standard` → `combine_scores` → `decide_matches` → `matching_evaluation` (`evaluation.py`).
 
-- **A similarity metric** (WEB-14): `similarity_metrics.py`. Compute it in `pair_features()` (or `features()` if
-  it depends on the other candidates), add its column to `NAME`, `WORKS` or `OTHER`; the feature sets that contain
-  that list try it. The module docstring has the details.
-- **A matcher** (WEB-29): `combine_scores.py`. Add the model and its hyperparameter grid to `learner()`, then its
-  name to `matchers` in the `combine_scores` section of `config.yaml`.
-- **Labels** (WEB-30): the LLM's (`llm_labels`) and people's checks (`label_checks`) are sources registered against
-  a `probing` version; `gold_standard.py` says how they make the label of a pair.
+- **Adding a similarity metric:** Edit `src/wdi/identity_resolution/similarity_metrics.py`. Compute the metric in `pair_features()` (or `features()` if it depends on other candidates) and add its column name to `NAME`, `WORKS`, or `OTHER`.
+- **Adding a matcher:** Edit `src/wdi/identity_resolution/combine_scores.py`. Register the model and hyperparameter grid in `learner()` (and `fit_fixed_matcher()` if needed), then include its name in `combine_scores.matchers` in `config.example.yaml` / `config.yaml`.
+- **Adding labels:** Offline labelling tools live in `auxiliary-datasets/labelling/`. Register outputs as `llm_labels` or `label_checks` via `register_dataset`, naming the `prod/probing` version they label in `inputs`.
+- **Modifying data fusion:** Edit `src/wdi/data_fusion/fusion.py` and configure `data_fusion` (`last_valid_year`, `debug`) in `src/wdi/core/settings.py` / `config.example.yaml`. Debug output is opt-in (`debug: false` by default) and written inside the stage's `out_dir`, never the repository root.
 
-The ORCID iD is never a matching attribute: only `blocking.py`, `probing.py` and `gold_standard.py` read it (a test
-checks this).
+Domain invariants enforced by unit tests:
 
-## Sources and MapForce outputs
+- ORCID iDs are never matching features (only `blocking.py`, `probing.py`, and `gold_standard.py` read them).
+- DOIs are never used in identity resolution (works are compared by title).
+- `matching_evaluation` (`evaluation.py`) is the sole reader of `test_set.jsonl`.
 
-Data that is not computed by a Python stage enters through jobs instead:
+## Sources, refreshes, and dev samples
 
-Sources exist in prod only; the dev lineage gets its sources from `SAMPLES` in `assets.py`, stages that cut
-a sample out of the official prod data (`src/wdi/sample.py`). A new source needs a sampling stage there too
-(or the dev stages that read it run without it, if the input is optional).
+Data entering from outside Python stages is declared in `src/wdi/pipeline/assets/sources.py` (prod only); matching dev samplers live in `src/wdi/pipeline/assets/samples.py` (using `src/wdi/sources/sample.py`):
 
-- **A file made elsewhere** (an OpenAlex export): declare a `Source` in `SOURCES`, then run the
-  `register_dataset` job with its files and a description of where they come from.
-- **A source the pipeline can fetch itself** (the DBLP dump, the OpenAlex works): give the `Source` a
-  `refresh` function. It gets a `StageRun` like a stage: `run.input(...)` for the official versions of its
-  `inputs`, `run.config` for its `config.yaml` section, `run.output(...)` for its files, and returns where the
-  data came from. This adds a `refresh_<name>` job; it never runs as part of "Materialize all". Long fetches
-  save finished parts with `run.save(name, path)` and pick them up with `run.saved(name)` after a restart
-  (see `fetch_openalex_works` in `assets.py`).
-- **A MapForce mapping** (schema matching of OpenAlex and ORCID): commit the `.mfd` file under `mappings/`,
-  declare a `Source(..., kind="external")`, run the mapping in MapForce, then `register_dataset` with
-  `mapping: mappings/<file>.mfd` and `inputs: {<asset>: <version you mapped>}`. Promotion then requires the
-  mapping file to be committed and pushed, like code.
+- **Offline file registration:** Declare a `Source` in `SOURCES` (with optional `validate` callback) and ingest files with the `register_dataset` job.
+- **API/HTTP refresh:** Attach a `refresh` callback to `Source` (using `run.save()` / `run.saved()` for resumable chunked harvests). This automatically creates a `refresh_<name>` job that never runs during `run_pipeline`.
+- **External mappings (e.g. MapForce):** Declare `Source(..., kind="external")`, commit the mapping under `mappings/`, and register outputs with `mapping` and `inputs` version IDs.
 
 ## Tests
 
-Test the logic module with plain pytest (see `tests/test_pipeline.py`). The pipeline machinery itself is
-covered by `tests/test_orchestration.py` and the end-to-end tests in `e2e/`.
+- Add offline unit tests under `tests/` and run `make test` (runs `tests/` excluding `test_orchestration.py`, plus `auxiliary-datasets/recent_works_collector/tests/`).
+- Pipeline orchestration against Postgres and S3 is tested in `tests/test_orchestration.py` and browser flows in `e2e/` against `compose.test.yaml` (`make test-stack-up`).

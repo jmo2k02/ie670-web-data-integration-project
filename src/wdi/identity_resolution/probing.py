@@ -61,7 +61,7 @@ from wdi.identity_resolution import blocking
 from wdi.identity_resolution import decide_matches as dm
 from wdi.identity_resolution import similarity_metrics as sm
 from wdi.identity_resolution.records import MAX_NAMES, TARGETS, NotEnoughData, year
-from wdi.schema import read
+from wdi.core.schema import read
 
 GROUPS = {"test": ("test",), "train_validation": ("train", "validation")}
 HIDDEN = re.compile(r"\[?\b\d{4}-\d{4}-\d{4}-\d{3}[\dXx]\b\]?|\b10\.\d{4,9}/\S+")  # an ORCID iD or a DOI in a text
@@ -420,7 +420,7 @@ def shown(r: dict, other: dict, c: dict) -> dict:
                                                                                          c["min_title_tokens"])
     titles, seen = [], set()
     for w in sorted(r["works"] or [], key=lambda w: w.get("year") or 0, reverse=True):
-        if isinstance(w.get("title"), str) and (key := blocking.normalize_title(w["title"])) and key not in seen:
+        if isinstance(w.get("title"), str) and (key := blocking.normalize_blocking_title(w["title"])) and key not in seen:
             seen.add(key)
             titles.append({"title": scrubbed(w["title"]), "shared": key in shared})
     titles.sort(key=lambda t: not t["shared"])  # stable: the shared titles first, each part newest first

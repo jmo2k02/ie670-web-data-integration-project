@@ -1,6 +1,6 @@
 import json
 
-from wdi import openalex_works as ow
+from wdi.sources import openalex_works as ow
 
 from test_pipeline import oa
 

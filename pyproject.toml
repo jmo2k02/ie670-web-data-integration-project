@@ -15,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.3",
     "pyarrow>=26.0.1",
     "pydantic>=2.7",
+    "pydantic-settings>=2.16.3",
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.3",
     "rapidfuzz>=3.0",
@@ -25,9 +26,9 @@ dependencies = [
 ]
 
 [project.scripts]
-dblp-to-unified = "wdi.dblp:main"
-openalex-to-unified = "wdi.openalex:main"
-overlap = "wdi.overlap:main"
+dblp-to-unified = "wdi.translation.dblp:main"
+openalex-to-unified = "wdi.translation.openalex:main"
+overlap = "wdi.reports.overlap:main"
 wdi-pull = "wdi.pipeline.jobs:pull_main"
 
 [dependency-groups]

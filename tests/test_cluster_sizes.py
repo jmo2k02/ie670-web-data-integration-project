@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "src/wdi/identity_resolution/cluster_sizes.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "src/wdi/reports/cluster_sizes.py"
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
@@ -97,6 +97,7 @@ class ClusterSizesTest(unittest.TestCase):
         import dagster as dg
 
         from wdi.pipeline import assets
+        from wdi.pipeline.assets import fusion as assets_fusion
 
         seed_asset = "dev/openalex_recent_unified"
         seed = SimpleNamespace(asset=seed_asset, id=f"{seed_asset}@1")
@@ -109,7 +110,7 @@ class ClusterSizesTest(unittest.TestCase):
         write_jsonl(self.seed, [{"source": "openalex", "source_id": key} for key in ("A1", "A2", "A3")])
         write_jsonl(self.matches, [{"openalex_id": key, "source": "dblp", "source_id": "d1"} for key in ("A1", "A2")])
 
-        with patch.object(assets, "env", return_value=(None, registry)):
+        with patch.object(assets_fusion, "env", return_value=(None, registry)):
             seed.id = f"{seed_asset}@2"
             with self.assertRaisesRegex(dg.Failure, "OpenAlex seed version"):
                 assets.cluster_sizes_stage(run)
@@ -130,7 +131,8 @@ class ClusterSizesTest(unittest.TestCase):
     def test_materializes_from_a_saved_decision_without_official_inputs(self) -> None:
         import dagster as dg
 
-        from wdi.pipeline import assets, stages
+        from wdi.pipeline import stages
+        from wdi.pipeline.assets import fusion as assets_fusion
         from wdi.pipeline.definitions import definitions
         from wdi.pipeline.registry import Version
 
@@ -156,8 +158,8 @@ class ClusterSizesTest(unittest.TestCase):
         asset = definitions("prod").get_assets_def(key)
         config = {"ops": {"prod__cluster_sizes": {"config": {"decision_version": decision.id}}}}
         with patch.object(stages, "env", return_value=(store, registry)), \
-                patch.object(assets, "env", return_value=(store, registry)), \
-                patch.object(stages, "settings", return_value=SimpleNamespace(
+                patch.object(assets_fusion, "env", return_value=(store, registry)), \
+                patch.object(stages, "get_runtime_settings", return_value=SimpleNamespace(
                     data=self.output, repo=self.output, user="test")), \
                 patch.object(stages, "provenance", return_value=({"dirty": True, "changed_files": []}, "")):
             result = dg.materialize([asset], run_config=config)

@@ -1,55 +1,40 @@
 # Pipeline design: versioned datasets, shared history, Dagster UI
 
-Decided on 2026-10-25 (Justus, design session with Claude). Replaces the first S3 setup
-(`wdi-pipeline` with fingerprint manifests), which had no history and no UI.
+Decided on 2026-10-25. Replaces the initial S3 setup (`wdi-pipeline` with fingerprint manifests), which had no run history and no UI.
 
 ## Goal
 
-The whole project pipeline (sources -> translation -> identity resolution -> fusion -> PDL comparison)
-runs as one system that
+The full project pipeline (`sources -> translation -> identity resolution -> data fusion -> reports`) runs as one system that:
 
-- keeps every version of every dataset, each with the context it was made in,
-- lets all six team members see the same history and compare runs,
-- shows in a UI what happens: which stages exist, what ran, what was reused, what is official.
+- keeps every version of every dataset together with the exact code, config, and input versions it was made with,
+- lets all team members inspect the same run history and compare versions side by side,
+- shows in a UI which stages exist, what ran, what was reused, and which versions are official,
+- supports a self-contained local development and demo stack alongside the shared production environment.
 
 ## Decisions
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Scope | The whole planned pipeline, with generic stages. A stage is one Python function plus a declaration (inputs, outputs, config section, metrics). A run records the stage graph as it was, so old runs stay readable after stages change. |
-| 2 | Tool and history store | **Dagster** (data assets, lineage graph, run history, launchpad) with a **shared free hosted Postgres** as its history store; the data itself lives in the **S3 bucket**. MLflow was rejected: it tracks ML experiments and does not model a pipeline, lineage or reuse. A custom UI was rejected: it would rebuild an orchestrator. |
-| 3 | Which version a stage reads | Every run writes new versions and overwrites nothing. Each dataset has one **official** version. A stage reads the official version of its inputs, unless the same run produced that input. A version becomes official only by an explicit **promote** action, recorded with who and when. `unified/…` etc. in S3 stay a copy of the official versions, so the notebooks keep working. |
-| 4 | Code provenance | Any code may run. Every run records commit, branch, dirty flag and the uncommitted diff (stored in S3). **Promotion requires a clean tree at a commit that exists on `origin`**; the promote job refuses otherwise and says why. |
-| 5 | Configuration | `config.yaml` (git-ignored, template `config.example.yaml`) gives the defaults; the Dagster launchpad opens prefilled with them and may change values for one run. Every run stores its **complete resolved config** (Postgres and next to its outputs in S3). |
-| 6 | Reuse | A version's fingerprint = code commit of the stage + its config section + ids of its input versions. If a selected stage's fingerprint equals **any** existing version (any teammate), the stage does not execute; the run records "reused version X" and the UI links to it. A force option recomputes. Runs from uncommitted code never reuse and are never reused. |
-| 7 | Raw sources | Sources (DBLP dump, OpenAlex export, ORCID harvest, OpenAlex works) are datasets with versions, promotion and lineage. A source version is identified by content checksum + fetch date + origin (URL, API query, or "file uploaded by <person>"). Normal runs never fetch; fetching happens only through a source's explicit **refresh** job. Files made elsewhere enter through a **register file** job. Long API harvests save progress and resume. |
-| 8 | Comparing runs | Dagster's per-dataset metric charts, plus a **compare** job: pick two or more versions of a dataset; it writes a report shown in the UI with the config values that differ, metrics side by side with deltas, and record-level differences (added / removed / changed, with samples). Reports are kept as versions. |
-| 9 | First build | See below. |
-| 10 | MapForce mappings (OpenAlex and ORCID schema matching, Simon and Lars) | **External stages.** The `.mfd` files are committed under `mappings/`. After running a mapping in MapForce, its output enters through a **register output** job that records the mapping file (commit and hash) and the input version that was mapped, so lineage stays complete (input version -> mapping -> output). Promotion requires the mapping file to be committed, like code. |
-| 11 | Dev and prod (decided 2026-10-25) | Every dataset exists twice, as **`prod/<name>`** (full data) and **`dev/<name>`** (small samples), as **two Dagster code locations** in one UI (`dagster/workspace.yaml`), each with its own lineage and jobs (`run_pipeline`, promote, compare, pull; refresh and register only in prod). A run cannot span both locations, so dev always samples the official prod versions. The stages are declared once. The dev sources are not uploaded but **computed from the official prod versions**, so the lineage records which dump a sample came from: N random persons of `prod/dblp_unified` cut out of `prod/dblp_dump` with all their publications, then the OpenAlex authors **with the same ORCID iDs** plus N random others (so the overlap stays measurable), then their works. Versions, reuse, promotion and comparison work per dataset, so each environment has its own history and official versions. Rejected: two deployments (no lineage from prod to the samples) and Dagster partitions (one graph, and the version machinery would need a partition dimension). |
-| 12 | Notebooks | `wdi.datasets` reads the registry and the bucket: `load()` gives any version (official, exact id, or the one of a run) of either environment as a pandas DataFrame, `versions()` the history with metrics. Dagster's own loader was rejected: it needs IO managers and knows only the latest materialization. |
+| 1 | Scope | The full pipeline, expressed as generic `Stage` and `Source` declarations under `src/wdi/pipeline/assets/` (`sources.py`, `translation.py`, `identity_resolution.py`, `fusion.py`, `reports.py`, `samples.py`, assembled via `helpers.py` and `__init__.py`). Each stage is a thin wrapper calling domain logic in `src/wdi/{sources,translation,identity_resolution,data_fusion,reports}/`. |
+| 2 | Tool and history store | **Dagster** (asset graph, lineage, run history, launchpad) with **Postgres 17** as its run history and version registry store; dataset files and compute logs live in **S3-compatible object storage**. Local development (`compose.dev.yaml` + `.env.dev`) bundles Postgres 17 and SeaweedFS S3; production (`compose.yaml` + `.env.prod`) connects to the shared hosted Postgres and bucket. |
+| 3 | Which version a stage reads | Every run writes new immutable versions and overwrites nothing. Each dataset has one **official** version. A stage reads the official version of its inputs unless the same run produced or reused that input. A version becomes official only through an explicit **promote** action recording who promoted it and when. Official outputs are also published to stable bucket paths (e.g. `unified/dblp.jsonl`). |
+| 4 | Code provenance | Any code may run. Every run records commit, branch, dirty flag, and uncommitted diff (stored in S3). **Promotion of computed versions requires a clean tree at a commit reachable on `origin`**; `promote_version` refuses otherwise and explains why. When running without a reachable `.git` directory (for example, inside a git worktree container mount), provenance degrades cleanly to `dirty=True`. |
+| 5 | Configuration | Typed configuration lives in `src/wdi/core/settings.py` using `pydantic-settings`: `RuntimeSettings` loads connection and environment settings from env vars and `.env` (or `WDI_ENV_FILE`), while `PipelineConfig` (via `load_pipeline_config()`) defines a typed nested `BaseModel` for every stage section (including `data_fusion`), loading `init -> env (WDI_<SECTION>__<KEY>) -> config.yaml / WDI_CONFIG -> config.example.yaml` with partial nested overrides. The Dagster launchpad opens prefilled with the resolved config, and every version stores its complete resolved config in Postgres and S3. |
+| 6 | Reuse & AST code fingerprinting | A version's fingerprint hashes: (a) the stage's code files, (b) its resolved config section, and (c) its input version IDs. Stages do **not** list `code=[...]` files manually: each stage declares its domain `entrypoints` module(s) and `src/wdi/pipeline/stages.py` automatically derives the code set by static AST import resolution, transitively collecting all local `wdi.*` dependencies while excluding `wdi.pipeline.*` orchestration glue. If a selected stage's fingerprint matches any reusable version on a clean commit, the stage is skipped and the existing version is reused unless `force=True`. Runs from uncommitted code never reuse and are never reused. |
+| 7 | Raw & offline sources | Sources (`dblp_dump`, `openalex_export`, `openalex_recent_works`, `orcid_records`, `orcid_export`, `llm_labels`, `label_checks`) are versioned datasets with promotion and lineage. Content checksum, origin, and optional boundary validation identify each version. Normal `run_pipeline` executions never fetch external APIs: fetching happens only through explicit `refresh_*` jobs (which checkpoint progress in S3 and resume on restart), while offline datasets built by `auxiliary-datasets/` enter through `register_dataset`. |
+| 8 | Comparing runs | Dagster plots numeric asset metrics across runs, and the `compare_versions` job compares two or more versions: differing config values, metrics side by side with deltas, and record-level diffs (added, removed, changed with samples), archived as `comparison_reports`. |
+| 9 | Package & repo organization | Domain logic is separated into seven packages under `src/wdi/`: `core`, `sources`, `translation`, `identity_resolution`, `data_fusion`, `reports` (including modular `reports/robustness/`), and `pipeline` (with `assets/` and `jobs/` packages). Offline dataset generators live in `auxiliary-datasets/` (`recent_works_collector/`, `labelling/`), standalone analysis scripts in `experiments/`, demo fixtures and runner in `demo/`, and historical exploratory notebooks remain untouched in `notebooks/`. |
+| 10 | External / MapForce outputs | Supported as `Source(..., kind="external")` registered via `register_dataset` with `mapping` and `inputs` version IDs so full lineage is preserved and promotion enforces a committed mapping file. |
+| 11 | Dev and prod lineages | Every stage exists twice — as **`prod/<name>`** (full data) and **`dev/<name>`** (small coordinated samples) — exposed as **two Dagster code locations** in one UI (`dagster/workspace.yaml`), each with its own lineage and jobs (`run_pipeline`, `promote_version`, `compare_versions`, `pull_official`, `fill_record_previews`; `refresh_*` and `register_dataset` live in `prod` only). Dev sources are computed by `SAMPLES` (`src/wdi/pipeline/assets/samples.py`, using `src/wdi/sources/sample.py`) from the official prod versions, preserving ORCID overlap so every downstream stage stays testable on small samples. |
+| 12 | Programmatic dataset access | `wdi.core.datasets` reads the registry and S3 bucket (with local caching under `data/.versions/`): `load()` returns any version (official, exact ID, latest, or by run ID) as a pandas DataFrame, `versions()` lists version history with metrics, `path()` resolves cached files, and `compare()` runs version comparisons. |
 
-The team workflow (`docs/ProjectWorkflow.drawio`) has a loop "expand the OpenAlex work-limit query, check the
-overlap, repeat until it suffices". With this design each work limit is one version of the OpenAlex source
-(recorded with its query), the overlap stage runs on each, and the compare job shows the overlaps side by side.
+## Stack Topology
 
-## First build
+- **Local development & demo (`compose.dev.yaml`, `.env.dev`, `make dev` / `make run-demo`):** Self-contained Postgres 17, SeaweedFS S3, automatic `s3-init` bucket setup, and Dagster UI on `http://localhost:3000` (overridable via `DAGSTER_PORT`). Uses `./data-dev` for local caching and never touches external production services.
+- **Production (`compose.yaml`, `.env.prod`, `make up`):** Dagster UI container connected to external Postgres and S3 credentials from `.env.prod`, caching official versions under `./data`.
+- **Integration & E2E test stack (`compose.yaml` + `compose.test.yaml`, `.env.test`):** Ephemeral Postgres 17 (`127.0.0.1:55432`), SeaweedFS (`127.0.0.1:59000`), and Dagster UI (`127.0.0.1:3001`) for `tests/test_orchestration.py` and Playwright tests in `e2e/`.
 
-1. Commit the current state, so the first Dagster run has a clean commit.
-2. Assets: sources `dblp_dump` (refresh from dblp.org) and `openalex_export` (register file);
-   `dblp_unified`, `openalex_unified` (the existing `convert()` functions, unchanged); `overlap`.
-3. Machinery: versioned storage in S3, history in Postgres, promote (with the clean-commit check),
-   reuse of identical versions, compare job.
-4. Clean slate: one full run from that commit, promoted as the first official versions. The DBLP dump and
-   OpenAlex export already in the bucket are registered as source versions (no re-upload). `wdi-pipeline`,
-   its manifests and the earlier test outputs are removed.
-5. For teammates: an "Adding a stage" guide and a commented example stage. The ORCID, OpenAlex-works,
-   identity-resolution, fusion and PDL stages are written by their owners.
+## Operational Notes
 
-Not in the first build: scheduled refreshes, authentication for the UI (it binds to 127.0.0.1 only),
-hosting the UI centrally.
-
-## Open points
-
-- Someone creates the shared Postgres and shares its connection string (it goes into `.env`).
-- Memory: the DBLP stage needs a few GB of RAM; Docker Desktop's memory limit must allow it.
+- The UI binds to `127.0.0.1` only; there is no scheduled refresh daemon or public authentication layer.
+- Full DBLP XML translation requires several GB of RAM; ensure Docker Desktop's memory limit is configured accordingly for full production runs.

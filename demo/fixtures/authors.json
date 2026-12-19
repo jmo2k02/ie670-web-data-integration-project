@@ -1,0 +1,1972 @@
+[
+ {
+  "id": "https://openalex.org/A100001",
+  "display_name": "Alice Albrecht",
+  "orcid": "https://orcid.org/5913-5339-9137-5177",
+  "display_name_alternatives": [
+   "A. Albrecht"
+  ],
+  "works_count": 6,
+  "cited_by_count": 40,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100002",
+  "display_name": "Alice Albrecht",
+  "orcid": "https://orcid.org/6183-8510-5410-8066",
+  "display_name_alternatives": [
+   "A. Albrecht"
+  ],
+  "works_count": 7,
+  "cited_by_count": 47,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100003",
+  "display_name": "Bruno Bauer",
+  "orcid": "https://orcid.org/6322-6774-3011-8709",
+  "display_name_alternatives": [
+   "B. Bauer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 54,
+  "summary_stats": {
+   "h_index": 5
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100004",
+  "display_name": "Bernd Bauer",
+  "orcid": "https://orcid.org/8889-5414-0431-1094",
+  "display_name_alternatives": [
+   "B. Bauer"
+  ],
+  "works_count": 8,
+  "cited_by_count": 61,
+  "summary_stats": {
+   "h_index": 6
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100005",
+  "display_name": "Clara Cramer",
+  "orcid": "https://orcid.org/8783-4962-9171-4327",
+  "display_name_alternatives": [
+   "C. Cramer"
+  ],
+  "works_count": 6,
+  "cited_by_count": 68,
+  "summary_stats": {
+   "h_index": 7
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100006",
+  "display_name": "Clara Cramer",
+  "orcid": "https://orcid.org/4042-0693-4268-8574",
+  "display_name_alternatives": [
+   "C. Cramer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 75,
+  "summary_stats": {
+   "h_index": 8
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100007",
+  "display_name": "David Dietrich",
+  "orcid": "https://orcid.org/1931-1316-0956-9454",
+  "display_name_alternatives": [
+   "D. Dietrich"
+  ],
+  "works_count": 6,
+  "cited_by_count": 82,
+  "summary_stats": {
+   "h_index": 9
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100008",
+  "display_name": "Daniel Dietrich",
+  "orcid": "https://orcid.org/9689-4793-7784-0278",
+  "display_name_alternatives": [
+   "D. Dietrich"
+  ],
+  "works_count": 7,
+  "cited_by_count": 89,
+  "summary_stats": {
+   "h_index": 10
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100009",
+  "display_name": "Elena Engel",
+  "orcid": "https://orcid.org/8961-6771-3825-5043",
+  "display_name_alternatives": [
+   "E. Engel"
+  ],
+  "works_count": 7,
+  "cited_by_count": 96,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100010",
+  "display_name": "Elena Engel",
+  "orcid": "https://orcid.org/3350-0149-2646-8484",
+  "display_name_alternatives": [
+   "E. Engel"
+  ],
+  "works_count": 8,
+  "cited_by_count": 103,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100011",
+  "display_name": "Felix Fischer",
+  "orcid": "https://orcid.org/8612-5237-8805-1178",
+  "display_name_alternatives": [
+   "F. Fischer"
+  ],
+  "works_count": 6,
+  "cited_by_count": 110,
+  "summary_stats": {
+   "h_index": 5
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100012",
+  "display_name": "Frank Fischer",
+  "orcid": "https://orcid.org/7685-0196-9118-9271",
+  "display_name_alternatives": [
+   "F. Fischer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 117,
+  "summary_stats": {
+   "h_index": 6
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100013",
+  "display_name": "Greta Gruber",
+  "orcid": "https://orcid.org/1496-1758-4440-2772",
+  "display_name_alternatives": [
+   "G. Gruber"
+  ],
+  "works_count": 6,
+  "cited_by_count": 124,
+  "summary_stats": {
+   "h_index": 7
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100014",
+  "display_name": "Greta Gruber",
+  "orcid": "https://orcid.org/0224-5652-0582-1049",
+  "display_name_alternatives": [
+   "G. Gruber"
+  ],
+  "works_count": 7,
+  "cited_by_count": 131,
+  "summary_stats": {
+   "h_index": 8
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100015",
+  "display_name": "Hanna Hartmann",
+  "orcid": "https://orcid.org/7671-2916-2837-1315",
+  "display_name_alternatives": [
+   "H. Hartmann"
+  ],
+  "works_count": 7,
+  "cited_by_count": 138,
+  "summary_stats": {
+   "h_index": 9
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100016",
+  "display_name": "Heinz Hartmann",
+  "orcid": "https://orcid.org/5445-0560-7138-1843",
+  "display_name_alternatives": [
+   "H. Hartmann"
+  ],
+  "works_count": 8,
+  "cited_by_count": 145,
+  "summary_stats": {
+   "h_index": 10
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100017",
+  "display_name": "Irene Ibrahim",
+  "orcid": "https://orcid.org/1702-0513-7809-1824",
+  "display_name_alternatives": [
+   "I. Ibrahim"
+  ],
+  "works_count": 6,
+  "cited_by_count": 152,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100018",
+  "display_name": "Irene Ibrahim",
+  "orcid": "https://orcid.org/5210-5046-7744-9414",
+  "display_name_alternatives": [
+   "I. Ibrahim"
+  ],
+  "works_count": 7,
+  "cited_by_count": 159,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100019",
+  "display_name": "Jonas Jansen",
+  "orcid": "https://orcid.org/6143-2839-3089-8528",
+  "display_name_alternatives": [
+   "J. Jansen"
+  ],
+  "works_count": 6,
+  "cited_by_count": 166,
+  "summary_stats": {
+   "h_index": 5
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100020",
+  "display_name": "Julia Jansen",
+  "orcid": "https://orcid.org/1297-3423-4742-7582",
+  "display_name_alternatives": [
+   "J. Jansen"
+  ],
+  "works_count": 7,
+  "cited_by_count": 173,
+  "summary_stats": {
+   "h_index": 6
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100021",
+  "display_name": "Karin Keller",
+  "orcid": "https://orcid.org/0160-3600-2147-6384",
+  "display_name_alternatives": [
+   "K. Keller"
+  ],
+  "works_count": 6,
+  "cited_by_count": 180,
+  "summary_stats": {
+   "h_index": 7
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100022",
+  "display_name": "Karin Keller",
+  "orcid": "https://orcid.org/8689-0572-0084-4707",
+  "display_name_alternatives": [
+   "K. Keller"
+  ],
+  "works_count": 7,
+  "cited_by_count": 187,
+  "summary_stats": {
+   "h_index": 8
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100023",
+  "display_name": "Laura Lehmann",
+  "orcid": "https://orcid.org/0552-7016-4960-8877",
+  "display_name_alternatives": [
+   "L. Lehmann"
+  ],
+  "works_count": 7,
+  "cited_by_count": 194,
+  "summary_stats": {
+   "h_index": 9
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100024",
+  "display_name": "Lukas Lehmann",
+  "orcid": "https://orcid.org/4933-5133-9978-0962",
+  "display_name_alternatives": [
+   "L. Lehmann"
+  ],
+  "works_count": 8,
+  "cited_by_count": 201,
+  "summary_stats": {
+   "h_index": 10
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100025",
+  "display_name": "Maria Meyer",
+  "orcid": "https://orcid.org/9650-3347-2770-9876",
+  "display_name_alternatives": [
+   "M. Meyer"
+  ],
+  "works_count": 6,
+  "cited_by_count": 208,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100026",
+  "display_name": "Maria Meyer",
+  "orcid": "https://orcid.org/5591-4890-7039-1318",
+  "display_name_alternatives": [
+   "M. Meyer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 215,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100027",
+  "display_name": "Nadia Neumann",
+  "orcid": "https://orcid.org/3576-5991-3915-9296",
+  "display_name_alternatives": [
+   "N. Neumann"
+  ],
+  "works_count": 6,
+  "cited_by_count": 222,
+  "summary_stats": {
+   "h_index": 5
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100028",
+  "display_name": "Niklas Neumann",
+  "orcid": "https://orcid.org/4758-0623-1574-6836",
+  "display_name_alternatives": [
+   "N. Neumann"
+  ],
+  "works_count": 7,
+  "cited_by_count": 229,
+  "summary_stats": {
+   "h_index": 6
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100029",
+  "display_name": "Olivia Otto",
+  "orcid": "https://orcid.org/1602-7295-3044-1317",
+  "display_name_alternatives": [
+   "O. Otto"
+  ],
+  "works_count": 7,
+  "cited_by_count": 236,
+  "summary_stats": {
+   "h_index": 7
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100030",
+  "display_name": "Olivia Otto",
+  "orcid": "https://orcid.org/1224-1562-7101-9111",
+  "display_name_alternatives": [
+   "O. Otto"
+  ],
+  "works_count": 8,
+  "cited_by_count": 243,
+  "summary_stats": {
+   "h_index": 8
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100031",
+  "display_name": "Paula Pfeiffer",
+  "orcid": "https://orcid.org/5058-9164-4125-5228",
+  "display_name_alternatives": [
+   "P. Pfeiffer"
+  ],
+  "works_count": 6,
+  "cited_by_count": 250,
+  "summary_stats": {
+   "h_index": 9
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100032",
+  "display_name": "Paula Pfeiffer",
+  "orcid": "https://orcid.org/4979-8606-7604-0256",
+  "display_name_alternatives": [
+   "P. Pfeiffer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 257,
+  "summary_stats": {
+   "h_index": 10
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100033",
+  "display_name": "Quinn Richter",
+  "orcid": "https://orcid.org/5070-6660-2745-1907",
+  "display_name_alternatives": [
+   "Q. Richter"
+  ],
+  "works_count": 7,
+  "cited_by_count": 264,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100034",
+  "display_name": "Quentin Richter",
+  "orcid": "https://orcid.org/7309-1206-8274-7458",
+  "display_name_alternatives": [
+   "Q. Richter"
+  ],
+  "works_count": 8,
+  "cited_by_count": 271,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100035",
+  "display_name": "Rosa Schaefer",
+  "orcid": "https://orcid.org/1301-3993-9069-6032",
+  "display_name_alternatives": [
+   "R. Schaefer"
+  ],
+  "works_count": 6,
+  "cited_by_count": 278,
+  "summary_stats": {
+   "h_index": 5
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "Max Planck Institute for Informatics",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100036",
+  "display_name": "Rosa Schaefer",
+  "orcid": "https://orcid.org/2203-3616-0246-8782",
+  "display_name_alternatives": [
+   "R. Schaefer"
+  ],
+  "works_count": 7,
+  "cited_by_count": 285,
+  "summary_stats": {
+   "h_index": 6
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100037",
+  "display_name": "Sofia Thiele",
+  "orcid": "https://orcid.org/1705-3120-5298-9417",
+  "display_name_alternatives": [
+   "S. Thiele"
+  ],
+  "works_count": 6,
+  "cited_by_count": 292,
+  "summary_stats": {
+   "h_index": 7
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Amsterdam",
+    "country_code": "NL"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100038",
+  "display_name": "Stefan Thiele",
+  "orcid": "https://orcid.org/7650-6644-7997-010X",
+  "display_name_alternatives": [
+   "S. Thiele"
+  ],
+  "works_count": 7,
+  "cited_by_count": 299,
+  "summary_stats": {
+   "h_index": 8
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100039",
+  "display_name": "Tanja Weber",
+  "orcid": "https://orcid.org/4539-7913-6365-6501",
+  "display_name_alternatives": [
+   "T. Weber"
+  ],
+  "works_count": 7,
+  "cited_by_count": 306,
+  "summary_stats": {
+   "h_index": 9
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Edinburgh",
+    "country_code": "GB"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100040",
+  "display_name": "Tanja Weber",
+  "orcid": "https://orcid.org/7417-1826-4147-5272",
+  "display_name_alternatives": [
+   "T. Weber"
+  ],
+  "works_count": 8,
+  "cited_by_count": 313,
+  "summary_stats": {
+   "h_index": 10
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2021,
+    "works_count": 1
+   },
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100041",
+  "display_name": "Martin Koenig",
+  "orcid": "https://orcid.org/3552-5585-6246-5125",
+  "display_name_alternatives": [
+   "M. Koenig"
+  ],
+  "works_count": 6,
+  "cited_by_count": 320,
+  "summary_stats": {
+   "h_index": 3
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "University of Mannheim",
+    "country_code": "DE"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ },
+ {
+  "id": "https://openalex.org/A100042",
+  "display_name": "Susanne Vogel",
+  "orcid": null,
+  "display_name_alternatives": [
+   "S. Vogel"
+  ],
+  "works_count": 6,
+  "cited_by_count": 327,
+  "summary_stats": {
+   "h_index": 4
+  },
+  "last_known_institutions": [
+   {
+    "display_name": "ETH Zurich",
+    "country_code": "CH"
+   }
+  ],
+  "counts_by_year": [
+   {
+    "year": 2022,
+    "works_count": 1
+   },
+   {
+    "year": 2023,
+    "works_count": 1
+   },
+   {
+    "year": 2024,
+    "works_count": 1
+   },
+   {
+    "year": 2025,
+    "works_count": 1
+   }
+  ],
+  "topics": [
+   {
+    "count": 10,
+    "subfield": {
+     "display_name": "Artificial Intelligence"
+    }
+   }
+  ]
+ }
+]

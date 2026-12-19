@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from experiments import blocking_experiment
 from wdi import ROOT
-from wdi.identity_resolution import blocking_experiment
 
 
 class BlockingExperimentTest(unittest.TestCase):

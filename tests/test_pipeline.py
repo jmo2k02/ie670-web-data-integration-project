@@ -1,7 +1,8 @@
 import json
 
-from wdi import dblp, openalex, overlap
-from wdi.schema import FIELDS, problems, read
+from wdi.core.schema import FIELDS, problems, read
+from wdi.reports import overlap
+from wdi.translation import dblp, openalex
 
 DBLP_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <dblp>

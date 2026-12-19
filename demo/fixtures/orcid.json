@@ -1,0 +1,1739 @@
+[
+ {
+  "name": "A. Albrecht",
+  "name_variants": [
+   "Alice Albrecht"
+  ],
+  "orcid": "5913-5339-9137-5177",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100001",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Neural Graph Representation Learning for Researcher 0 Case 0",
+    "doi": "10.5555/demo.0.1001",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 0 Case 1",
+    "doi": "10.5555/demo.0.1002",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 0 Case 2",
+    "doi": "10.5555/demo.0.1003",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   }
+  ]
+ },
+ {
+  "name": "Alice Albrecht",
+  "name_variants": [
+   "A. Albrecht"
+  ],
+  "orcid": "6183-8510-5410-8066",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100002",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 1 Case 0",
+    "doi": "10.5555/demo.1.1005",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 1 Case 1",
+    "doi": "10.5555/demo.1.1006",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 1 Case 2",
+    "doi": "10.5555/demo.1.1007",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 1 Case 3",
+    "doi": "10.5555/demo.1.1008",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 1 Case 4",
+    "doi": "10.5555/demo.1.1009",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Bruno Bauer",
+  "name_variants": [
+   "B. Bauer"
+  ],
+  "orcid": "6322-6774-3011-8709",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100003",
+  "paper_count": 5,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 2 Case 0",
+    "doi": "10.5555/demo.2.1011",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 2 Case 1",
+    "doi": "10.5555/demo.2.1012",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 2 Case 2",
+    "doi": "10.5555/demo.2.1013",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Joint Structured Knowledge Graph Completion Benchmark Study 1",
+    "doi": "10.5555/demo.shared.1010",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 2 Case 3",
+    "doi": "10.5555/demo.2.1014",
+    "publication_year": 2022,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Bernd Bauer",
+  "name_variants": [
+   "B. Bauer"
+  ],
+  "orcid": "8889-5414-0431-1094",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100004",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 3 Case 0",
+    "doi": "10.5555/demo.3.1015",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 3 Case 1",
+    "doi": "10.5555/demo.3.1016",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 3 Case 2",
+    "doi": "10.5555/demo.3.1017",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Joint Structured Knowledge Graph Completion Benchmark Study 1",
+    "doi": "10.5555/demo.shared.1010",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 3 Case 3",
+    "doi": "10.5555/demo.3.1018",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 3 Case 4",
+    "doi": "10.5555/demo.3.1019",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Clara Cramer",
+  "name_variants": [
+   "C. Cramer"
+  ],
+  "orcid": "8783-4962-9171-4327",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100005",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 4 Case 0",
+    "doi": "10.5555/demo.4.1020",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 4 Case 1",
+    "doi": "10.5555/demo.4.1021",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 4 Case 2",
+    "doi": "10.5555/demo.4.1022",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ },
+ {
+  "name": "C. Cramer",
+  "name_variants": [
+   "Clara Cramer"
+  ],
+  "orcid": "4042-0693-4268-8574",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100006",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 5 Case 0",
+    "doi": "10.5555/demo.5.1024",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 5 Case 1",
+    "doi": "10.5555/demo.5.1025",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 5 Case 2",
+    "doi": "10.5555/demo.5.1026",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 5 Case 3",
+    "doi": "10.5555/demo.5.1027",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 5 Case 4",
+    "doi": "10.5555/demo.5.1028",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "David Dietrich",
+  "name_variants": [
+   "D. Dietrich"
+  ],
+  "orcid": "1931-1316-0956-9454",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100007",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 6 Case 0",
+    "doi": "10.5555/demo.6.1029",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 6 Case 1",
+    "doi": "10.5555/demo.6.1030",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 6 Case 2",
+    "doi": "10.5555/demo.6.1031",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 6 Case 3",
+    "doi": "10.5555/demo.6.1032",
+    "publication_year": 2022,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Daniel Dietrich",
+  "name_variants": [
+   "D. Dietrich"
+  ],
+  "orcid": "9689-4793-7784-0278",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100008",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 7 Case 0",
+    "doi": "10.5555/demo.7.1033",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 7 Case 1",
+    "doi": "10.5555/demo.7.1034",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 7 Case 2",
+    "doi": "10.5555/demo.7.1035",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 7 Case 3",
+    "doi": "10.5555/demo.7.1036",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 7 Case 4",
+    "doi": "10.5555/demo.7.1037",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Elena Engel",
+  "name_variants": [
+   "E. Engel"
+  ],
+  "orcid": "8961-6771-3825-5043",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100009",
+  "paper_count": 4,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 8 Case 0",
+    "doi": "10.5555/demo.8.1039",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 8 Case 1",
+    "doi": "10.5555/demo.8.1040",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 8 Case 2",
+    "doi": "10.5555/demo.8.1041",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Joint Adaptive Self-Supervised Sequence Modeling Benchmark Study 4",
+    "doi": "10.5555/demo.shared.1038",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ },
+ {
+  "name": "Elena Engel",
+  "name_variants": [
+   "E. Engel"
+  ],
+  "orcid": "3350-0149-2646-8484",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100010",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 9 Case 0",
+    "doi": "10.5555/demo.9.1043",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 9 Case 1",
+    "doi": "10.5555/demo.9.1044",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 9 Case 2",
+    "doi": "10.5555/demo.9.1045",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Joint Adaptive Self-Supervised Sequence Modeling Benchmark Study 4",
+    "doi": "10.5555/demo.shared.1038",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 9 Case 3",
+    "doi": "10.5555/demo.9.1046",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 9 Case 4",
+    "doi": "10.5555/demo.9.1047",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "F. Fischer",
+  "name_variants": [
+   "Felix Fischer"
+  ],
+  "orcid": "8612-5237-8805-1178",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100011",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Neural Graph Representation Learning for Researcher 10 Case 0",
+    "doi": "10.5555/demo.10.1048",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 10 Case 1",
+    "doi": "10.5555/demo.10.1049",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 10 Case 2",
+    "doi": "10.5555/demo.10.1050",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 10 Case 3",
+    "doi": "10.5555/demo.10.1051",
+    "publication_year": 2022,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Frank Fischer",
+  "name_variants": [
+   "F. Fischer"
+  ],
+  "orcid": "7685-0196-9118-9271",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100012",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 11 Case 0",
+    "doi": "10.5555/demo.11.1052",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 11 Case 1",
+    "doi": "10.5555/demo.11.1053",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 11 Case 2",
+    "doi": "10.5555/demo.11.1054",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 11 Case 3",
+    "doi": "10.5555/demo.11.1055",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 11 Case 4",
+    "doi": "10.5555/demo.11.1056",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Greta Gruber",
+  "name_variants": [
+   "G. Gruber"
+  ],
+  "orcid": "1496-1758-4440-2772",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100013",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 12 Case 0",
+    "doi": "10.5555/demo.12.1057",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 12 Case 1",
+    "doi": "10.5555/demo.12.1058",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 12 Case 2",
+    "doi": "10.5555/demo.12.1059",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   }
+  ]
+ },
+ {
+  "name": "Greta Gruber",
+  "name_variants": [
+   "G. Gruber"
+  ],
+  "orcid": "0224-5652-0582-1049",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100014",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 13 Case 0",
+    "doi": "10.5555/demo.13.1061",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 13 Case 1",
+    "doi": "10.5555/demo.13.1062",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 13 Case 2",
+    "doi": "10.5555/demo.13.1063",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 13 Case 3",
+    "doi": "10.5555/demo.13.1064",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 13 Case 4",
+    "doi": "10.5555/demo.13.1065",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Hanna Hartmann",
+  "name_variants": [
+   "H. Hartmann"
+  ],
+  "orcid": "7671-2916-2837-1315",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100015",
+  "paper_count": 5,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 14 Case 0",
+    "doi": "10.5555/demo.14.1067",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 14 Case 1",
+    "doi": "10.5555/demo.14.1068",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 14 Case 2",
+    "doi": "10.5555/demo.14.1069",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Joint Neural Graph Representation Learning Benchmark Study 7",
+    "doi": "10.5555/demo.shared.1066",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 14 Case 3",
+    "doi": "10.5555/demo.14.1070",
+    "publication_year": 2022,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "H. Hartmann",
+  "name_variants": [
+   "Heinz Hartmann"
+  ],
+  "orcid": "5445-0560-7138-1843",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100016",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 15 Case 0",
+    "doi": "10.5555/demo.15.1071",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 15 Case 1",
+    "doi": "10.5555/demo.15.1072",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 15 Case 2",
+    "doi": "10.5555/demo.15.1073",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Joint Neural Graph Representation Learning Benchmark Study 7",
+    "doi": "10.5555/demo.shared.1066",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 15 Case 3",
+    "doi": "10.5555/demo.15.1074",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 15 Case 4",
+    "doi": "10.5555/demo.15.1075",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Irene Ibrahim",
+  "name_variants": [
+   "I. Ibrahim"
+  ],
+  "orcid": "1702-0513-7809-1824",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100017",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 16 Case 0",
+    "doi": "10.5555/demo.16.1076",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 16 Case 1",
+    "doi": "10.5555/demo.16.1077",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 16 Case 2",
+    "doi": "10.5555/demo.16.1078",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ },
+ {
+  "name": "Irene Ibrahim",
+  "name_variants": [
+   "I. Ibrahim"
+  ],
+  "orcid": "5210-5046-7744-9414",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100018",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 17 Case 0",
+    "doi": "10.5555/demo.17.1080",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 17 Case 1",
+    "doi": "10.5555/demo.17.1081",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 17 Case 2",
+    "doi": "10.5555/demo.17.1082",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 17 Case 3",
+    "doi": "10.5555/demo.17.1083",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 17 Case 4",
+    "doi": "10.5555/demo.17.1084",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Jonas Jansen",
+  "name_variants": [
+   "J. Jansen"
+  ],
+  "orcid": "6143-2839-3089-8528",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100019",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 18 Case 0",
+    "doi": "10.5555/demo.18.1085",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 18 Case 1",
+    "doi": "10.5555/demo.18.1086",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 18 Case 2",
+    "doi": "10.5555/demo.18.1087",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 18 Case 3",
+    "doi": "10.5555/demo.18.1088",
+    "publication_year": 2022,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Julia Jansen",
+  "name_variants": [
+   "J. Jansen"
+  ],
+  "orcid": "1297-3423-4742-7582",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100020",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 19 Case 0",
+    "doi": "10.5555/demo.19.1089",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 19 Case 1",
+    "doi": "10.5555/demo.19.1090",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 19 Case 2",
+    "doi": "10.5555/demo.19.1091",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 19 Case 3",
+    "doi": "10.5555/demo.19.1092",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 19 Case 4",
+    "doi": "10.5555/demo.19.1093",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "K. Keller",
+  "name_variants": [
+   "Karin Keller"
+  ],
+  "orcid": "0160-3600-2147-6384",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100021",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Neural Graph Representation Learning for Researcher 20 Case 0",
+    "doi": "10.5555/demo.20.1094",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 20 Case 1",
+    "doi": "10.5555/demo.20.1095",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 20 Case 2",
+    "doi": "10.5555/demo.20.1096",
+    "publication_year": 2023,
+    "venue": "ACL"
+   }
+  ]
+ },
+ {
+  "name": "Karin Keller",
+  "name_variants": [
+   "K. Keller"
+  ],
+  "orcid": "8689-0572-0084-4707",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100022",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 21 Case 0",
+    "doi": "10.5555/demo.21.1098",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 21 Case 1",
+    "doi": "10.5555/demo.21.1099",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 21 Case 2",
+    "doi": "10.5555/demo.21.1100",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 21 Case 3",
+    "doi": "10.5555/demo.21.1101",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 21 Case 4",
+    "doi": "10.5555/demo.21.1102",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Laura Lehmann",
+  "name_variants": [
+   "L. Lehmann"
+  ],
+  "orcid": "0552-7016-4960-8877",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100023",
+  "paper_count": 5,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 22 Case 0",
+    "doi": "10.5555/demo.22.1104",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 22 Case 1",
+    "doi": "10.5555/demo.22.1105",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 22 Case 2",
+    "doi": "10.5555/demo.22.1106",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Joint Structured Knowledge Graph Completion Benchmark Study 11",
+    "doi": "10.5555/demo.shared.1103",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 22 Case 3",
+    "doi": "10.5555/demo.22.1107",
+    "publication_year": 2022,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Lukas Lehmann",
+  "name_variants": [
+   "L. Lehmann"
+  ],
+  "orcid": "4933-5133-9978-0962",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100024",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 23 Case 0",
+    "doi": "10.5555/demo.23.1108",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 23 Case 1",
+    "doi": "10.5555/demo.23.1109",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 23 Case 2",
+    "doi": "10.5555/demo.23.1110",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Joint Structured Knowledge Graph Completion Benchmark Study 11",
+    "doi": "10.5555/demo.shared.1103",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 23 Case 3",
+    "doi": "10.5555/demo.23.1111",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 23 Case 4",
+    "doi": "10.5555/demo.23.1112",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Maria Meyer",
+  "name_variants": [
+   "M. Meyer"
+  ],
+  "orcid": "9650-3347-2770-9876",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100025",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 24 Case 0",
+    "doi": "10.5555/demo.24.1113",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 24 Case 1",
+    "doi": "10.5555/demo.24.1114",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 24 Case 2",
+    "doi": "10.5555/demo.24.1115",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   }
+  ]
+ },
+ {
+  "name": "M. Meyer",
+  "name_variants": [
+   "Maria Meyer"
+  ],
+  "orcid": "5591-4890-7039-1318",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100026",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 25 Case 0",
+    "doi": "10.5555/demo.25.1117",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 25 Case 1",
+    "doi": "10.5555/demo.25.1118",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 25 Case 2",
+    "doi": "10.5555/demo.25.1119",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 25 Case 3",
+    "doi": "10.5555/demo.25.1120",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 25 Case 4",
+    "doi": "10.5555/demo.25.1121",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Nadia Neumann",
+  "name_variants": [
+   "N. Neumann"
+  ],
+  "orcid": "3576-5991-3915-9296",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100027",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 26 Case 0",
+    "doi": "10.5555/demo.26.1122",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 26 Case 1",
+    "doi": "10.5555/demo.26.1123",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 26 Case 2",
+    "doi": "10.5555/demo.26.1124",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 26 Case 3",
+    "doi": "10.5555/demo.26.1125",
+    "publication_year": 2022,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Niklas Neumann",
+  "name_variants": [
+   "N. Neumann"
+  ],
+  "orcid": "4758-0623-1574-6836",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100028",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 27 Case 0",
+    "doi": "10.5555/demo.27.1126",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 27 Case 1",
+    "doi": "10.5555/demo.27.1127",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 27 Case 2",
+    "doi": "10.5555/demo.27.1128",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 27 Case 3",
+    "doi": "10.5555/demo.27.1129",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 27 Case 4",
+    "doi": "10.5555/demo.27.1130",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Olivia Otto",
+  "name_variants": [
+   "O. Otto"
+  ],
+  "orcid": "1602-7295-3044-1317",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100029",
+  "paper_count": 4,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 28 Case 0",
+    "doi": "10.5555/demo.28.1132",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 28 Case 1",
+    "doi": "10.5555/demo.28.1133",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 28 Case 2",
+    "doi": "10.5555/demo.28.1134",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Joint Adaptive Self-Supervised Sequence Modeling Benchmark Study 14",
+    "doi": "10.5555/demo.shared.1131",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ },
+ {
+  "name": "Olivia Otto",
+  "name_variants": [
+   "O. Otto"
+  ],
+  "orcid": "1224-1562-7101-9111",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100030",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 29 Case 0",
+    "doi": "10.5555/demo.29.1136",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 29 Case 1",
+    "doi": "10.5555/demo.29.1137",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 29 Case 2",
+    "doi": "10.5555/demo.29.1138",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Joint Adaptive Self-Supervised Sequence Modeling Benchmark Study 14",
+    "doi": "10.5555/demo.shared.1131",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 29 Case 3",
+    "doi": "10.5555/demo.29.1139",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 29 Case 4",
+    "doi": "10.5555/demo.29.1140",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "P. Pfeiffer",
+  "name_variants": [
+   "Paula Pfeiffer"
+  ],
+  "orcid": "5058-9164-4125-5228",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100031",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Neural Graph Representation Learning for Researcher 30 Case 0",
+    "doi": "10.5555/demo.30.1141",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 30 Case 1",
+    "doi": "10.5555/demo.30.1142",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 30 Case 2",
+    "doi": "10.5555/demo.30.1143",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 30 Case 3",
+    "doi": "10.5555/demo.30.1144",
+    "publication_year": 2022,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Paula Pfeiffer",
+  "name_variants": [
+   "P. Pfeiffer"
+  ],
+  "orcid": "4979-8606-7604-0256",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100032",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 31 Case 0",
+    "doi": "10.5555/demo.31.1145",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 31 Case 1",
+    "doi": "10.5555/demo.31.1146",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 31 Case 2",
+    "doi": "10.5555/demo.31.1147",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 31 Case 3",
+    "doi": "10.5555/demo.31.1148",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 31 Case 4",
+    "doi": "10.5555/demo.31.1149",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Quinn Richter",
+  "name_variants": [
+   "Q. Richter"
+  ],
+  "orcid": "5070-6660-2745-1907",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100033",
+  "paper_count": 4,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 32 Case 0",
+    "doi": "10.5555/demo.32.1151",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 32 Case 1",
+    "doi": "10.5555/demo.32.1152",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 32 Case 2",
+    "doi": "10.5555/demo.32.1153",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Joint Bayesian Uncertainty Calibration Frameworks Benchmark Study 16",
+    "doi": "10.5555/demo.shared.1150",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ },
+ {
+  "name": "Quentin Richter",
+  "name_variants": [
+   "Q. Richter"
+  ],
+  "orcid": "7309-1206-8274-7458",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100034",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 33 Case 0",
+    "doi": "10.5555/demo.33.1155",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 33 Case 1",
+    "doi": "10.5555/demo.33.1156",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 33 Case 2",
+    "doi": "10.5555/demo.33.1157",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Joint Bayesian Uncertainty Calibration Frameworks Benchmark Study 16",
+    "doi": "10.5555/demo.shared.1150",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 33 Case 3",
+    "doi": "10.5555/demo.33.1158",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 33 Case 4",
+    "doi": "10.5555/demo.33.1159",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Rosa Schaefer",
+  "name_variants": [
+   "R. Schaefer"
+  ],
+  "orcid": "1301-3993-9069-6032",
+  "current_affiliation": "Max Planck Institute for Informatics",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100035",
+  "paper_count": 4,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 34 Case 0",
+    "doi": "10.5555/demo.34.1160",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 34 Case 1",
+    "doi": "10.5555/demo.34.1161",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 34 Case 2",
+    "doi": "10.5555/demo.34.1162",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 34 Case 3",
+    "doi": "10.5555/demo.34.1163",
+    "publication_year": 2022,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "R. Schaefer",
+  "name_variants": [
+   "Rosa Schaefer"
+  ],
+  "orcid": "2203-3616-0246-8782",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100036",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 35 Case 0",
+    "doi": "10.5555/demo.35.1164",
+    "publication_year": 2025,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 35 Case 1",
+    "doi": "10.5555/demo.35.1165",
+    "publication_year": 2024,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 35 Case 2",
+    "doi": "10.5555/demo.35.1166",
+    "publication_year": 2023,
+    "venue": "ICML"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 35 Case 3",
+    "doi": "10.5555/demo.35.1167",
+    "publication_year": 2022,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 35 Case 4",
+    "doi": "10.5555/demo.35.1168",
+    "publication_year": 2021,
+    "venue": "ICLR"
+   }
+  ]
+ },
+ {
+  "name": "Sofia Thiele",
+  "name_variants": [
+   "S. Thiele"
+  ],
+  "orcid": "1705-3120-5298-9417",
+  "current_affiliation": "University of Amsterdam",
+  "country": "NL",
+  "homepage": "https://demo.example.org/a100037",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Interpretable Causal Discovery Algorithms for Researcher 36 Case 0",
+    "doi": "10.5555/demo.36.1169",
+    "publication_year": 2025,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 36 Case 1",
+    "doi": "10.5555/demo.36.1170",
+    "publication_year": 2024,
+    "venue": "ICML"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 36 Case 2",
+    "doi": "10.5555/demo.36.1171",
+    "publication_year": 2023,
+    "venue": "AAAI"
+   }
+  ]
+ },
+ {
+  "name": "Stefan Thiele",
+  "name_variants": [
+   "S. Thiele"
+  ],
+  "orcid": "7650-6644-7997-010X",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100038",
+  "paper_count": 5,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 37 Case 0",
+    "doi": "10.5555/demo.37.1173",
+    "publication_year": 2025,
+    "venue": "ICML"
+   },
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 37 Case 1",
+    "doi": "10.5555/demo.37.1174",
+    "publication_year": 2024,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 37 Case 2",
+    "doi": "10.5555/demo.37.1175",
+    "publication_year": 2023,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 37 Case 3",
+    "doi": "10.5555/demo.37.1176",
+    "publication_year": 2022,
+    "venue": "ACL"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 37 Case 4",
+    "doi": "10.5555/demo.37.1177",
+    "publication_year": 2021,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Tanja Weber",
+  "name_variants": [
+   "T. Weber"
+  ],
+  "orcid": "4539-7913-6365-6501",
+  "current_affiliation": "University of Edinburgh",
+  "country": "GB",
+  "homepage": "https://demo.example.org/a100039",
+  "paper_count": 5,
+  "first_publication_year": 2022,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Efficient Sparse Retrieval Architectures for Researcher 38 Case 0",
+    "doi": "10.5555/demo.38.1179",
+    "publication_year": 2025,
+    "venue": "AAAI"
+   },
+   {
+    "title": "Neural Graph Representation Learning for Researcher 38 Case 1",
+    "doi": "10.5555/demo.38.1180",
+    "publication_year": 2024,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 38 Case 2",
+    "doi": "10.5555/demo.38.1181",
+    "publication_year": 2023,
+    "venue": "ACL"
+   },
+   {
+    "title": "Joint Scalable Transformer Attention Mechanisms Benchmark Study 19",
+    "doi": "10.5555/demo.shared.1178",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Structured Knowledge Graph Completion for Researcher 38 Case 3",
+    "doi": "10.5555/demo.38.1182",
+    "publication_year": 2022,
+    "venue": "CVPR"
+   }
+  ]
+ },
+ {
+  "name": "Tanja Weber",
+  "name_variants": [
+   "T. Weber"
+  ],
+  "orcid": "7417-1826-4147-5272",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100040",
+  "paper_count": 6,
+  "first_publication_year": 2021,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Bayesian Uncertainty Calibration Frameworks for Researcher 39 Case 0",
+    "doi": "10.5555/demo.39.1183",
+    "publication_year": 2025,
+    "venue": "ICLR"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 39 Case 1",
+    "doi": "10.5555/demo.39.1184",
+    "publication_year": 2024,
+    "venue": "ACL"
+   },
+   {
+    "title": "Robust Multimodal Vision Alignment for Researcher 39 Case 2",
+    "doi": "10.5555/demo.39.1185",
+    "publication_year": 2023,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Joint Scalable Transformer Attention Mechanisms Benchmark Study 19",
+    "doi": "10.5555/demo.shared.1178",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Federated Contrastive Pretraining Methods for Researcher 39 Case 3",
+    "doi": "10.5555/demo.39.1186",
+    "publication_year": 2022,
+    "venue": "NeurIPS"
+   },
+   {
+    "title": "Adaptive Self-Supervised Sequence Modeling for Researcher 39 Case 4",
+    "doi": "10.5555/demo.39.1187",
+    "publication_year": 2021,
+    "venue": "ICML"
+   }
+  ]
+ },
+ {
+  "name": "Martin Koenig",
+  "name_variants": [
+   "M. Koenig"
+  ],
+  "orcid": "3552-5585-6246-5125",
+  "current_affiliation": "University of Mannheim",
+  "country": "DE",
+  "homepage": "https://demo.example.org/a100041",
+  "paper_count": 3,
+  "first_publication_year": 2023,
+  "last_publication_year": 2025,
+  "works": [
+   {
+    "title": "Neural Graph Representation Learning for Researcher 40 Case 0",
+    "doi": "10.5555/demo.40.1188",
+    "publication_year": 2025,
+    "venue": "ACL"
+   },
+   {
+    "title": "Probabilistic Entity Resolution Systems for Researcher 40 Case 1",
+    "doi": "10.5555/demo.40.1189",
+    "publication_year": 2024,
+    "venue": "CVPR"
+   },
+   {
+    "title": "Scalable Transformer Attention Mechanisms for Researcher 40 Case 2",
+    "doi": "10.5555/demo.40.1190",
+    "publication_year": 2023,
+    "venue": "NeurIPS"
+   }
+  ]
+ }
+]

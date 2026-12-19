@@ -59,6 +59,12 @@ class Record:
 
 
 def normalize_orcid(value: object) -> str | None:
+    """Parse a bare ORCID iD or strict orcid.org URL into uppercase hyphenated form.
+
+    Unlike `wdi.core.schema.bare_orcid` (regex search anywhere in a string for schema translation)
+    and `wdi.sources.orcid_records.extract_orcid_id` (permissive API seed extraction), this rejects
+    URLs from non-ORCID hosts and non-full-match strings so IR ground truth stays strict.
+    """
     if not isinstance(value, str):
         return None
     text = value.strip()
@@ -72,7 +78,11 @@ def normalize_orcid(value: object) -> str | None:
 
 
 def checked_orcid(value: object) -> str | None:
-    """The iD if its checksum (ISO 7064 11,2) is valid, else None."""
+    """Return the normalized ORCID iD only if its ISO 7064 (MOD 11-2) checksum is valid and non-placeholder.
+
+    Intentionally stricter than `wdi.core.schema.bare_orcid` and `wdi.sources.orcid_records.extract_orcid_id`:
+    IR evaluation and splitting require checksum-verified identifiers from strict ORCID URLs or bare strings.
+    """
     identifier = normalize_orcid(value)
     if not identifier or identifier.startswith("0000-0000-0000"):
         return None
@@ -85,8 +95,13 @@ def checked_orcid(value: object) -> str | None:
 
 
 @lru_cache(maxsize=150_000)
-def normalize_title(value: str) -> str:
-    """Case-folded words of letters and digits: 'Deep  Learning: A Survey' -> 'deep learning a survey'."""
+def normalize_blocking_title(value: str) -> str:
+    """Normalize a work title for IR blocking and matching (NFKC + HTML unescape + Unicode alnum + casefold).
+
+    Example: `'Deep  Learning: A Survey'` -> `'deep learning a survey'`.
+    Intentionally distinct from `wdi.data_fusion.fusion.normalize_fusion_title`, which applies NFKD and
+    an ASCII-only regex without HTML entity decoding.
+    """
     text = unicodedata.normalize("NFKC", html.unescape(value)).casefold()
     return " ".join("".join(c if c.isalnum() else " " for c in text).split())
 
@@ -97,7 +112,7 @@ def title_keys(works, min_tokens: int, vocabulary: set[str] | None = None) -> fr
     for work in works or []:
         title = work.get("title")
         if isinstance(title, str):
-            key = normalize_title(title)
+            key = normalize_blocking_title(title)
             if len(key.split()) >= min_tokens and (vocabulary is None or key in vocabulary):
                 keys.add(key)
     return frozenset(keys)
@@ -174,7 +189,7 @@ def reference_pairs(left: dict[str, Record], right: dict[str, Record], seed: str
 @lru_cache(maxsize=250_000)
 def name_tokens(name: str) -> tuple[str, ...]:
     decomposed = unicodedata.normalize("NFKD", name)
-    return tuple(normalize_title("".join(c for c in decomposed if not unicodedata.combining(c))).split())
+    return tuple(normalize_blocking_title("".join(c for c in decomposed if not unicodedata.combining(c))).split())
 
 
 def surname_initial(record: Record) -> set[str]:

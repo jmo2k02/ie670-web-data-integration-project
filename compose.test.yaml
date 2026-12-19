@@ -4,11 +4,10 @@
 services:
   dagster:
     env_file: !override [.env.test]
-    ports: !override ["127.0.0.1:3001:3000"]
+    ports: !override ["127.0.0.1:${DAGSTER_TEST_PORT:-3001}:3000"]
     volumes: !override
       - .:/app:ro
       - ./data-test:/app/data
-      - /dev/null:/app/.env:ro   # Dagster loads /app/.env and it would override .env.test: hide the real one
     depends_on:
       s3-init: {condition: service_completed_successfully}
       testdb: {condition: service_healthy}
@@ -24,7 +23,7 @@ services:
       retries: 60
 
   s3-init:
-    build: .
+    image: wdi-pipeline:local
     depends_on: {s3: {condition: service_healthy}}
     env_file: [.env.test]
     command: ["python", "-c", "import boto3, os; c = boto3.client('s3', endpoint_url='http://s3:9000', region_name='us-east-1', aws_access_key_id='wdi-test', aws_secret_access_key='wdi-test-secret'); [c.create_bucket(Bucket='wdi-test') for _ in [0] if 'wdi-test' not in [b['Name'] for b in c.list_buckets()['Buckets']]]"]

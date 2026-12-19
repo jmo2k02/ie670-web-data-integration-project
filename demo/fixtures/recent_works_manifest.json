@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "scope": "collection",
+  "coauthors_collected": false,
+  "author_source_sha256": "c5271088978a0cb18fbb6ce1adde7c8411f15c21c7d52bddaf8c40f31d526dfa",
+  "works_sha256": "b4a77b08538e1f83867d1f01db5abd895e8bdbe7a176260680eeae6f3c469bcf",
+  "counts": {
+    "authors": 42,
+    "works": 202,
+    "authors_without_recent_works": 0
+  },
+  "collection_manifest": {
+    "schema_version": 1,
+    "source_sha256": "c5271088978a0cb18fbb6ce1adde7c8411f15c21c7d52bddaf8c40f31d526dfa",
+    "index_sha256": "df599857c962156b4fb641c1849ef9e94ef18979c8ac6c53aa0f25e6789ba04d",
+    "author_count": 42,
+    "policy": {
+      "years": 10,
+      "max_works": 50,
+      "corpus": "core",
+      "types": [
+        "article",
+        "book-chapter",
+        "conference-paper",
+        "data-paper",
+        "review",
+        "software-paper"
+      ],
+      "from_date": "2016-01-01",
+      "as_of": "2026-01-01"
+    },
+    "collection_id": "ef18ee1e7439ab49f6e42500c07e376086b49eb67780f69790b571b08c35c0a4"
+  }
+}

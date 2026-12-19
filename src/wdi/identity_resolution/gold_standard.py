@@ -48,7 +48,7 @@ import pandas as pd
 from wdi.identity_resolution import blocking
 from wdi.identity_resolution import labels as lb
 from wdi.identity_resolution.records import TARGETS, NotEnoughData
-from wdi.schema import read
+from wdi.core.schema import read
 
 SPLITS = ("train", "validation", "test")
 STRATEGIES = ("metric", "boundary", "id_rule")
@@ -268,6 +268,16 @@ def known_matches(seed: pd.DataFrame, target: pd.DataFrame, table: pd.DataFrame,
                         openalex_name=seed.name.to_numpy()[known.s], target_name=target.name.to_numpy()[known.t],
                         target_split=[split_of(b[t], split_seed) for t in known.t],
                         compared=[p in compared for p in zip(known.s, known.t)])[KNOWN_COLUMNS]
+
+
+def build_world(openalex: Path, records: Path, candidates: Path, split_seed: str) -> AllPairs:
+    """Build an AllPairs evaluator from unified records and blocking candidate pairs."""
+    seed, target = orcids(openalex), orcids(records)
+    table = candidate_table(seed, target, candidates)
+    return AllPairs(
+        pair_labels(seed, target, table, split_seed)[["label", "target_split", "known"]],
+        known_matches(seed, target, table, split_seed),
+    )
 
 
 def counts(pairs: pd.DataFrame) -> dict:

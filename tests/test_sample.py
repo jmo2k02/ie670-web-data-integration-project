@@ -3,8 +3,9 @@ import json
 
 from test_pipeline import DBLP_XML, oa
 
-from wdi import dblp, sample
-from wdi.schema import read
+from wdi.core.schema import read
+from wdi.sources import sample
+from wdi.translation import dblp
 
 
 def test_dblp_persons_is_a_seeded_sample(tmp_path):

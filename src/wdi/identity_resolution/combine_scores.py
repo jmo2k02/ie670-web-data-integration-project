@@ -77,6 +77,17 @@ def fit_matcher(name: str, columns: list[str], train: pd.DataFrame, weights: dic
             importances(model, columns))
 
 
+def fit_fixed_matcher(winner: dict, train: pd.DataFrame, weights: dict, seed: int):
+    """Fit a selected winner (matcher, feature set, hyperparameters) on train and return its score function."""
+    columns = sm.FEATURE_SETS[winner["features"]]
+    if winner["matcher"] == "rule":
+        return lambda frame: rule_score(frame, columns, weights)
+    model, _ = learner(winner["matcher"], seed)
+    model.set_params(**winner["params"])
+    model.fit(train[columns].astype(float), train.label)
+    return lambda frame: model.predict_proba(frame[columns].astype(float))[:, 1]
+
+
 def importances(model, columns: list[str]) -> dict:
     final = model[-1] if hasattr(model, "steps") else model
     values = final.coef_[0][:len(columns)] if hasattr(final, "coef_") else final.feature_importances_
